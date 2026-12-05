@@ -8,7 +8,7 @@ from __future__ import annotations
 import ast
 from typing import List, Optional, Set, Tuple, Union
 
-from sdlc.artifacts.symbols.types import FunctionSymbol, ParsedFileSymbols
+from sdlc.artifacts.symbols.types import FunctionSymbol, NameSymbol, ParsedFileSymbols
 
 
 def parse_symbols(source: str, filename: str = "") -> ParsedFileSymbols:
@@ -27,6 +27,7 @@ def parse_symbols(source: str, filename: str = "") -> ParsedFileSymbols:
     return ParsedFileSymbols(
         language="python",
         functions=functions,
+        names=_get_name_symbols(tree),
         imports=_get_imports(tree),
         exported_names=exported,
     )
@@ -109,3 +110,39 @@ def _get_called_names(func_node: ast.AST) -> Tuple[str, ...]:
             if node.func.id not in names:
                 names.append(node.func.id)
     return tuple(names)
+
+
+def _get_name_symbols(tree: ast.Module) -> List[NameSymbol]:
+    """Collect class, parameter and local-variable names for the glossary gate."""
+    names: List[NameSymbol] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ClassDef):
+            _add_name(names, node.name, "class", node.lineno)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for argument in _get_function_arguments(node):
+                _add_name(
+                    names,
+                    argument.arg,
+                    "parameter",
+                    getattr(argument, "lineno", node.lineno),
+                )
+            for child in ast.walk(node):
+                if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Store):
+                    _add_name(names, child.id, "variable", child.lineno)
+    return names
+
+
+def _get_function_arguments(node: ast.AST) -> List[ast.arg]:
+    """Every declared parameter, including `*args` and `**kwargs`."""
+    arguments = list(node.args.posonlyargs) + list(node.args.args) + list(node.args.kwonlyargs)
+    for extra in (node.args.vararg, node.args.kwarg):
+        if extra is not None:
+            arguments.append(extra)
+    return arguments
+
+
+def _add_name(names: List[NameSymbol], name: str, kind: str, line: int) -> None:
+    """Record a name that the glossary could check, skipping `self`, `cls`, and `_`."""
+    if not name or name in ("self", "cls") or name.startswith("_"):
+        return
+    names.append(NameSymbol(name=name, kind=kind, start_line=line))

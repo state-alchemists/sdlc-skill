@@ -7,7 +7,7 @@ The entity dictionary already owns the project's vocabulary. This gate makes a n
 ## Requirements
 
 - `REQ-001` (AC-014): WHEN `.sdlc/requirements/entity-dictionary.md` carries a `## Vocabulary` table, the engine SHALL parse its `Use` and `Not` columns into canonical terms and avoided words.
-- `REQ-002` (AC-014): WHERE the Vocabulary table names a `Not` word, IF a function or method name contains that word, THEN the engine SHALL report `naming-glossary` at `naming.severity`, naming the canonical term.
+- `REQ-002` (AC-014): WHERE the Vocabulary table names a `Not` word, IF a function, method, class, parameter or variable name contains that word, THEN the engine SHALL report `naming-glossary` at `naming.severity`, naming the canonical term.
 - `REQ-003` (AC-014): The shipped `entity-dictionary.md` template SHALL show the `## Vocabulary` table with one row per concept and one avoided word per entry.
 - `REQ-004` (AC-014): WHEN `sdlc check` runs and the project has a Vocabulary table, the engine SHALL run the glossary check beside the naming gate.
 - `REQ-005` (AC-014): WHERE `.sdlc/ratchet.json` records a `naming-glossary` baseline, the engine SHALL suppress findings at or below it and report a `ratchet-regression` ERROR above it.
@@ -60,6 +60,7 @@ See `.sdlc/requirements/entity-dictionary.md` — Entity, Vocabulary.
 | UT-003 | REQ-003 | `case_dictionary_template_shows_the_vocabulary_table` | the shipped template | `## Vocabulary` and a `Use`/`Not` header |
 | UT-004 | REQ-004 | `case_check_runs_the_glossary_gate_when_the_table_exists` | project with a dictionary and a naming config | `naming-glossary` in `run_checks`; no table means none |
 | UT-005 | REQ-005 | `case_glossary_findings_are_ratchetable` | baseline 1 then 0 for one finding | suppressed at 1; `ratchet-regression` at 0 |
+| UT-006 | REQ-002 | `case_glossary_flags_classes_parameters_and_locals` | Python class `Epic`, parameter `epic_id`, local `epic` | three findings, one per name |
 
 ### Integration Tests
 N/A — the gate runs inside `sdlc check`.

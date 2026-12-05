@@ -31,8 +31,16 @@ class FunctionSymbol:
 
 
 @dataclass(frozen=True)
+class NameSymbol:
+    name: str
+    kind: str
+    start_line: int
+
+
+@dataclass(frozen=True)
 class ParsedFileSymbols:
     language: str
     functions: List[FunctionSymbol] = field(default_factory=list)
+    names: List[NameSymbol] = field(default_factory=list)
     imports: List[str] = field(default_factory=list)
     exported_names: Optional[Set[str]] = None

@@ -45,8 +45,31 @@ def check_glossary_names(
         parsed = symbols_by_path.get(relative)
         if parsed is None:
             continue
+        reported = set()
         for symbol in parsed.functions:
-            _report_symbol(symbol, relative, avoided, severity, report)
+            _report_name(
+                symbol.name,
+                symbol.kind,
+                symbol.owner,
+                symbol.start_line,
+                relative,
+                avoided,
+                severity,
+                report,
+                reported,
+            )
+        for name_symbol in parsed.names:
+            _report_name(
+                name_symbol.name,
+                name_symbol.kind,
+                "",
+                name_symbol.start_line,
+                relative,
+                avoided,
+                severity,
+                report,
+                reported,
+            )
 
 
 def parse_vocabulary(text: str) -> Dict[str, str]:
@@ -80,29 +103,35 @@ def parse_vocabulary(text: str) -> Dict[str, str]:
     return avoided
 
 
-def _report_symbol(
-    symbol: object,
+def _report_name(
+    name: str,
+    kind: str,
+    owner: str,
+    start_line: int,
     relative: str,
     avoided: Dict[str, str],
     severity: str,
     report: CheckReport,
+    reported: Set[str],
 ) -> None:
-    """Emit one finding per avoided word used in a single symbol name."""
-    seen: Set[str] = set()
-    for word in split_identifier_words(symbol.name):
+    """Emit one finding for the first avoided word in a name, once per file."""
+    if name in reported:
+        return
+    for word in split_identifier_words(name):
         canonical = avoided.get(word)
-        if canonical is None or word in seen:
+        if canonical is None:
             continue
-        seen.add(word)
-        label = "%s.%s" % (symbol.owner, symbol.name) if symbol.owner else symbol.name
+        reported.add(name)
+        label = "%s.%s" % (owner, name) if owner else name
         emit(
             report,
             severity,
             "naming-glossary",
-            "Function '%s' uses '%s'; the entity dictionary says '%s'."
-            % (label, word, canonical),
-            "%s:%d" % (relative, symbol.start_line),
+            "%s '%s' uses '%s'; the entity dictionary says '%s'."
+            % (kind.capitalize(), label, word, canonical),
+            "%s:%d" % (relative, start_line),
         )
+        return
 
 
 def _read_dictionary(root: Path) -> Optional[str]:

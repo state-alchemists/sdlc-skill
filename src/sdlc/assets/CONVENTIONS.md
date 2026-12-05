@@ -56,7 +56,7 @@ What writers follow and reviewers check (numeric caps in `.sdlc/config.json` →
 - **Size:** keep files readable in one sitting (`shape.max_file_lines`, `shape.max_requirements_per_file`, `shape.max_document_lines`); split by responsibility.
 - **Hierarchy & layout:** directories name responsibilities top-down. Declare the feature tree in `spec.md` → `## Code Layout`; stay within `shape.max_files_per_directory` source files; never invent a new top-level root.
 - **Public above private:** define public entry points, classes, and exported functions above `_private` helpers, and a caller above the callee it calls.
-- **Names:** follow [S-I-D](https://github.com/kettanaito/naming-cheatsheet) (Short, Intuitive, Descriptive) and A/HC/LC (`prefix? + action + high context + low context?`). Avoid contractions and duplicated context; keep language idioms (`i`, `err`, `ctx`). Use the entity dictionary's `## Vocabulary` table: a function or method name that contains a word listed under `Not` is a `naming-glossary` finding.
+- **Names:** follow [S-I-D](https://github.com/kettanaito/naming-cheatsheet) (Short, Intuitive, Descriptive) and A/HC/LC (`prefix? + action + high context + low context?`). Avoid contractions and duplicated context; keep language idioms (`i`, `err`, `ctx`). Use the entity dictionary's `## Vocabulary` table: a function, method, class, parameter or variable name that contains a word listed under `Not` is a `naming-glossary` finding.
 - **Comments:** explain non-obvious constraints (*why*), never *how* or workaround excuses. Traceability tags (`SPEC:`, `IMPLEMENTS:`, `COVERS:`, `@sdlc`, `@sdlc-adr`) are one-line metadata, never prose.
 
 Each limit has a reason, so a writer can tell a real violation from a number they could tune:
