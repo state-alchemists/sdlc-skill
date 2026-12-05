@@ -15,6 +15,8 @@
 {{cmd}}
 # Validate SDLC traceability
 sdlc validate --strict
+# Full gate (shape, naming, order, map)
+sdlc check --strict
 ```
 
 ## Architecture

@@ -19,6 +19,7 @@ from sdlc.checks.ratchet import write_ratchet_baseline
 from sdlc.checks.runner import run_checks
 from sdlc.cli.formatters import format_check_report_text, format_json_payload
 from sdlc.cli.map_commands import add_map_parser
+from sdlc.cli.show_commands import add_show_parser
 from sdlc.cli.weed_commands import add_weed_parser
 from sdlc.config.tooling import get_tooling_recommendations
 from sdlc.garden.weeds import report_garden_debt
@@ -56,6 +57,7 @@ def create_argument_parser() -> argparse.ArgumentParser:
     _add_review_parser(sub)
     add_weed_parser(sub)
     add_map_parser(sub)
+    add_show_parser(sub)
     return parser
 
 

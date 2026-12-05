@@ -14,7 +14,7 @@ which is what a reader navigates by:
   - no page names a host path, which is one machine's checkout;
   - no generated page is older than the pages it is generated from.
 
-    python3 scripts/check_structure.py
+    python3 .sdlc/map/scripts/check_structure.py
 
 A link to a directory (`../systems/`) is a link to that directory's
 `README.md`; a link to a heading in the same page is not a file claim.

@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — coherence pass
+
+An end-to-end read of the tool, the docs and the nine skills after the package, garden and map changes. Every item below was a place where one of the three told a different story.
+
+### Added
+- `sdlc show <asset> [--json]` prints a shipped file (`CONVENTIONS.md`, `ANNOTATION.md`, `templates/spec.md`, `map/MAP.md`) before the project has a copy, and refuses unknown or escaping paths.
+- `tests-missing` is a WARNING when `--with-tests` runs with no `commands.test`; `sdlc implement` stops and `sdlc review` caps at COMMENT rather than passing an unverified run.
+- `Reviewer Isolation`: `sdlc review` fingerprints HEAD, status and diff around the reviewer. An edit is a FAIL and `REQUEST CHANGES`; no git caps isolation at PARTIAL.
+
+### Fixed
+- `sdlc-init` no longer points at an `assets/` folder the installed skill does not have; it reads shipped files through `sdlc show`.
+- The implement skill's nonexistent `--worktree` flag is gone, and the map-check sentence now reads in the right order in review, implement and quickfix.
+- CONVENTIONS lists `.sdlc/weeds.json` and `.sdlc/map/`; AGENTS, architecture, tech, test-strategy, README and the product doc name the current paths, ADRs and CI image.
+- The map scripts' own usage lines point at `.sdlc/map/scripts/`.
+
 ## Unreleased — glossary naming
 
 The entity dictionary now has a `## Vocabulary` table, and the gate enforces it. A name that uses a word the dictionary says *not* to use is a `naming-glossary` finding, so code and documents speak the same language.

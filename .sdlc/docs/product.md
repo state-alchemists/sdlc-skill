@@ -14,14 +14,14 @@ This plugin keeps the developer in the decision loop — architecture, requireme
 | Maintainer of this framework | Change a template, convention or script in one place and have every skill follow |
 
 ## Success Criteria
-- **Functional**: every active requirement is traced to at least one source file and one test file, and the validator fails the build when it is not; the same workflow runs on greenfield and brownfield projects.
+- **Functional**: every active requirement is traced to at least one source file and one test file, and the gate fails the build when it is not; the same workflow runs on greenfield and brownfield projects.
 - **Non-Functional**: the generated documents are readable by humans and AI alike, filled from project-owned templates; the CLI and eval runner need only Python 3.8+ and its standard library.
 - **Business**: a developer can answer "which requirement does this code serve, and who approved it?" from the repository alone; the framework stays cheap to maintain — each shipped file exists once.
 
 ## Scope
 ### In Scope
 - Nine chat skills covering setup, planning, mapping, specification, implementation, review, quick fixes, tending and brownfield adoption.
-- One stdlib `sdlc` package: a traceability, ID-hygiene and EARS engine (`sdlc validate`), code-shape, naming and declaration-order gates (`sdlc check`), and a weed register that turns each recorded correction into a named gate, installed once and never copied into a project.
+- One stdlib `sdlc` package: a traceability, ID-hygiene and EARS engine (`sdlc validate`), code-shape, naming, glossary and declaration-order gates (`sdlc check`), and a weed register that turns each recorded correction into a named gate, installed once and never copied into a project.
 - An installer for the AI coding tools that load `SKILL.md` files, and a rule-based eval runner.
 
 ### Out of Scope

@@ -54,7 +54,8 @@ Every command supports `--json` for outer AI agents (`zrb chat`, `agy`, `claude`
 | `sdlc weed list [--status open\|pruned] [--json]` | Shows the weed register; `sdlc weed close <id>` marks one pruned. |
 | `sdlc map init [--dry-run] [--json]` | Installs the map bundle under `.sdlc/map/`, never overwriting a file. |
 | `sdlc map check [--json]` | Runs the map checker suite and its `--self-test` pass. |
-| `sdlc ratchet update` | Pins brownfield shape warning counts in `.sdlc/ratchet.json` so violations may only decrease. |
+| `sdlc show <asset> [--json]` | Prints a shipped asset (`CONVENTIONS.md`, `ANNOTATION.md`, `templates/spec.md`, `map/MAP.md`) before the project has a copy. |
+| `sdlc ratchet update [--json]` | Pins brownfield shape warning counts in `.sdlc/ratchet.json` so violations may only decrease. |
 | `sdlc promote <delta> --yes` | Rewrites `ADDED`/`MODIFIED`/`REMOVED` requirements into `spec.md` without renumbering IDs and archives the delta. |
 | `sdlc implement <slug> [--runner auto\|zrb\|claude\|codex\|agy] [--plan-only]` | Runs headless coder with `.sdlc/` auto-revert guard, `sdlc check --strict` retry loop (cap 2), and `SDLC_DEPTH` recursion limit. |
 | `sdlc review <slug> [--runner auto\|...] [--deterministic-only]` | Runs `sdlc check --strict` + tests/lint first, invokes an isolated fresh-context reviewer, maps `APPROVE`/`COMMENT`/`REQUEST CHANGES` in Python, and writes `report-<ts>.md` with `## Verification Evidence` and `Gate candidate`. |
@@ -70,15 +71,15 @@ Specs declare `**Feature Key:** <KEY>`, and code carries one-line comment header
 # @sdlc AUTH:REQ-001                         # inline above the implementing unit
 ```
 
-A correction becomes state, not a note: record it with `sdlc weed add`, let `sdlc check` report the open debt, and close it only when its gate is green. Comments that excuse the code (`for now`, `temporary`, `workaround`) are flagged as `comment-excuse`.
+A correction becomes state, not a note: record it with `sdlc weed add`, let `sdlc check` report the open debt, and close it only when its gate is green. Comments that excuse the code (`for now`, `temporary`, `workaround`) are flagged as `comment-excuse`, and a name that uses a word the entity dictionary avoids is `naming-glossary`.
 
-Wire CI with one blocking step: `sdlc check --strict` (or `sdlc validate --strict` for traceability alone). The gate lives in the installed package; the project keeps only its own artifacts.
+Wire CI with one blocking step: `sdlc check --strict` (add `--with-tests` once `commands.test` is wired; or `sdlc validate --strict` for traceability alone). The gate lives in the installed package; the project keeps only its own artifacts.
 
 ## Repository layout & verification
 
 | Path | Role |
 |---|---|
-| `src/sdlc/` | Modular stdlib Python CLI and the one copy of its assets (`assets/`, `traceability/`, `config/`, `artifacts/`, `checks/`, `agents/`, `workflow/`, `cli/`) |
+| `src/sdlc/` | Modular stdlib Python CLI and the one copy of its assets (`assets/`, `traceability/`, `config/`, `artifacts/`, `checks/`, `garden/`, `map/`, `agents/`, `workflow/`, `cli/`) |
 | `skills/sdlc-*/SKILL.md` | Thin chat skills (interviews, synthesis, CLI routing) |
 | `src/sdlc/assets/` | The one copy of templates, `CONVENTIONS.md`, `ANNOTATION.md`, `config.json`; installed by `sdlc init` |
 | `src/sdlc/assets/map/` | Map contract (`MAP.md`), `map.json`, templates, and the four checkers + `run_checkers.py` |
@@ -91,5 +92,7 @@ bin/test.sh
 ## Limitations
 
 - **Interactive approvals stay prompt-level** when invoked via chat skills; CLI mutations require explicit `--yes`.
+- **`--with-tests` needs a test command.** A project with no `commands.test` gets a `tests-missing` warning, `sdlc implement` stops, and `sdlc review` can reach only `COMMENT`.
+- **Reviewer isolation is proven, not assumed.** `sdlc review` fingerprints the worktree before and after the reviewer; an edit is a `Reviewer Isolation` FAIL and `REQUEST CHANGES`, and a project without git caps the verdict at `COMMENT`.
 - **Semantic edge cases remain review-level:** configurable `naming.*` and `shape.*` gates catch structural/lexical S-I-D, A/HC/LC, the entity dictionary's avoided words (`naming-glossary`), declaration order, restating comments, layering, and cycles across Python, Go, JS/TS, Rust, and Java/C#/Kotlin; nuanced domain naming and subtle comment accuracy stay in `sdlc review`.
 - **Specs are snapshots** updated explicitly via `/sdlc-quickfix` or `/sdlc-adopt`.

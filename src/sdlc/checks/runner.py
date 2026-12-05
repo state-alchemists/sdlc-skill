@@ -1,7 +1,7 @@
 """Unified deterministic check runner combining all SDLC, shape, naming, and project gates."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-001, CLI:REQ-002, CLI:REQ-003, CLI:REQ-004, CLI:REQ-005, CLI:REQ-006, CLI:NFR-001, TOOL:REQ-001, TOOL:REQ-002, GLOSS:REQ-004
+# IMPLEMENTS: CLI:REQ-001, CLI:REQ-002, CLI:REQ-003, CLI:REQ-004, CLI:REQ-005, CLI:REQ-006, CLI:NFR-001, TOOL:REQ-001, TOOL:REQ-002, TOOL:REQ-003
 
 from __future__ import annotations
 
@@ -166,6 +166,12 @@ def _run_map_checkers_if_present(root: Path, report: CheckReport) -> None:
 def _run_configured_command_gates(
     root: Path, commands: object, report: CheckReport
 ) -> None:
+    if not getattr(commands, "test", ""):
+        report.add_warning(
+            "tests-missing",
+            "No commands.test configured; `--with-tests` ran no tests.",
+            CONFIG_RELATIVE_PATH,
+        )
     for attr_name, label in (
         ("test", "tests"),
         ("lint", "lint"),

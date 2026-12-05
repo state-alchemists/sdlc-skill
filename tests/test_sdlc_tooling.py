@@ -2,7 +2,7 @@
 """External tooling advice: what `sdlc check` says when a project's tool is missing."""
 
 # SPEC: .sdlc/specs/cli-tooling/spec.md
-# COVERS: TOOL:REQ-001, TOOL:REQ-002, TOOL:NFR-001, TOOL:UT-001, TOOL:UT-002, TOOL:UT-003
+# COVERS: TOOL:REQ-001, TOOL:REQ-002, TOOL:REQ-003, TOOL:NFR-001, TOOL:UT-001, TOOL:UT-002, TOOL:UT-003, TOOL:UT-004
 
 from __future__ import annotations
 
@@ -60,6 +60,20 @@ def case_a_detected_stack_without_a_lint_command_is_told_what_to_wire():
             assert linter in message, message
             assert install_line in message, message
             assert report.get_exit_code(strict=True) == EXIT_CLEAN
+
+
+def case_with_tests_without_a_test_command_says_so():
+    """`--with-tests` on a project with no test command reports that no tests ran."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _seed_minimal_project(root)
+        asked = run_checks(root, with_tests=True)
+        assert any(
+            item.check == "tests-missing" and item.severity == "WARNING"
+            for item in asked.findings
+        ), asked.findings
+        quiet = run_checks(root)
+        assert not any(item.check == "tests-missing" for item in quiet.findings)
 
 
 def case_a_kotlin_project_is_not_also_told_to_wire_a_java_linter():

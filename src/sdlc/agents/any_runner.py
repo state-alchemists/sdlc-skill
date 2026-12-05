@@ -9,7 +9,7 @@ import abc
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional, Tuple
+from typing import Optional
 
 SDLC_DEPTH_ENV = "SDLC_DEPTH"
 
@@ -18,7 +18,6 @@ SDLC_DEPTH_ENV = "SDLC_DEPTH"
 class AgentRequest:
     prompt: str
     working_dir: Path
-    deny_paths: Tuple[str, ...] = ()
     fresh_session: bool = True
     read_only: bool = False
     model: Optional[str] = None

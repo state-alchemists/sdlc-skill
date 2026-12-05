@@ -6,11 +6,11 @@ user-invocable: true
 ---
 # Skill: sdlc-init
 
-Read `.sdlc/CONVENTIONS.md` (or `assets/CONVENTIONS.md` on a first run). Fill every document from `.sdlc/templates/<name>.md`; obtain dates from `date +%Y-%m-%d`.
+Read `.sdlc/CONVENTIONS.md`; on a first run, `sdlc show CONVENTIONS.md` prints the installed copy. Fill every document from `.sdlc/templates/<name>.md`; obtain dates from `date +%Y-%m-%d`.
 
 ## Phase 1: Discover & Branch
 
-List the repo root, source directories, README, and manifests (`pyproject.toml`, `package.json`, `go.mod`, `Cargo.toml`, `pom.xml`). Apply `assets/CONVENTIONS.md` § Legacy layout (by content, never by directory name):
+List the repo root, source directories, README, and manifests (`pyproject.toml`, `package.json`, `go.mod`, `Cargo.toml`, `pom.xml`). Apply `sdlc show CONVENTIONS.md` § Legacy layout (by content, never by directory name):
 
 - **Legacy layout confirmed** → run Phase 2 only (never write steering docs beside legacy ones — they would form a parallel tree), name the triggering markers, and hand off to `/sdlc-adopt` (which completes setup).
 - **Artifacts already under `.sdlc/`** → brownfield path (fill missing docs / `.sdlc/rules.md`; do not route to `/sdlc-adopt`).
@@ -18,13 +18,13 @@ List the repo root, source directories, README, and manifests (`pyproject.toml`,
 
 ## Phase 2: Scaffolding (`sdlc init`)
 
-Run `sdlc init --dry-run` (or inspect `assets/`) and install on one Tier-2 affirmative. Upgrade rules:
+Run `sdlc init --dry-run` and install on one Tier-2 affirmative. Upgrade rules:
 
 | File | On re-run |
 |---|---|
 | `templates/*.md` | **Never overwrite.** Install only missing templates. |
 | `config.json` | **Never overwrite.** Records project layout and shape limits. |
-| `CONVENTIONS.md`, `ANNOTATION.md` | Refresh only after showing a diff (Tier-1 if modified). |
+| `CONVENTIONS.md`, `ANNOTATION.md` | Diff `sdlc show CONVENTIONS.md` against the project copy; replace only after approval (Tier-1 if modified). |
 
 On the legacy branch, stop after Phase 2 with an action block (CONVENTIONS.md § Session handoff):
 
@@ -45,7 +45,7 @@ Next, in a fresh session:
 Elicit `RULE-001`–`RULE-998` (categories: `Forbidden Patterns`, `Required Patterns`, `Compliance & Security`, `Quality Gates`, `Coding Standards`; `RULE-999` is `Process` Override sentinel).
 
 - For every banned pattern, record the **paved-road replacement** and enforcing linter/checker (`.sdlc/CONVENTIONS.md` § Enforcement hierarchy).
-- Ask which project linters cap function length, enforce naming/declaration order (`.sdlc/CONVENTIONS.md` § Code shape), and block cross-layer imports; wire commands into `test-strategy.md` and `.sdlc/config.json` → `commands`.
+- Ask which project linters cap function length, enforce naming/declaration order (`.sdlc/CONVENTIONS.md` § Code shape), and block cross-layer imports; wire the test command and those linters into `test-strategy.md` and `.sdlc/config.json` → `commands` (`--with-tests` warns when `commands.test` is empty).
 - Before writing a review-only rule, ask once if an API constraint, linter, or checker can enforce it instead. Modifying an existing rule is Tier-1.
 
 ## Phase 6: Verify & Handoff

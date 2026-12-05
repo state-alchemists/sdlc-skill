@@ -18,6 +18,10 @@ from sdlc.artifacts.keys import create_feature_slug
 from sdlc.checks.finding import CheckReport, EXIT_CLEAN, EXIT_ERRORS, EXIT_WARNINGS
 from sdlc.checks.runner import run_checks
 from sdlc.config.loader import load_engine_config
+from sdlc.workflow.isolation import (
+    check_review_isolation,
+    get_worktree_fingerprint,
+)
 
 VERDICT_APPROVE = "APPROVE"
 VERDICT_COMMENT = "COMMENT"
@@ -62,9 +66,14 @@ def run_review_workflow(
     slug = create_feature_slug(raw_slug)
     engine_config, _ = load_engine_config(root)
     report = run_checks(root, only_feature=slug, with_tests=with_tests)
+    fingerprint = None if deterministic_only else get_worktree_fingerprint(root)
     judgement_checks, judgement_findings, provenance = _collect_judgement(
         root, slug, engine_config, report, runner, runner_name, deterministic_only
     )
+    if not deterministic_only:
+        judgement_checks, provenance = check_review_isolation(
+            root, fingerprint, judgement_checks, provenance
+        )
     verdict = compute_review_verdict(report, judgement_checks, provenance)
     report_rel = ""
     if write_report:

@@ -14,7 +14,7 @@ Modular stdlib Python CLI (`src/sdlc/`) and pluggable headless agent harness wit
 - `REQ-006` (AC-014): WHERE `.sdlc/ratchet.json` exists, the engine SHALL suppress shape or declaration-order warnings at or below baseline while reporting a `ratchet-regression` error on any increase.
 - `REQ-007` (AC-014): WHEN `sdlc key claim` or `sdlc promote` runs, the engine SHALL atomically claim unique Feature Keys and deterministically promote `ADDED`/`MODIFIED`/`REMOVED` quickfix deltas into `spec.md` without renumbering IDs.
 - `REQ-008` (AC-015): WHEN `sdlc implement` executes an agent runner, the engine SHALL enforce `.sdlc/` immutability via tool permission policy or post-turn git-diff revert, retry failing checks up to 2 times, and guard against recursive nested agent calls via `SDLC_DEPTH`.
-- `REQ-009` (AC-015): WHEN `sdlc review` executes, the engine SHALL run deterministic verification first, invoke an isolated fresh-context agent runner, compute the verdict (`APPROVE`, `COMMENT`, or `REQUEST CHANGES`) deterministically in Python, and write a review report carrying `## Verification Evidence`.
+- `REQ-009` (AC-015): WHEN `sdlc review` executes, the engine SHALL run deterministic verification first, invoke an isolated fresh-context agent runner, fingerprint the worktree so a reviewer that edits it fails as `Reviewer Isolation`, compute the verdict (`APPROVE`, `COMMENT`, or `REQUEST CHANGES`) deterministically in Python, and write a review report carrying `## Verification Evidence`.
 - `REQ-010` (AC-016): The CLI SHALL emit human text or `--json` output for every command, answer `--version` with the package name and version, and run with zero runtime framework dependencies.
 
 ## Non-Functional Requirements
