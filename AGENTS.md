@@ -5,8 +5,8 @@ Nine chat skills that guide an AI coding assistant through spec-driven developme
 
 ## Essential Commands
 ```bash
-# Install (into detected AI coding tools)
-bin/install.sh
+# Install (into every harness whose home exists)
+sdlc install            # or: bin/install.sh from a checkout
 # Test — every check CI runs, including traceability and the shape/order gate over this repo
 bin/test.sh
 # Lint
@@ -18,12 +18,12 @@ PYTHONPATH=src python3 -m sdlc validate --strict
 ```
 
 ## Architecture
-Markdown skills (`skills/sdlc-*/SKILL.md`) are loaded by the host AI tool and call the installed `sdlc` package for everything deterministic. Every asset exists once, inside the package at `src/sdlc/assets/`; this repository's `.sdlc/` links to those files rather than copying them (RULE-004). See `.sdlc/docs/architecture.md`.
+Markdown skills (`src/sdlc/skills/sdlc-*/SKILL.md`) are loaded by the host AI tool and call the installed `sdlc` package for everything deterministic. Every asset exists once, inside the package at `src/sdlc/assets/`; this repository's `.sdlc/` links to those files rather than copying them (RULE-004). See `.sdlc/docs/architecture.md`.
 
 | Directory | Purpose |
 |-----------|---------|
 | `src/sdlc/` | The CLI, its gates, and the asset bundle it installs |
-| `skills/`, `bin/`, `evals/run.py` | Skills, installer, and eval runner |
+| `src/sdlc/skills/`, `bin/`, `evals/run.py` | Skills (inside the package), the checkout wrapper, and the eval runner |
 | `tests/`, `evals/golden/` | Tests and golden eval cases |
 | `.sdlc/config.json` | Source/test layout, comment styles, scan overrides |
 | `.sdlc/requirements/` | Problem brief and entity dictionary (the vocabulary) |

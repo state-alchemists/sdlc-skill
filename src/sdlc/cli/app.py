@@ -18,6 +18,7 @@ from sdlc.checks.finding import EXIT_CLEAN, EXIT_ERRORS
 from sdlc.checks.ratchet import write_ratchet_baseline
 from sdlc.checks.runner import run_checks
 from sdlc.cli.formatters import format_check_report_text, format_json_payload
+from sdlc.cli.install_commands import add_install_parser
 from sdlc.cli.map_commands import add_map_parser
 from sdlc.cli.show_commands import add_show_parser
 from sdlc.cli.weed_commands import add_weed_parser
@@ -58,6 +59,7 @@ def create_argument_parser() -> argparse.ArgumentParser:
     add_weed_parser(sub)
     add_map_parser(sub)
     add_show_parser(sub)
+    add_install_parser(sub)
     return parser
 
 

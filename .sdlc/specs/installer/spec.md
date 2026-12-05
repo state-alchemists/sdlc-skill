@@ -2,7 +2,7 @@
 
 **Feature Key:** INST
 
-`bin/install.sh` — copies the skills into each AI coding tool's skills directory.
+`sdlc install` — copies the skills into each AI coding harness's skills directory. `bin/install.sh` runs the same command from a checkout.
 
 ## Requirements
 
@@ -30,7 +30,8 @@
 
 | Method | Path | Request | Response | Auth |
 |--------|------|---------|----------|------|
-| CLI | `bin/install.sh` | `[--tools ID,...\|all] [--zrb] [--claude] [--all] [--dir PATH]... [--install-cli] [--uninstall] [--keep-legacy] [--dry-run]` | `[install.sh] Target: <dir>` then one line per skill installed, removed or kept; a CLI warning when `sdlc` is absent | none |
+| CLI | `sdlc install` | `[--harness ID[,ID,...]\|all]... [--dir PATH]... [--install-cli] [--uninstall] [--keep-legacy] [--dry-run] [--list]` | `[sdlc install] Target: <dir>` then one line per skill installed, removed or kept; a CLI warning when `sdlc` is absent | none |
+| CLI | `bin/install.sh` | the same flags | the same output, from the checkout's `src/` rather than an installed package | none |
 
 ## Error Handling
 

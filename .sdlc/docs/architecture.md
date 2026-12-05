@@ -11,7 +11,7 @@ flowchart LR
     ci["Project CI"]
     dev -->|"slash command, answers, approvals"| tool
     tool -->|"plan, diff, questions"| dev
-    pkg -->|"bin/install.sh ships the skills"| tool
+    pkg -->|"sdlc install ships the skills"| tool
     tool -->|"runs sdlc commands in a shell"| pkg
     pkg -->|"reads and writes files, runs the gates"| project
     ci -->|"pipx install, then sdlc check --strict"| pkg
@@ -31,7 +31,7 @@ flowchart LR
     subgraph repo["This repo (authoritative)"]
         engine["src/sdlc/<br/>CLI, gates, traceability engine"]
         assets["src/sdlc/assets/<br/>templates, CONVENTIONS, ANNOTATION,<br/>config.json, map/"]
-        skills["skills/sdlc-*/SKILL.md"]
+        skills["src/sdlc/skills/sdlc-*/SKILL.md"]
     end
     subgraph machine["Developer machine"]
         installed["pipx venv<br/>sdlc + its assets"]
@@ -43,7 +43,7 @@ flowchart LR
     end
     ci["Project CI"]
     repo -->|"pipx install ."| installed
-    repo -->|"bin/install.sh"| toolskills
+    repo -->|"sdlc install"| toolskills
     toolskills -->|"sdlc init, only if missing"| owned
     installed -->|"sdlc validate / sdlc check"| artifacts
     ci -->|"same install, same command"| installed
@@ -53,7 +53,7 @@ flowchart LR
 |------|----------|----------------|--------------|
 | Engine and asset bundle (source) | this repo, `src/sdlc/` | **Yes** — edit here, nowhere else | `git pull`, then `pipx install --force .` |
 | Installed CLI | the `pipx` venv | No | `pipx install --force .` |
-| Installed skills | `~/.<tool>/skills/sdlc-*`, or a `--dir` target | No | `bin/install.sh` (also sweeps superseded install paths) |
+| Installed skills | `~/.<tool>/skills/sdlc-*`, or a `--dir` target | No | `sdlc install` (also sweeps superseded install paths); `bin/install.sh` runs it from a checkout |
 | Templates, `config.json` | project `.sdlc/` | **Yes, for that project** | `sdlc init` only adds a missing file; edit by hand otherwise |
 | `CONVENTIONS.md`, `ANNOTATION.md` | project `.sdlc/` | No, unless the project appended to them | `sdlc init` only adds them; a skill may replace one after an approved diff |
 | Specs, docs, reviews, code tags | project `.sdlc/` and source tree | **Yes** — the traceability record | the skills, with approval |
@@ -98,7 +98,7 @@ Nine thin routers. They keep the interviews, approvals and judgement calls; ever
 
 | Part | Technology | Responsibility |
 |------|-----------|----------------|
-| Installer | `bin/install.sh`, Bash 3.2-compatible | Copies the skills into each tool's skills directory, sweeps superseded paths, never touches skills it doesn't own |
+| Installer | `src/sdlc/installer/`, with `bin/install.sh` as a thin wrapper | Copies the packaged skills into each harness's skills directory, sweeps superseded paths, never touches skills it doesn't own |
 | Eval runner | `evals/run.py` + `evals/golden/` | Lints golden cases; grades a skill's output against deterministic checks ([ADR-012](adr/ADR-012-deterministic-evals.md)) |
 | Test suite | `tests/`, `bin/test.sh` | Traceability, CLI, workflow, installer, prompt invariants, and the `--strict` gate over this repo |
 
@@ -174,9 +174,9 @@ sequenceDiagram
     participant S as sdlc-init
     participant P as Project .sdlc/
     Dev->>C: pipx install --force .
-    Dev->>I: bin/install.sh
+    Dev->>I: sdlc install
     I->>T: remove retired and superseded sdlc-* skills (ours only)
-    I->>T: copy skills/sdlc-* (SKILL.md only)
+    I->>T: copy src/sdlc/skills/sdlc-* (SKILL.md only)
     Dev->>S: /sdlc-init in each project
     S->>P: add missing templates, CONVENTIONS.md, ANNOTATION.md, config.json
     Note over S,P: existing files are never overwritten
@@ -193,6 +193,6 @@ No servers. Nothing runs outside the developer's machine and their CI.
 
 | Environment | Infrastructure | Strategy |
 |-------------|---------------|----------|
-| Developer machine | `pipx install .` for the engine, `bin/install.sh` for the skills | Upgrade = `git pull && pipx install --force . && bin/install.sh`, then `sdlc init` in each project to add any new template |
+| Developer machine | `pipx install sdlc-skill` for the engine, `sdlc install` for the skills | Upgrade = `pipx upgrade sdlc-skill && sdlc install`, then `sdlc init` in each project to add any new template |
 | This repo's CI | GitHub Actions, `ubuntu-22.04`, Python 3.8 (the supported floor) | `bin/test.sh` on every push to `main` and every pull request |
 | Target project's CI | Whatever the project uses | `pipx install sdlc-skill` (or the repo), then `sdlc check --strict` as a blocking step |

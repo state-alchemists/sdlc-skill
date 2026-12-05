@@ -7,7 +7,7 @@ PYTHON="${PYTHON:-python3}"
 step() { printf '\n== %s\n' "$*"; }
 
 step "Compile bundled scripts"
-"${PYTHON}" -m compileall -q src skills evals tests zrb_init.py
+"${PYTHON}" -m compileall -q src evals tests zrb_init.py
 
 step "Validator regression tests"
 "${PYTHON}" tests/test_sdlc_validate.py
@@ -37,6 +37,7 @@ step "Lint eval cases"
 "${PYTHON}" evals/run.py
 
 step "Installer tests"
+"${PYTHON}" tests/test_sdlc_install.py
 tests/test_install.sh
 
 # This repo follows its own method: every requirement in .sdlc/specs/ must
