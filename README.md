@@ -72,7 +72,7 @@ Wire CI with one blocking step: `sdlc check --strict` (or `sdlc validate --stric
 
 | Path | Role |
 |---|---|
-| `src/sdlc/` | Modular stdlib Python CLI and the one copy of its assets (`assets/`, `config/`, `artifacts/`, `checks/`, `agents/`, `workflow/`, `cli/`) |
+| `src/sdlc/` | Modular stdlib Python CLI and the one copy of its assets (`assets/`, `traceability/`, `config/`, `artifacts/`, `checks/`, `agents/`, `workflow/`, `cli/`) |
 | `skills/sdlc-*/SKILL.md` | Thin chat skills (interviews, synthesis, CLI routing) |
 | `src/sdlc/assets/` | The one copy of templates, `CONVENTIONS.md`, `ANNOTATION.md`, `config.json`; installed by `sdlc init` |
 | `skills/sdlc-map/assets/` | Map contract (`MAP.md`), `map.json`, templates, and 4 checkers + `run_checkers.py` |

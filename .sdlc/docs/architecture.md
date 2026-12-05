@@ -83,7 +83,7 @@ Nine thin routers. They keep the interviews, approvals and judgement calls; ever
 |------|--------|----------------|
 | Entry point | `cli/app.py` | Argument parsing, dispatch, exit codes; `--json` on every command |
 | Gates | `checks/` | Shape, naming, declaration order, layering, comments, rules audit, ratchet, unified report |
-| Traceability | `validate.py` | Specs, EARS, IDs, tag roles and coverage; behind `sdlc validate` and inside `sdlc check` |
+| Traceability | `traceability/` | Specs, EARS, IDs, tag roles and coverage, split by concern; behind `sdlc validate` and inside `sdlc check` |
 | Config | `config/` | Typed `.sdlc/config.json`, defaults, stack/linter discovery |
 | Artifacts | `artifacts/` | Spec layout, Feature Key claims, rules parsing, quickfix promotion, symbol parsing |
 | Workflows | `workflow/` | Deterministic `init`, `implement` and `review` orchestrators |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression tests for the traceability engine at src/sdlc/validate.py.
+"""Regression tests for the traceability package at src/sdlc/traceability/.
 
 Every case here is a bug the validator actually shipped, or a true positive that
 a fix for one of them could plausibly break. Run it directly — no framework:
@@ -14,7 +14,6 @@ Exit 0 means every case passed; a failed assertion names the case.
 
 import contextlib
 import functools
-import importlib.util
 import io
 import json
 import os
@@ -26,7 +25,7 @@ from harness import run_cases
 import tempfile
 
 REPOSITORY_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VALIDATOR_PATH = os.path.join(REPOSITORY_ROOT, "src", "sdlc", "validate.py")
+sys.path.insert(0, os.path.join(REPOSITORY_ROOT, "src"))
 
 DEFAULT_FEATURE_KEY = "USERMGMT"
 
@@ -1803,12 +1802,9 @@ def get_finding_message(findings, check=None):
 
 @functools.lru_cache(maxsize=None)
 def load_validator():
-    """Import the validator by path — its filename is not a valid module name."""
-    module_spec = importlib.util.spec_from_file_location(
-        "sdlc_validate", VALIDATOR_PATH
-    )
-    module = importlib.util.module_from_spec(module_spec)
-    module_spec.loader.exec_module(module)
+    """Import the traceability package once; every case shares it."""
+    import sdlc.traceability as module
+
     return module
 
 
