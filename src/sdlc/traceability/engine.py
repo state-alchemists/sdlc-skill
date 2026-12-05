@@ -43,6 +43,9 @@ def main(argv=None):
     )
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument(
+        "--verbose", action="store_true", help="print every INFO finding, not a summary"
+    )
+    parser.add_argument(
         "--exclude",
         action="append",
         default=[],
@@ -68,7 +71,7 @@ def main(argv=None):
     if arguments.json:
         emit_json_report(report)
     else:
-        emit_text_report(report)
+        emit_text_report(report, verbose=arguments.verbose)
 
     error_count, warning_count, _ = report.count_by_severity()
     if error_count:

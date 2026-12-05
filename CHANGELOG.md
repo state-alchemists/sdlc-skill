@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — quieter gate output
+
+A clean run on this repository printed 33 INFO lines, mostly one per exempted requirement and one per suppressed legacy file — the noise the product doc warns gets a gate switched off.
+
+### Changed
+- `sdlc check` and `sdlc validate` group repeated INFO findings by check in human text: this repository goes from 33 lines to three groups plus the tooling note (17 to one for `validate`).
+- `--verbose` prints every INFO finding; `--json` was and remains complete.
+- Exit codes and the finding set are unchanged.
+
 ## Unreleased — coherence pass
 
 An end-to-end read of the tool, the docs and the nine skills after the package, garden and map changes. Every item below was a place where one of the three told a different story.

@@ -68,6 +68,7 @@ def _add_check_parser(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--strict", action="store_true", help="Exit 1 on warnings.")
     p.add_argument("--with-tests", action="store_true", help="Run configured test/lint gates.")
     p.add_argument("--no-map", action="store_true", help="Skip the .sdlc/map checkers.")
+    p.add_argument("--verbose", action="store_true", help="Print every INFO finding, not a summary.")
     p.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
     p.set_defaults(handler=_handle_check)
 
@@ -89,6 +90,7 @@ def _add_validate_parser(sub: argparse._SubParsersAction) -> None:
         action="store_true",
         help="Migration ramp: count tags from any file and warn on misplacement.",
     )
+    p.add_argument("--verbose", action="store_true", help="Print every INFO finding, not a summary.")
     p.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
     p.set_defaults(handler=_handle_validate)
 
@@ -166,7 +168,7 @@ def _handle_check(args: argparse.Namespace) -> int:
     if args.as_json:
         print(format_json_payload(report.to_dict(strict=args.strict)))
     else:
-        print(format_check_report_text(report))
+        print(format_check_report_text(report, verbose=args.verbose))
     return report.get_exit_code(strict=args.strict)
 
 
@@ -178,6 +180,8 @@ def _handle_validate(args: argparse.Namespace) -> int:
         forwarded.append("--strict")
     if args.as_json:
         forwarded.append("--json")
+    if args.verbose:
+        forwarded.append("--verbose")
     for pattern in args.exclude:
         forwarded.extend(["--exclude", pattern])
     if args.relax_tag_roles:
