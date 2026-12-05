@@ -19,7 +19,7 @@ sdlc review <slug>
 ## Interactive Fallback (when reviewing in chat without `sdlc review`)
 
 1. **Independence gate (before reading code):** ask whether this session wrote or resumed the implementation (`/sdlc-implement`, `/sdlc-quickfix`, `/sdlc-adopt` Mode C). If yes or uncertain, record in-session context and **cap the verdict at COMMENT**.
-2. **Deterministic pass:** run tests, linter, `sdlc check --feature <slug> --strict` (fallback: `python3 .sdlc/tools/sdlc-validate.py --feature <slug> --strict`), and `python3 scripts/run_checkers.py` (+ `--self-test`) if `map.json` exists.
+2. **Deterministic pass:** run tests, linter, `sdlc check --feature <slug> --strict`. If `sdlc` is missing, stop and ask the user to install it, and `python3 scripts/run_checkers.py` (+ `--self-test`) if `map.json` exists.
 3. **Judgement pass:** check Correctness, Entity Fidelity, ADR Compliance, Rules Compliance, Test Coverage (verified against step 2 output), and Code Shape (`.sdlc/CONVENTIONS.md § Code shape`) with `file:line` evidence. For every finding state: *If you merge this*, *How you would find out*, and *Gate candidate* (linter rule, `/sdlc-tend` checker, or `none`).
 4. **Rule-mapped verdict:**
    - **REQUEST CHANGES:** any failing test/lint/checker, validator ERROR, FAIL check, or unlogged rule violation.

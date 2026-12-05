@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
+import sdlc.validate as traceability_engine
 from sdlc.artifacts.keys import claim_feature_key
 from sdlc.artifacts.promote import promote_quickfix_delta
 from sdlc.checks.finding import EXIT_CLEAN, EXIT_ERRORS
@@ -43,6 +44,7 @@ def create_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=_get_cli_version())
     sub = parser.add_subparsers(dest="command")
     _add_check_parser(sub)
+    _add_validate_parser(sub)
     _add_init_parser(sub)
     _add_key_parser(sub)
     _add_promote_parser(sub)
@@ -63,8 +65,29 @@ def _add_check_parser(sub: argparse._SubParsersAction) -> None:
     p.set_defaults(handler=_handle_check)
 
 
+def _add_validate_parser(sub: argparse._SubParsersAction) -> None:
+    p = sub.add_parser("validate", help="Run traceability, EARS, and ID-hygiene checks only.")
+    p.add_argument("--root", default=".", help="Project root directory.")
+    p.add_argument("--feature", default=None, help="Restrict findings to one feature slug.")
+    p.add_argument("--strict", action="store_true", help="Exit 1 on warnings.")
+    p.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="GLOB",
+        help="Skip files matching this glob when scanning for tags (repeatable).",
+    )
+    p.add_argument(
+        "--relax-tag-roles",
+        action="store_true",
+        help="Migration ramp: count tags from any file and warn on misplacement.",
+    )
+    p.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
+    p.set_defaults(handler=_handle_validate)
+
+
 def _add_init_parser(sub: argparse._SubParsersAction) -> None:
-    p = sub.add_parser("init", help="Install or refresh .sdlc/ scaffolding safely.")
+    p = sub.add_parser("init", help="Install missing .sdlc/ scaffolding safely.")
     p.add_argument("--root", default=".", help="Project root directory.")
     p.add_argument("--dry-run", action="store_true", help="Preview without writing.")
     p.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
@@ -138,6 +161,21 @@ def _handle_check(args: argparse.Namespace) -> int:
     return report.get_exit_code(strict=args.strict)
 
 
+def _handle_validate(args: argparse.Namespace) -> int:
+    forwarded = ["--root", args.root]
+    if args.feature:
+        forwarded.extend(["--feature", args.feature])
+    if args.strict:
+        forwarded.append("--strict")
+    if args.as_json:
+        forwarded.append("--json")
+    for pattern in args.exclude:
+        forwarded.extend(["--exclude", pattern])
+    if args.relax_tag_roles:
+        forwarded.append("--relax-tag-roles")
+    return traceability_engine.main(forwarded)
+
+
 def _handle_init(args: argparse.Namespace) -> int:
     root = Path(args.root).resolve()
     result = run_init_scaffolding(root, dry_run=args.dry_run)
@@ -145,8 +183,8 @@ def _handle_init(args: argparse.Namespace) -> int:
         print(format_json_payload(result.to_dict()))
     else:
         print(
-            "copied=%d refreshed=%d skipped=%d"
-            % (len(result.copied), len(result.refreshed), len(result.skipped))
+            "copied=%d skipped=%d"
+            % (len(result.copied), len(result.skipped))
         )
         if result.stack.get("languages"):
             print("detected stack: %s" % ", ".join(result.stack["languages"]))

@@ -12,7 +12,7 @@ step "Compile bundled scripts"
 step "Validator regression tests"
 "${PYTHON}" tests/test_sdlc_validate.py
 
-step "SDLC CLI checks, workflow, and zipapp tests"
+step "SDLC CLI checks, workflow, and installed-layout tests"
 "${PYTHON}" tests/test_sdlc_checks.py
 "${PYTHON}" tests/test_sdlc_tooling.py
 "${PYTHON}" tests/test_sdlc_scan_scope.py
@@ -38,9 +38,9 @@ tests/test_install.sh
 # This repo follows its own method: every requirement in .sdlc/specs/ must
 # trace to code and tests.
 step "Traceability gate over this repository"
-"${PYTHON}" skills/sdlc-init/assets/tools/sdlc-validate.py --strict
+PYTHONPATH=src "${PYTHON}" -m sdlc validate --strict
 
-step "Unified SDLC v2 check gate over this repository (traceability + shape + AST order + layout)"
+step "Full gate over this repository (traceability + shape + AST order + layout)"
 PYTHONPATH=src "${PYTHON}" -m sdlc check --strict
 
 step "All checks passed"

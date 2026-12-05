@@ -13,7 +13,7 @@ from harness import run_cases
 
 REPOSITORY_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILLS_DIRECTORY = os.path.join(REPOSITORY_ROOT, "skills")
-ASSETS_DIRECTORY = os.path.join(SKILLS_DIRECTORY, "sdlc-init", "assets")
+ASSETS_DIRECTORY = os.path.join(REPOSITORY_ROOT, "src", "sdlc", "assets")
 TEMPLATES_DIRECTORY = os.path.join(ASSETS_DIRECTORY, "templates")
 
 WRITING_SKILL_NAMES = ("sdlc-implement", "sdlc-quickfix", "sdlc-adopt")

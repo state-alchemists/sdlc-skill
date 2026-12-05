@@ -1,1 +1,1 @@
-../skills/sdlc-init/assets/CONVENTIONS.md
+../src/sdlc/assets/CONVENTIONS.md

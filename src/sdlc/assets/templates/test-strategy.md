@@ -17,7 +17,7 @@
 |------|---------|---------|----------|
 | Lint | Pre-commit | {{Cmd}} | Yes |
 | Unit Tests | Every push | {{Cmd}} | Yes |
-| Traceability | Every push / PR | `python3 .sdlc/tools/sdlc-validate.py --strict` | {{Yes/No}} |
+| Traceability | Every push / PR | `sdlc validate --strict` | {{Yes/No}} |
 
 ## Environments
 *Include only the environments that actually exist. Do not add Staging / UAT / Canary / Sandbox unless the user said they exist.*

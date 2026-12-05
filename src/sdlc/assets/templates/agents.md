@@ -14,7 +14,7 @@
 # Run
 {{cmd}}
 # Validate SDLC traceability
-python3 .sdlc/tools/sdlc-validate.py
+sdlc validate --strict
 ```
 
 ## Architecture

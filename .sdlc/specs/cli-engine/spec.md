@@ -28,13 +28,15 @@ Modular stdlib Python CLI (`src/sdlc/`) and pluggable headless agent harness wit
 | Path | Owns | Depends on |
 |------|------|------------|
 | `src/sdlc/__init__.py` | Package facade and version | stdlib |
-| `src/sdlc/__main__.py` | Module and zipapp entry point | `cli/` |
+| `src/sdlc/__main__.py` | `python -m sdlc` entry point | `cli/` |
+| `src/sdlc/assets/` | The one copy of everything `sdlc init` installs: templates, `CONVENTIONS.md`, `ANNOTATION.md`, `config.json` | stdlib |
+| `src/sdlc/validate.py` | Traceability, EARS and ID-hygiene engine behind `sdlc validate` | stdlib |
 | `src/sdlc/config/` | Config schema, defaults, stack/linter discovery | stdlib |
 | `src/sdlc/artifacts/` | Spec layout, Feature Key claims, rules parsing, delta promotion | `config/` |
-| `src/sdlc/checks/` | Deterministic gates: traceability, shape, multi-language declaration order and naming, rules audit, ratchet, unified runner | `config/`, `artifacts/` |
+| `src/sdlc/checks/` | Deterministic gates: shape, multi-language declaration order and naming, rules audit, ratchet, traceability adapter, unified runner | `config/`, `artifacts/`, `validate.py` |
 | `src/sdlc/agents/` | `AnyAgentRunner` contract and headless CLI subprocess runner (`zrb`, `claude`, `codex`, `agy`) | `config/` |
-| `src/sdlc/workflow/` | Deterministic `init`, `implement`, and `review` orchestrators | `config/`, `checks/`, `artifacts/`, `agents/` |
-| `src/sdlc/cli/` | Argument parsing, text/JSON formatting, exit-code dispatch | `config/`, `checks/`, `artifacts/`, `workflow/` |
+| `src/sdlc/workflow/` | Deterministic `init`, `implement`, and `review` orchestrators | `config/`, `checks/`, `artifacts/`, `agents/`, `validate.py` |
+| `src/sdlc/cli/` | Argument parsing, text/JSON formatting, exit-code dispatch | `config/`, `checks/`, `artifacts/`, `workflow/`, `validate.py` |
 
 ## API Surface
 

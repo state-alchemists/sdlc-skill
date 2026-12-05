@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""sdlc-validate.py — deterministic validator for SDLC artifacts.
+"""Traceability and spec-hygiene engine for the `sdlc validate` command.
 
-Installed into a project at `.sdlc/tools/sdlc-validate.py` by `/sdlc-init`.
-Run it by hand, from a skill ("validate -> fix -> repeat"), or as a CI gate.
-Stdlib only; Python 3.8+. This file is the only copy.
+This module is the only copy of the traceability checks. It ships inside the
+installed `sdlc` package; nothing is copied into a project. Stdlib only;
+Python 3.8+.
 
 USAGE
-    python3 sdlc-validate.py [--root DIR] [--feature SLUG] [--strict] [--json]
-                             [--exclude GLOB ...] [--relax-tag-roles]
+    sdlc validate [--root DIR] [--feature SLUG] [--strict] [--json]
+                  [--exclude GLOB ...] [--relax-tag-roles]
 
     --root DIR     Project root to scan (default: current directory).
     --feature SLUG Restrict FINDINGS to one feature. Every spec is still parsed,
@@ -435,7 +435,7 @@ def validate_project(
     if not is_enforcing_roles:
         # A WARNING so the ramp stays visible and fails --strict, rather than
         # quietly becoming the permanent setting.
-        report.warn(
+        report.add_warning(
             "gate-relaxed",
             "Tag-role enforcement is OFF: IMPLEMENTS:/COVERS: count "
             "from any file, so one file can satisfy both. This is the "
@@ -449,14 +449,14 @@ def validate_project(
 
     spec_paths_by_slug = get_spec_paths_by_slug(root)
     if not spec_paths_by_slug:
-        report.info(
+        report.add_info(
             "no-specs", "No SDLC specs found (looked in .sdlc/specs/ and specs/)."
         )
         return report
     if only_feature and only_feature not in spec_paths_by_slug:
         # An ERROR: /sdlc-review maps a clean run to APPROVE, so a mistyped slug
         # must not pass.
-        report.error(
+        report.add_error(
             "unknown-feature",
             "No spec found for feature '%s' (looked in .sdlc/specs/ "
             "and specs/). Known features: %s."
@@ -535,7 +535,7 @@ def load_config(root, report):
                 report,
                 "Unknown section '%s' -- known sections are %s."
                 % (section_name, ", ".join(sorted(config))),
-                report.warn,
+                report.add_warning,
             )
         elif not isinstance(section, dict):
             report_config(report, "Section '%s' must be an object." % section_name)
@@ -546,7 +546,7 @@ def load_config(root, report):
 
 def report_config(report, message, announce=None):
     """Report a config problem, located at .sdlc/config.json (ERROR by default)."""
-    (announce or report.error)("config", message, CONFIG_RELATIVE_PATH)
+    (announce or report.add_error)("config", message, CONFIG_RELATIVE_PATH)
 
 
 def get_default_config():
@@ -614,7 +614,7 @@ def merge_config_section(config, section_name, section, report):
             else:
                 report_config(report, "%s must be a positive integer." % name)
         else:
-            report_config(report, "Unknown key '%s'." % name, report.warn)
+            report_config(report, "Unknown key '%s'." % name, report.add_warning)
 
 
 def parse_docs_root(value):
@@ -687,7 +687,7 @@ def check_legacy_layout(root, report, config):
     for label, legacy_path, canonical_path in get_legacy_artifacts(root, config):
         if os.path.exists(os.path.join(root, canonical_path)):
             continue
-        report.info(
+        report.add_info(
             "legacy-layout",
             "Legacy %s at %s — run /sdlc-adopt to consolidate under .sdlc/."
             % (label, legacy_path),
@@ -782,12 +782,12 @@ def check_spec_hygiene(
         text = read_file_text(spec_path)
         location = os.path.relpath(spec_path, root)
         if text is None:
-            spec_report.error("read", "Could not read spec", location)
+            spec_report.add_error("read", "Could not read spec", location)
             continue
 
         spec = parse_spec(text, config)
         if spec["unclosed_fence_line"]:
-            spec_report.warn(
+            spec_report.add_warning(
                 "unclosed-fence",
                 "Unclosed code fence opened at line %d — everything below it is "
                 "ignored, so any requirement, NFR or test-plan row after that "
@@ -798,7 +798,7 @@ def check_spec_hygiene(
         feature_key = resolve_feature_key(spec, slug, location, spec_report)
 
         if feature_key in slug_by_key and slug_by_key[feature_key] != slug:
-            spec_report.error(
+            spec_report.add_error(
                 "key-unique",
                 "Feature Key '%s' is also used by feature '%s'."
                 % (feature_key, slug_by_key[feature_key]),
@@ -808,7 +808,7 @@ def check_spec_hygiene(
             slug_by_key[feature_key] = slug
 
         for requirement_id in sorted(set(spec["duplicate_ids"])):
-            spec_report.error(
+            spec_report.add_error(
                 "dup-id",
                 "ID %s defined more than once (active) in %s." % (requirement_id, slug),
                 location,
@@ -816,14 +816,14 @@ def check_spec_hygiene(
 
         recycled_ids = spec["removed_ids"] & set(spec["active_ids"])
         for requirement_id in sorted(recycled_ids):
-            spec_report.error(
+            spec_report.add_error(
                 "recycled-id",
                 "ID %s is marked REMOVED but also appears active." % requirement_id,
                 location,
             )
 
         for requirement_id in sorted(spec["relisted_nfrs"]):
-            spec_report.info(
+            spec_report.add_info(
                 "nfr-relisted",
                 "%s is listed twice but under no recognised 'NFRs Validated "
                 "Outside Code' heading, so it is NOT exempt from "
@@ -853,7 +853,7 @@ def resolve_feature_key(spec, slug, location, report):
     declared_token = spec["declared_feature_key_token"]
     spec["feature_key"] = slug.upper()
     if declared_token:
-        report.error(
+        report.add_error(
             "feature-key",
             "Declared Feature Key '%s' is not a valid key — a key is "
             "[A-Z][A-Z0-9_-]* (uppercase, starting with a letter). "
@@ -861,14 +861,14 @@ def resolve_feature_key(spec, slug, location, report):
             location,
         )
     elif FEATURE_KEY_TOKEN_PATTERN.match(spec["feature_key"]):
-        report.info(
+        report.add_info(
             "feature-key",
             "No '**Feature Key:**' declared; defaulting to '%s'. "
             "Declare one explicitly." % spec["feature_key"],
             location,
         )
     else:
-        report.error(
+        report.add_error(
             "feature-key",
             "No '**Feature Key:**' declared, and '%s' cannot be one — "
             "a key is [A-Z][A-Z0-9_-]* and may not start with a digit. "
@@ -894,7 +894,7 @@ def resolve_test_plan(root, slug, spec, spec_location, report):
         os.path.join(root, "tests", slug, "test-plan.md"),
     )
     if not legacy_path:
-        report.warn(
+        report.add_warning(
             "missing-test-plan",
             "Feature '%s' has no '## Test Plan' section in spec.md." % slug,
             spec_location,
@@ -902,7 +902,7 @@ def resolve_test_plan(root, slug, spec, spec_location, report):
         return
 
     location = os.path.relpath(legacy_path, root)
-    report.info(
+    report.add_info(
         "legacy-test-plan",
         "Feature '%s' keeps its test plan at %s — /sdlc-adopt folds it "
         "into spec.md." % (slug, location),
@@ -922,7 +922,7 @@ def check_ears_syntax(requirement_texts, location, report):
         text = get_unquoted_text(raw_text)
         deprecated_hint = get_deprecated_ears_hint(text)
         if deprecated_hint:
-            report.warn(
+            report.add_warning(
                 "ears",
                 "%s uses deprecated EARS dialect (%s)."
                 % (requirement_id, deprecated_hint),
@@ -931,7 +931,7 @@ def check_ears_syntax(requirement_texts, location, report):
             continue
         lowercase_keyword = LOWERCASE_EARS_KEYWORD_PATTERN.match(text)
         if lowercase_keyword:
-            report.warn(
+            report.add_warning(
                 "ears",
                 "%s opens with lowercase '%s' — EARS keywords are "
                 "uppercase (%s)."
@@ -945,14 +945,14 @@ def check_ears_syntax(requirement_texts, location, report):
             continue
         if not SHALL_PATTERN.search(text):
             if LOWERCASE_SHALL_PATTERN.search(text):
-                report.warn(
+                report.add_warning(
                     "ears",
                     "%s uses lowercase 'shall' — EARS keywords are uppercase."
                     % requirement_id,
                     location,
                 )
             else:
-                report.warn(
+                report.add_warning(
                     "ears",
                     "%s has no SHALL/EARS keyword — restate in canonical EARS."
                     % requirement_id,
@@ -962,7 +962,7 @@ def check_ears_syntax(requirement_texts, location, report):
 
         shall_count = len(SHALL_PATTERN.findall(text))
         if shall_count > 1:
-            report.warn(
+            report.add_warning(
                 "ears",
                 "%s contains %d SHALL clauses — one requirement, one "
                 "SHALL. Split it, keeping %s for the first."
@@ -972,7 +972,7 @@ def check_ears_syntax(requirement_texts, location, report):
             continue
 
         if get_ears_structure_problem(text):
-            report.warn(
+            report.add_warning(
                 "ears",
                 "%s has no subject before SHALL — write 'the <system> "
                 "SHALL <response>'." % requirement_id,
@@ -983,7 +983,7 @@ def check_ears_syntax(requirement_texts, location, report):
         non_ears_keyword = get_non_ears_leading_keyword(text)
         if non_ears_keyword:
             hint = NON_EARS_KEYWORD_HINTS.get(non_ears_keyword)
-            report.warn(
+            report.add_warning(
                 "ears",
                 "%s opens with '%s', which is not an EARS keyword%s."
                 % (
@@ -1002,7 +1002,7 @@ def check_ears_syntax(requirement_texts, location, report):
 
         vague_match = VAGUE_TERM_PATTERN.search(text)
         if vague_match:
-            report.warn(
+            report.add_warning(
                 "ears",
                 "%s uses the unverifiable term '%s' — state a measurable "
                 "target, or move it to the NFR table."
@@ -1347,7 +1347,7 @@ def check_tag_targets(tags, valid_targets, slug_by_key, report):
     """dangling-tag, unkeyed-tag — every tag is key-namespaced and resolves to a real ID."""
     for feature_key, requirement_id, kind, relative_path, _ in tags:
         if feature_key is None:
-            report.warn(
+            report.add_warning(
                 "unkeyed-tag",
                 "Unkeyed tag '%s' in %s — re-key as KEY:%s."
                 % (requirement_id, kind, requirement_id),
@@ -1357,14 +1357,14 @@ def check_tag_targets(tags, valid_targets, slug_by_key, report):
         if (feature_key, requirement_id) in valid_targets:
             continue
         if feature_key not in slug_by_key:
-            report.error(
+            report.add_error(
                 "dangling-tag",
                 "Tag %s:%s (%s) references unknown Feature Key '%s'."
                 % (feature_key, requirement_id, kind, feature_key),
                 relative_path,
             )
         else:
-            report.error(
+            report.add_error(
                 "dangling-tag",
                 "Tag %s:%s (%s) references an ID not defined in feature '%s'."
                 % (feature_key, requirement_id, kind, slug_by_key[feature_key]),
@@ -1387,7 +1387,7 @@ def check_tag_roles(tags, report, is_enforced=True):
     for tag in tags:
         if not is_misplaced_tag(tag):
             continue
-        announce = report.error if is_enforced else report.warn
+        announce = report.add_error if is_enforced else report.add_warning
         announce(
             "tag-role",
             "%s: %s:%s sits in %s, which is a %s file, so it does not "
@@ -1451,7 +1451,7 @@ def check_skipped_covers(root, tags, report):
         if not markers:
             continue
         line_number, marker = markers[0]
-        report.warn(
+        report.add_warning(
             "skipped-cover",
             "%s carries a COVERS: header and switches a test off at line %d "
             "(%s). A requirement covered only by a skipped test is tagged, not "
@@ -1498,7 +1498,7 @@ def check_requirement_coverage(
 
         for requirement_id in sorted(spec["active_ids"]):
             if requirement_id in spec["misplaced_exemptions"]:
-                report.warn(
+                report.add_warning(
                     "exemption-heading",
                     "%s:%s sits under the outside-code heading, which exempts "
                     "NFR-* only. A functional requirement needs its own "
@@ -1513,7 +1513,7 @@ def check_requirement_coverage(
             else:
                 exemption = None
             if exemption:
-                report.info(
+                report.add_info(
                     "outside-code",
                     "%s:%s %s — exempt from IMPLEMENTS/COVERS."
                     % (feature_key, requirement_id, exemption),
@@ -1526,7 +1526,7 @@ def check_requirement_coverage(
             ):
                 if (feature_key, requirement_id) in counted_targets[kind]:
                     continue
-                report.error(
+                report.add_error(
                     check,
                     "%s:%s has no %s: header in any %s file.%s"
                     % (
@@ -1548,7 +1548,7 @@ def check_requirement_coverage(
                 r"\b%s\b" % re.escape(requirement_id), test_plan_text
             )
             if requirement_id.startswith("REQ-") and test_plan_text and not is_planned:
-                report.warn(
+                report.add_warning(
                     "plan-coverage",
                     "%s not referenced by any row in the test plan." % requirement_id,
                     test_plan_location,
@@ -1558,7 +1558,7 @@ def check_requirement_coverage(
             set(REQUIREMENT_ID_PATTERN.findall(test_plan_text))
         ):
             if referenced_id in spec["removed_ids"]:
-                report.error(
+                report.add_error(
                     "plan-stale-row",
                     "The test plan references %s, which is REMOVED. "
                     "Delete the row — the requirement it planned is "
@@ -1566,7 +1566,7 @@ def check_requirement_coverage(
                     test_plan_location,
                 )
             elif referenced_id not in spec["active_ids"]:
-                report.error(
+                report.add_error(
                     "plan-unknown-row",
                     "The test plan references %s, which feature '%s' "
                     "does not define." % (referenced_id, slug),
@@ -1575,7 +1575,7 @@ def check_requirement_coverage(
 
         for test_id in sorted(spec["test_ids"]):
             if (feature_key, test_id) not in counted_targets["COVERS"]:
-                report.warn(
+                report.add_warning(
                     "plan-test-uncovered",
                     "%s is planned in the test plan but no test file "
                     "COVERS it." % test_id,
@@ -1619,7 +1619,7 @@ def check_ac_citations(
     brief_location = os.path.relpath(brief_path, root)
     brief_text, unclosed_fence_line = scan_code_fences(read_file_text(brief_path) or "")
     if unclosed_fence_line:
-        report.warn(
+        report.add_warning(
             "unclosed-fence",
             "Unclosed code fence opened at line %d — every AC defined "
             "below it is invisible, so a requirement citing one reports "
@@ -1634,7 +1634,7 @@ def check_ac_citations(
         location = os.path.relpath(spec_paths_by_slug[slug], root)
         for requirement_id, cited_ac_ids in sorted(spec["ac_citations"].items()):
             for ac_id in sorted(cited_ac_ids - defined_ac_ids):
-                report.error(
+                report.add_error(
                     "ac-citation",
                     "%s cites %s, which %s does not define."
                     % (requirement_id, ac_id, brief_location),
@@ -1648,7 +1648,7 @@ def check_ac_citations(
         for ac_ids in spec["ac_citations"].values():
             cited_ac_ids |= ac_ids
     for ac_id in sorted(defined_ac_ids - cited_ac_ids):
-        report.info(
+        report.add_info(
             "ac-uncited",
             "%s is cited by no active requirement — not yet specified, or "
             "dropped from every spec." % ac_id,
@@ -1826,7 +1826,7 @@ def read_file_text(path, maximum_bytes=None, relative_path=None, report=None):
         file_size = os.path.getsize(path)
         if file_size > maximum_bytes:
             if report is not None:
-                report.warn(
+                report.add_warning(
                     "skipped-file",
                     "%s was not scanned for tags (%.1f MB exceeds the "
                     "%.1f MB scan limit). Raise scan.max_file_bytes in "
@@ -1844,7 +1844,7 @@ def read_file_text(path, maximum_bytes=None, relative_path=None, report=None):
             raw_bytes = file_handle.read()
         if b"\x00" in raw_bytes:
             if report is not None:
-                report.info(
+                report.add_info(
                     "skipped-file",
                     "%s was not scanned for tags (binary content)." % relative_path,
                     relative_path,
@@ -1853,7 +1853,7 @@ def read_file_text(path, maximum_bytes=None, relative_path=None, report=None):
         return raw_bytes.decode("utf-8", errors="replace")
     except (OSError, ValueError):
         if report is not None:
-            report.warn(
+            report.add_warning(
                 "skipped-file", "%s could not be read." % relative_path, relative_path
             )
         return None
@@ -1865,13 +1865,13 @@ class Report:
     def __init__(self):
         self.findings = []
 
-    def error(self, check, message, location=""):
+    def add_error(self, check, message, location=""):
         self.findings.append((ERROR, check, message, location))
 
-    def warn(self, check, message, location=""):
+    def add_warning(self, check, message, location=""):
         self.findings.append((WARNING, check, message, location))
 
-    def info(self, check, message, location=""):
+    def add_info(self, check, message, location=""):
         self.findings.append((INFO, check, message, location))
 
     def count_by_severity(self):

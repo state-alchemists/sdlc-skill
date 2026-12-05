@@ -17,12 +17,12 @@
 ## Constraints
 - No third-party dependency in anything shipped or tested (RULE-001).
 - The installer must never delete a skill this repository does not own (RULE-005).
-- `.sdlc/` in this repository links to `skills/sdlc-init/assets/` rather than copying it, so the dogfooded layout does not create second copies.
+- `.sdlc/` in this repository links to `src/sdlc/assets/` rather than copying it, so the dogfooded layout does not create second copies. The engine ships inside the same package and is never copied into a project (ADR-014).
 
 ## Dependencies
 | Dependency | Purpose | License |
 |------------|---------|---------|
-| Python standard library | Validator, eval runner, tests | PSF |
+| Python standard library | CLI, eval runner, tests | PSF |
 | An AI coding tool that loads `SKILL.md` (zrb, Claude Code, …) | Runs the skills | per tool |
 | `zrb` (optional) | `zrb skill test` / `zrb skill install` shortcuts in `zrb_init.py` | AGPL-3.0-or-later |
 | `black` (maintainer tool, not enforced in CI) | Formatting of Python files | MIT |

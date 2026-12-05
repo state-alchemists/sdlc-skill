@@ -2,7 +2,7 @@
 
 **Feature Key:** VAL
 
-`skills/sdlc-init/assets/tools/sdlc-validate.py` — installed into each project at `.sdlc/tools/`. Architecture: [ADR-002](../../docs/adr/ADR-002-traceability-lives-in-the-code.md), [ADR-003](../../docs/adr/ADR-003-one-stdlib-validator-file.md), [ADR-004](../../docs/adr/ADR-004-tags-count-only-in-real-comments-in-the-right-file.md).
+`src/sdlc/validate.py` — the traceability engine inside the installed package, exposed as `sdlc validate` and included in `sdlc check`. Nothing is copied into a project ([ADR-014](../../docs/adr/ADR-014-one-installed-engine.md)). Architecture: [ADR-002](../../docs/adr/ADR-002-traceability-lives-in-the-code.md), [ADR-004](../../docs/adr/ADR-004-tags-count-only-in-real-comments-in-the-right-file.md).
 
 ## Requirements
 
@@ -42,7 +42,7 @@
 
 | Method | Path | Request | Response | Auth |
 |--------|------|---------|----------|------|
-| CLI | `sdlc-validate.py` | `[--root DIR] [--feature SLUG] [--strict] [--json] [--exclude GLOB]... [--relax-tag-roles]` | Findings as text, or `{"summary": {...}, "findings": [{severity, check, message, location}]}` with `--json` | none |
+| CLI | `sdlc validate` | `[--root DIR] [--feature SLUG] [--strict] [--json] [--exclude GLOB]... [--relax-tag-roles]` | Findings as text, or `{"summary": {...}, "findings": [{severity, check, message, location}]}` with `--json` | none |
 
 ## Error Handling
 

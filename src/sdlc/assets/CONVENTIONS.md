@@ -4,9 +4,9 @@ Single source of truth for paths, enforcement, code shape, EARS, IDs, and approv
 
 ## Running the CLI
 
-Skills call `sdlc <command>` for everything deterministic; the CLI is the only part of this method that is not a prompt. If `sdlc` is not on `PATH`, install it once (`pipx install <this plugin's repository>`, or `pip3 install`) and re-run the skill.
+Skills call `sdlc <command>` for everything deterministic; the CLI is the only part of this method that is not a prompt. It is one installable package (`pipx install sdlc-skill`, or `pipx install <this plugin's repository>`) and it ships the asset bundle it scaffolds from.
 
-`sdlc check` alone degrades to `python3 .sdlc/tools/sdlc-validate.py`, which covers traceability but not shape, naming, or declared-layout gates. Every mutating command (`init`, `key claim`, `promote`, `ratchet update`, `implement`, `review`) needs the CLI.
+Install it once. Every command — `init`, `validate`, `check`, `key claim`, `promote`, `ratchet update`, `implement`, `review` — needs it. Nothing is copied into `.sdlc/` except the project-owned files in the table below: there is no per-project engine to refresh, and no second copy to drift.
 
 ## Artifact paths
 
@@ -19,7 +19,7 @@ Skills call `sdlc <command>` for everything deterministic; the CLI is the only p
 | Requirements | `.sdlc/requirements/{problem-brief,entity-dictionary}.md` | `problem-brief.md`, `entity-dictionary.md` |
 | Feature spec & deltas | `.sdlc/specs/<slug>/{spec,quickfix-{ts},drift-report-{ts}}.md` | `spec.md`, `quickfix.md`, `drift-report.md` |
 | Review reports | `.sdlc/reviews/<slug>/report-{ts}.md` | `review-report.md` |
-| Tooling & claims | `.sdlc/{CONVENTIONS,ANNOTATION}.md`, `config.json`, `ratchet.json`, `keys/<KEY>`, `tools/sdlc-validate.py` | — |
+| Tooling & claims | `.sdlc/{CONVENTIONS,ANNOTATION}.md`, `config.json`, `ratchet.json`, `keys/<KEY>` | — |
 
 Templates in `.sdlc/templates/` are project-owned; `sdlc init` never overwrites them or `.sdlc/config.json`.
 
@@ -99,7 +99,7 @@ Routing: no scaffolding → `/sdlc-init`; already under `.sdlc/` → `/sdlc-init
   - Optional: `WHERE <feature>, the <system> SHALL <response>.`
   - Unwanted: `IF <condition>, THEN the <system> SHALL <response>.`
 - **IDs & tags:** each spec declares `**Feature Key:** <KEY>` (`[A-Z][A-Z0-9_-]*`, claimed via `sdlc key claim <KEY> <slug>`). Tags use `KEY:REQ-NNN` per `.sdlc/ANNOTATION.md`. IDs are immutable; retire in place as ``- `REQ-NNN` (AC-NNN): REMOVED (YYYY-MM-DD) — reason``.
-- **CI gate:** `sdlc check --strict` (or `python3 .sdlc/tools/sdlc-validate.py --strict`). Exit `0` clean, `1` warnings under `--strict`, `2` errors.
+- **CI gate:** `sdlc check --strict` (or `sdlc validate --strict` for traceability alone). Exit `0` clean, `1` warnings under `--strict`, `2` errors.
 
 ## Parallel sessions
 

@@ -70,7 +70,8 @@ pass "sweeps superseded directories, honours --keep-legacy"
     bin/install.sh --tools claude > /dev/null
     test ! -d "$HOME/.claude/skills/sdlc-requirements" || fail "merged-away skill left behind"
     test -d "$HOME/.claude/skills/sdlc-plan"
-    test -f "$HOME/.claude/skills/sdlc-init/assets/tools/sdlc-validate.py"
+    test -f "$HOME/.claude/skills/sdlc-init/SKILL.md"
+    test ! -e "$HOME/.claude/skills/sdlc-init/assets" || fail "skills must not ship the engine"
     test -d "$HOME/.claude/skills/unrelated-skill" || fail "a non-sdlc skill was removed"
     test -d "$HOME/.claude/skills/sdlc-deploy" || fail "a user's own sdlc-* skill was removed"
     bin/install.sh --uninstall --tools claude > /dev/null
@@ -88,7 +89,7 @@ pass "upgrades over a previous version, then uninstalls only ours"
     out="$(PATH="/usr/bin:/bin" bin/install.sh --tools claude 2>&1)"
     echo "${out}" | grep -q "sdlc CLI is not on PATH" || fail "no CLI warning when sdlc is absent"
     echo "${out}" | grep -q "pipx install" || fail "CLI warning names no install command"
-    echo "${out}" | grep -q "sdlc-validate.py" || fail "CLI warning names no fallback"
+    ! echo "${out}" | grep -q "sdlc-validate.py" || fail "CLI warning offers a removed fallback"
 )
 pass "names the CLI install command when sdlc is absent"
 

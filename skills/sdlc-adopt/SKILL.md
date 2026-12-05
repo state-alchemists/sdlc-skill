@@ -6,7 +6,7 @@ user-invocable: true
 ---
 # Skill: sdlc-adopt
 
-Read `.sdlc/CONVENTIONS.md` (§ Legacy layout, § Session handoff) and `.sdlc/ANNOTATION.md`. Missing `.sdlc/templates/` or `.sdlc/tools/sdlc-validate.py`? Stop after Phase 1 and tell the user to run `/sdlc-init` first.
+Read `.sdlc/CONVENTIONS.md` (§ Legacy layout, § Session handoff) and `.sdlc/ANNOTATION.md`. Missing `.sdlc/templates/`? Stop after Phase 1 and tell the user to run `/sdlc-init` first.
 
 **Hard rule:** write nothing until the user approves the Phase 2 Change Plan. Never edit application logic, dependencies, or test behaviour.
 
@@ -30,7 +30,7 @@ Present one table of planned changes with **Risk** and **Effect**, plus an expli
 2. Fold standalone `test-plan.md` into `spec.md` under `## Test Plan` (unless `CONVENTIONS.md` keeps them separate), keeping every `UT-*`/`IT-*` ID verbatim, then `git rm` the old file.
 3. Repoint every reference (including CI/build files) and re-grep to confirm zero remain.
 4. Re-key unkeyed tags (`@sdlc REQ-NNN` → `@sdlc <KEY>:REQ-NNN`, same for `IMPLEMENTS:`/`COVERS:`).
-5. Run `sdlc check` (or `python3 .sdlc/tools/sdlc-validate.py`) before proceeding.
+5. Run `sdlc check` before proceeding.
 
 ### Mode A tail — Complete Setup
 

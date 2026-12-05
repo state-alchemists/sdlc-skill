@@ -39,12 +39,8 @@ def load_engine_config(root: Path) -> Tuple[EngineConfig, List[str]]:
 
 
 def get_bundled_assets_root() -> Path:
-    """Locate `skills/sdlc-init/assets` relative to this package when running from source."""
-    package_root = Path(__file__).resolve().parents[3]
-    candidate = package_root / "skills" / "sdlc-init" / "assets"
-    if candidate.is_dir():
-        return candidate
+    """Return the asset bundle shipped inside this package, wherever it is installed."""
     env_override = os.environ.get("SDLC_ASSETS_DIR")
     if env_override:
         return Path(env_override)
-    return candidate
+    return Path(__file__).resolve().parent.parent / "assets"

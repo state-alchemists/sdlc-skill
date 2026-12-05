@@ -24,7 +24,6 @@ Run `sdlc init --dry-run` (or inspect `assets/`) and install on one Tier-2 affir
 |---|---|
 | `templates/*.md` | **Never overwrite.** Install only missing templates. |
 | `config.json` | **Never overwrite.** Records project layout and shape limits. |
-| `tools/sdlc-validate.py` | **Always refresh.** |
 | `CONVENTIONS.md`, `ANNOTATION.md` | Refresh only after showing a diff (Tier-1 if modified). |
 
 On the legacy branch, stop after Phase 2 with an action block (CONVENTIONS.md § Session handoff):
@@ -51,7 +50,7 @@ Elicit `RULE-001`–`RULE-998` (categories: `Forbidden Patterns`, `Required Patt
 
 ## Phase 6: Verify & Handoff
 
-Run `sdlc check` (fallback: `python3 .sdlc/tools/sdlc-validate.py`). Confirm layout overrides in `.sdlc/config.json` (never assume a fixed layout), recommend adding `sdlc check --strict` to CI, then end with a Session handoff action block:
+Run `sdlc check`. If `sdlc` is missing, stop and ask the user to install it. Confirm layout overrides in `.sdlc/config.json` (never assume a fixed layout), recommend adding `sdlc check --strict` to CI, then end with a Session handoff action block:
 
 ```
 Next, in a fresh session:

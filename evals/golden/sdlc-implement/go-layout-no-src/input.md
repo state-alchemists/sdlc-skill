@@ -20,7 +20,6 @@ internal/auth/            # where auth code belongs
 internal/auth/session.go  # existing, with a package doc comment
 .sdlc/specs/user-auth/spec.md
 .sdlc/CONVENTIONS.md  .sdlc/ANNOTATION.md  .sdlc/config.json
-.sdlc/tools/sdlc-validate.py
 AGENTS.md                 # names `go test ./...` and `golangci-lint run`
 ```
 

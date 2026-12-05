@@ -14,7 +14,7 @@
 - `REQ-006` (AC-013): WHEN run with `--uninstall`, the installer SHALL remove this repository's skills from the selected targets.
 - `REQ-007` (AC-013): WHILE `--dry-run` is set, the installer SHALL print each action without changing the file system.
 - `REQ-008` (AC-013): IF an unknown tool ID is given, THEN the installer SHALL exit with 2 without installing anything.
-- `REQ-009` (AC-013): WHEN skills are installed and `sdlc` is not on `PATH`, the installer SHALL name the CLI install command and the fallback validator.
+- `REQ-009` (AC-013): WHEN skills are installed and `sdlc` is not on `PATH`, the installer SHALL name the CLI install command and say that the assets ship inside the package.
 - `REQ-010` (AC-013): WHEN `--install-cli` is given and `sdlc` is not on `PATH`, the installer SHALL install the CLI with pipx or pip.
 
 ## Non-Functional Requirements
@@ -63,7 +63,7 @@ N/A — the installer is tested as a whole, below.
 | IT-004 | REQ-004, REQ-005 | sweeps superseded directories, honours --keep-legacy | old `~/.opencode/skills` copy | swept; kept with `--keep-legacy`; user skills untouched |
 | IT-005 | REQ-007 | dry-run changes nothing | `--dry-run --tools claude` | `$HOME/.claude` not created |
 | IT-006 | REQ-008 | unknown tool id exits 2 and installs nothing | `--tools claude,nosuch` | exit 2, nothing created |
-| IT-007 | REQ-009 | names the CLI install command when sdlc is absent | `PATH` without `sdlc`, `--tools claude` | output names `pipx install` and the fallback validator |
+| IT-007 | REQ-009 | names the CLI install command when sdlc is absent | `PATH` without `sdlc`, `--tools claude` | output names `pipx install`, says assets ship in the package, and offers no removed fallback |
 | IT-008 | REQ-010 | install-cli plans a pipx install when sdlc is absent | stub `pipx` on `PATH`, `--dry-run --install-cli` | a `[dry-run] pipx install` line is printed |
 
 ### End-to-End Tests

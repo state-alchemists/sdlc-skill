@@ -1,7 +1,7 @@
 # ADR-001: Chat skills are the interface, not a CLI
 
 ## Status
-Accepted
+Superseded by [ADR-013](ADR-013-deterministic-cli-and-agent-harness.md) (2026-12-05). The skills remain the interface for judgement; a deterministic CLI now carries the mechanics. Kept as history.
 
 ## Context
 The workflow is interviews, judgement calls and approvals. A CLI can do none of that, and a chat can. More than thirty AI coding tools now load `SKILL.md` files from `~/.<tool>/skills/`, but no two of them expose tools, sub-agents or permission gates the same way.

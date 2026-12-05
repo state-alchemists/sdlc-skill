@@ -8,8 +8,8 @@ A standalone, stdlib-only `sdlc` CLI (`src/sdlc/`) paired with thin chat skills 
 ## Install
 
 ```bash
-# 1. Install the standalone CLI (Python 3.8+, stdlib only)
-pipx install -e .                             # or: pip install -e .
+# 1. Install the CLI and its asset bundle as one package (Python 3.8+, stdlib only)
+pipx install .                                # or: pip install .   (editable: -e .)
 
 # 2. Install chat skills into detected AI coding tools
 bin/install.sh                                # auto-detect installed tools
@@ -18,7 +18,7 @@ bin/install.sh --dir .claude/skills           # project-scoped install
 bin/install.sh --uninstall --tools all        # remove only skills this repo owns
 ```
 
-**Upgrade:** `git pull && bin/install.sh`, then run `sdlc init` (or `/sdlc-init`) in each project to refresh `.sdlc/tools/sdlc-validate.py` without touching your templates or `config.json`.
+**Upgrade:** `git pull && pipx install --force . && bin/install.sh`, then run `sdlc init` (or `/sdlc-init`) in each project. `sdlc init` only adds missing files: your templates and `config.json` stay yours, and the engine was never copied into the project to begin with.
 
 ## Quick start
 
@@ -46,8 +46,9 @@ Every command supports `--json` for outer AI agents (`zrb chat`, `agy`, `claude`
 | Command | What it enforces |
 |---|---|
 | `sdlc --version` | Prints the package version, or says the tree is an uninstalled checkout. |
-| `sdlc init [--dry-run] [--json]` | Copies missing `.sdlc/` scaffolding, refreshes validator, never overwrites `templates/` or `config.json`, detects stack/linters. |
+| `sdlc init [--dry-run] [--json]` | Copies missing `.sdlc/` scaffolding from the package, never overwrites an existing file, and detects stack/linters. |
 | `sdlc key claim <KEY> <slug>` | Atomically creates `.sdlc/keys/<KEY>` and rejects collisions. |
+| `sdlc validate [--feature <slug>] [--strict] [--json] [--relax-tag-roles]` | Traceability, EARS, ID hygiene, and AC citations only — the fast, dependency-free gate. |
 | `sdlc check [--feature <slug>] [--strict] [--with-tests] [--json]` | Traceability, EARS, AC citations, configurable multi-language code-shape (`file-length`, `function-length`, `dir-fanout`, `doc-length`), S-I-D + A/HC/LC naming (`naming-*`), declaration order (`decl-order`), `Code Layout` + `Depends on` layering, import cycles, over-commenting, `.sdlc/ratchet.json`, and map/project gates. |
 | `sdlc ratchet update` | Pins brownfield shape warning counts in `.sdlc/ratchet.json` so violations may only decrease. |
 | `sdlc promote <delta> --yes` | Rewrites `ADDED`/`MODIFIED`/`REMOVED` requirements into `spec.md` without renumbering IDs and archives the delta. |
@@ -56,7 +57,7 @@ Every command supports `--json` for outer AI agents (`zrb chat`, `agy`, `claude`
 
 ## Traceability & code shape
 
-Specs declare `**Feature Key:** <KEY>`, and code carries one-line comment headers (see [CONVENTIONS.md](skills/sdlc-init/assets/CONVENTIONS.md) and [ANNOTATION.md](skills/sdlc-init/assets/ANNOTATION.md)):
+Specs declare `**Feature Key:** <KEY>`, and code carries one-line comment headers (see [CONVENTIONS.md](src/sdlc/assets/CONVENTIONS.md) and [ANNOTATION.md](src/sdlc/assets/ANNOTATION.md)):
 
 ```python
 # SPEC: .sdlc/specs/user-auth/spec.md
@@ -65,15 +66,15 @@ Specs declare `**Feature Key:** <KEY>`, and code carries one-line comment header
 # @sdlc AUTH:REQ-001                         # inline above the implementing unit
 ```
 
-Wire CI with one blocking step: `sdlc check --strict` (or zero-install `python3 .sdlc/tools/sdlc-validate.py --strict`, or a stdlib zipapp built from `src/sdlc`).
+Wire CI with one blocking step: `sdlc check --strict` (or `sdlc validate --strict` for traceability alone). The gate lives in the installed package; the project keeps only its own artifacts.
 
 ## Repository layout & verification
 
 | Path | Role |
 |---|---|
-| `src/sdlc/` | Modular stdlib Python CLI (`config/`, `artifacts/`, `checks/`, `agents/`, `workflow/`, `cli/`) |
+| `src/sdlc/` | Modular stdlib Python CLI and the one copy of its assets (`assets/`, `config/`, `artifacts/`, `checks/`, `agents/`, `workflow/`, `cli/`) |
 | `skills/sdlc-*/SKILL.md` | Thin chat skills (interviews, synthesis, CLI routing) |
-| `skills/sdlc-init/assets/` | Single copy of templates, `CONVENTIONS.md`, `ANNOTATION.md`, `config.json`, `sdlc-validate.py` |
+| `src/sdlc/assets/` | The one copy of templates, `CONVENTIONS.md`, `ANNOTATION.md`, `config.json`; installed by `sdlc init` |
 | `skills/sdlc-map/assets/` | Map contract (`MAP.md`), `map.json`, templates, and 4 checkers + `run_checkers.py` |
 | `tests/`, `evals/`, `bin/test.sh` | Regression suites, deterministic golden evals, and full CI gate (including dogfood `sdlc check --strict`) |
 

@@ -38,11 +38,11 @@
     "max_comment_ratio": 0.25,
     "check_restating_comments": true,
     "allow": {
-      "skills/sdlc-init/assets/tools/sdlc-validate.py": "Legacy single-file validator (ADR-003); modular v2 lives in src/sdlc/",
       "skills/sdlc-map/assets/scripts/*": "Legacy map checkers keep main() at bottom; tracked separately",
-      "tests/test_sdlc_validate.py": "Legacy validator regression suite; new tests split per module",
+      "tests/test_sdlc_validate.py": "Regression suite for the single-module traceability engine; split with validate.py in the next refactor",
       ".sdlc/specs/validator/spec.md": "Legacy 24-REQ validator spec; new specs stay <= 10 REQs",
-      ".sdlc/specs/skill-prompts/spec.md": "Legacy 15-REQ skill-prompts spec; new specs stay <= 10 REQs"
+      ".sdlc/specs/skill-prompts/spec.md": "Legacy 15-REQ skill-prompts spec; new specs stay <= 10 REQs",
+      "src/sdlc/validate.py": "Single-module traceability engine (ADR-014); splitting it is the next refactor"
     }
   },
   "naming": {
@@ -54,9 +54,10 @@
     "min_identifier_length": 2,
     "max_identifier_length": 48,
     "allow": {
-      "skills/sdlc-init/assets/tools/sdlc-validate.py": "Legacy single-file validator (ADR-003)",
       "skills/sdlc-map/assets/scripts/*": "Legacy map checkers; renamed separately",
-      "evals/run.py": "Legacy eval runner; renamed separately"
+      "evals/run.py": "Legacy eval runner; renamed separately",
+      "src/sdlc/validate.py": "Single-module traceability engine (ADR-014); splitting it is the next refactor",
+      "tests/test_sdlc_validate.py": "Regression suite for the single-module traceability engine; split with validate.py in the next refactor"
     }
   }
 }

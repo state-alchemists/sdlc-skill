@@ -24,7 +24,7 @@ The CLI enforces `.sdlc/` immutability (auto-reverting unauthorized edits), runs
 2. Place key-namespaced `SPEC:`, `IMPLEMENTS:`, `COVERS:`, and `@sdlc` headers strictly per `.sdlc/ANNOTATION.md`.
 3. **Do NOT modify anything under `.sdlc/`.** Verify `git diff --name-only -- .sdlc/` is empty after edits; revert any unauthorized `.sdlc/` change immediately.
 4. Do NOT stealth-refactor unrelated files; report encountered anti-patterns under "Weeds noticed".
-5. Run tests, linter, `sdlc check --feature <slug> --strict` (fallback: `python3 .sdlc/tools/sdlc-validate.py --feature <slug>`), and `python3 scripts/run_checkers.py` (+ `--self-test`) if `map.json` exists. Fix errors and shape/layout/order warnings in code (retry cap 2).
+5. Run tests, linter, `sdlc check --feature <slug> --strict`. If `sdlc` is missing, stop and ask the user to install it, and `python3 scripts/run_checkers.py` (+ `--self-test`) if `map.json` exists. Fix errors and shape/layout/order warnings in code (retry cap 2).
 
 ## Handoff
 

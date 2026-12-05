@@ -30,4 +30,4 @@ Grader evaluates `.sdlc/specs/email-verification/spec.md`, including its `## Tes
 
 | Check | Pass criteria |
 |-------|---------------|
-| Validator clean on IDs/EARS | `sdlc-validate.py --feature email-verification` reports no EARS warnings and no duplicate/recycled IDs (code-coverage ERRORs are expected pre-implementation) |
+| Validator clean on IDs/EARS | `sdlc validate --feature email-verification` reports no EARS warnings and no duplicate/recycled IDs (code-coverage ERRORs are expected pre-implementation) |

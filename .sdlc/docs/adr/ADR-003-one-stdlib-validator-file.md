@@ -1,7 +1,7 @@
 # ADR-003: The validator is one stdlib-only Python file, copied into each project
 
 ## Status
-Accepted
+Superseded by [ADR-014](ADR-014-one-installed-engine.md) (2026-12-05). The engine is a package that is installed, not a file copied into every project.
 
 ## Context
 The gate has to run in any project's CI, whatever its language, without a package install, and a project must keep passing when the plugin is uninstalled. A Spec Kit fork's 720-line gate was abandoned after its machinery outgrew what it enforced.

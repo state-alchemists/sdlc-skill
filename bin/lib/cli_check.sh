@@ -15,8 +15,7 @@ warn_missing_cli() {
     fi
     log "The sdlc CLI is not on PATH."
     log "  The installed skills call: sdlc init | check | key claim | promote | ratchet update | implement | review"
-    log "  Install it:  pipx install ${REPO_ROOT}      (or: pip3 install ${REPO_ROOT})"
-    log "  Fallback:    sdlc check also works as python3 .sdlc/tools/sdlc-validate.py"
+    log "  Install it:  pipx install ${REPO_ROOT}   (assets ship inside the package)"
     log "  Or re-run:   bin/install.sh --install-cli"
 }
 
@@ -26,9 +25,9 @@ install_cli() {
         return 0
     fi
     if command -v pipx > /dev/null 2>&1; then
-        run pipx install "${REPO_ROOT}"
+        run pipx install --force "${REPO_ROOT}"
     elif command -v pip3 > /dev/null 2>&1; then
-        run pip3 install --user "${REPO_ROOT}"
+        run pip3 install --user --upgrade "${REPO_ROOT}"
     else
         log "Neither pipx nor pip3 found; install the CLI with: pipx install ${REPO_ROOT}"
         return 0

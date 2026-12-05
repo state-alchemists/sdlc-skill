@@ -14,7 +14,7 @@ from sdlc.checks.finding import CheckReport
 AUTOMATED_ENFORCEMENT_PATTERN = re.compile(
     r"(`[^`]+`|\b(?:ci|test|tests|lint|linter|checker|check_|script|scripts|bin/|"
     r"ruff|eslint|golangci|mypy|pyright|tsc|pytest|checkstyle|semgrep|"
-    r"import-linter|dependency-cruiser|compiler|type\s+check|sdlc-validate|"
+    r"import-linter|dependency-cruiser|compiler|type\s+check|sdlc|"
     r"run_checkers)\b|\.py\b|\.sh\b)",
     re.IGNORECASE,
 )
