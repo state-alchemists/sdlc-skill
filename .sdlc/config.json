@@ -39,7 +39,6 @@
     "check_restating_comments": true,
     "allow": {
       "skills/sdlc-map/assets/scripts/*": "Legacy map checkers keep main() at bottom; tracked separately",
-      "tests/test_sdlc_validate.py": "Regression suite for the traceability engine; splitting it by submodule is the follow-up",
       ".sdlc/specs/validator/spec.md": "Legacy 24-REQ validator spec; new specs stay <= 10 REQs",
       ".sdlc/specs/skill-prompts/spec.md": "Legacy 15-REQ skill-prompts spec; new specs stay <= 10 REQs"
     }
@@ -54,8 +53,7 @@
     "max_identifier_length": 48,
     "allow": {
       "skills/sdlc-map/assets/scripts/*": "Legacy map checkers; renamed separately",
-      "evals/run.py": "Legacy eval runner; renamed separately",
-      "tests/test_sdlc_validate.py": "Regression suite for the traceability engine; splitting it by submodule is the follow-up"
+      "evals/run.py": "Legacy eval runner; renamed separately"
     }
   }
 }

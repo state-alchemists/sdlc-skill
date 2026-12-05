@@ -3,7 +3,7 @@
 ## Testing Levels
 | Level | Scope | Tool | Target |
 |-------|-------|------|--------|
-| Unit | Traceability engine, gates and workflows; eval runner lint and grading | `tests/test_sdlc_validate.py`, `tests/test_eval_runner.py` (stdlib, `tests/harness.py`) | One case per shipped bug, seen to fail with the fix reverted (RULE-003) |
+| Unit | Traceability engine, gates and workflows; eval runner lint and grading | `tests/test_sdlc_validate.py` (runner) + `tests/traceability_cases/` (cases by subject), `tests/test_eval_runner.py` (stdlib, `tests/harness.py`) | One case per shipped bug, seen to fail with the fix reverted (RULE-003) |
 | Static | Invariants over the skill prompts and templates | `tests/test_skill_prompts.py` | One case per prompt bug that shipped |
 | Integration | Installer against a throwaway `$HOME` | `tests/test_install.sh` | Every install, sweep and uninstall path |
 | Traceability | This repository's own specs against its code | `sdlc validate --strict` | 0 errors, 0 warnings |
