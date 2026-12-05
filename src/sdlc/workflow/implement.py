@@ -148,7 +148,6 @@ def _run_implement_attempts(
             AgentRequest(
                 prompt=prompt,
                 working_dir=root,
-                deny_paths=(".sdlc/*",),
                 fresh_session=False,
                 read_only=False,
                 model=model,

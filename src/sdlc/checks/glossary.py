@@ -1,7 +1,7 @@
 """Glossary naming: flag a name that uses a word the entity dictionary avoids."""
 
 # SPEC: .sdlc/specs/glossary/spec.md
-# IMPLEMENTS: GLOSS:REQ-001, GLOSS:REQ-002
+# IMPLEMENTS: GLOSS:REQ-001, GLOSS:REQ-002, GLOSS:REQ-004
 
 from __future__ import annotations
 

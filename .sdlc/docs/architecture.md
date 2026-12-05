@@ -30,7 +30,7 @@ Nothing here is a running service, so C4 containers don't apply. What matters is
 flowchart LR
     subgraph repo["This repo (authoritative)"]
         engine["src/sdlc/<br/>CLI, gates, traceability engine"]
-        assets["src/sdlc/assets/<br/>templates, CONVENTIONS, ANNOTATION, config.json"]
+        assets["src/sdlc/assets/<br/>templates, CONVENTIONS, ANNOTATION,<br/>config.json, map/"]
         skills["skills/sdlc-*/SKILL.md"]
     end
     subgraph machine["Developer machine"]
@@ -39,7 +39,7 @@ flowchart LR
     end
     subgraph project["Target project .sdlc/ (project-owned)"]
         owned["templates/, config.json<br/>CONVENTIONS.md, ANNOTATION.md"]
-        artifacts["docs/, requirements/, specs/, reviews/<br/>+ tags in source and tests"]
+        artifacts["docs/, requirements/, specs/, reviews/, map/<br/>weeds.json + tags in source and tests"]
     end
     ci["Project CI"]
     repo -->|"pipx install ."| installed
@@ -57,6 +57,7 @@ flowchart LR
 | Templates, `config.json` | project `.sdlc/` | **Yes, for that project** | `sdlc init` only adds a missing file; edit by hand otherwise |
 | `CONVENTIONS.md`, `ANNOTATION.md` | project `.sdlc/` | No, unless the project appended to them | `sdlc init` only adds them; a skill may replace one after an approved diff |
 | Specs, docs, reviews, code tags | project `.sdlc/` and source tree | **Yes** — the traceability record | the skills, with approval |
+| Map and weeds | project `.sdlc/map/`, `.sdlc/weeds.json` | **Yes, for that project** | `sdlc map init`/`check`, `sdlc weed` |
 | Per-project engine | *nowhere* | — | removed by [ADR-014](adr/ADR-014-one-installed-engine.md) |
 
 ## Components
@@ -75,14 +76,14 @@ Nine thin routers. They keep the interviews, approvals and judgement calls; ever
 | `sdlc-quickfix` | `ADDED/MODIFIED/REMOVED` delta, implemented and promoted into `spec.md` | `spec.md`, `sdlc promote` |
 | `sdlc-adopt` | Relocates legacy artifacts, reverse-engineers specs, annotates code ([ADR-010](adr/ADR-010-legacy-detection-by-content.md)) | Asset bundle, `sdlc-init` phases |
 | `sdlc-map` | Maps unfamiliar code, one page per system; installs drift checkers | `sdlc map init`, `.sdlc/map/` |
-| `sdlc-tend` | Re-runs the map checkers, triages drift, writes at most one `PLANT`-tested checker | `sdlc-map` outputs |
+| `sdlc-tend` | Re-runs the map checkers, triages drift, writes at most one `PLANT`-tested checker | `sdlc map check`, `sdlc-map` outputs |
 
 ### Package
 
 | Part | Module | Responsibility |
 |------|--------|----------------|
 | Entry point | `cli/app.py` | Argument parsing, dispatch, exit codes; `--json` on every command |
-| Gates | `checks/` | Shape, naming, declaration order, layering, comments, rules audit, ratchet, unified report |
+| Gates | `checks/` | Shape, naming, glossary, declaration order, layering, comments, rules audit, ratchet, unified report |
 | Traceability | `traceability/` | Specs, EARS, IDs, tag roles and coverage, split by concern; behind `sdlc validate` and inside `sdlc check` |
 | Config | `config/` | Typed `.sdlc/config.json`, defaults, stack/linter discovery |
 | Artifacts | `artifacts/` | Spec layout, Feature Key claims, rules parsing, quickfix promotion, symbol parsing |
@@ -91,7 +92,7 @@ Nine thin routers. They keep the interviews, approvals and judgement calls; ever
 | Map | `map/` | Installing the map bundle under `.sdlc/map/` |
 | Glossary | `checks/glossary.py` | Vocabulary parsing and the dictionary-backed naming gate |
 | Agents | `agents/` | `AnyAgentRunner` contract and the headless subprocess runner |
-| Assets | `assets/` | The one copy of templates, `CONVENTIONS.md`, `ANNOTATION.md`, `config.json` |
+| Assets | `assets/` | The one copy of templates, `CONVENTIONS.md`, `ANNOTATION.md`, `config.json`, and the map bundle |
 
 ### Repository
 

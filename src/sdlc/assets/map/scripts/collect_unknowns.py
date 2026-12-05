@@ -9,8 +9,8 @@ Nothing here is a second copy. Each row is the claim cut to an index line, and
 a link to the page that holds it in full and in context — so when a claim is
 settled, it is deleted from the page and the register regenerates without it.
 
-    python3 scripts/collect_unknowns.py            # rewrite the register
-    python3 scripts/collect_unknowns.py --check    # fail if the register is stale
+    python3 .sdlc/map/scripts/collect_unknowns.py            # rewrite the register
+    python3 .sdlc/map/scripts/collect_unknowns.py --check    # fail if the register is stale
 
 A generated page is never edited by hand: `check_structure.py` runs the
 `--check` pass, so a page edited without regenerating fails the build rather

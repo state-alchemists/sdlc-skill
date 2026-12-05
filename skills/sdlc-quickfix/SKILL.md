@@ -13,7 +13,7 @@ Use for 1–3 EARS requirement changes on an existing spec with no new architect
 1. **Confirm scope:** state what changes and what does not in 1–2 sentences. Compute next free `REQ-*` across `spec.md` and any unpromoted `quickfix-*.md`.
 2. **Write delta (Tier-1):** fill `.sdlc/templates/quickfix.md` into `.sdlc/specs/<slug>/quickfix-<TIMESTAMP>.md` (`date -u +%Y-%m-%dT%H-%M-%SZ`) with uppercase canonical EARS under `ADDED` / `MODIFIED` / `REMOVED`.
 3. **Implement minimal diff:** apply only the delta following `.sdlc/CONVENTIONS.md § Code shape` and `.sdlc/ANNOTATION.md` (strip tags for `REMOVED` IDs). Do not edit `spec.md` directly or refactor unrelated code.
-4. **Verify (inline, never independent per § Review independence):** run the full test suite, linter, `sdlc check --feature <slug>`. If `sdlc` is missing, stop and ask the user to install it, and `sdlc map check` if `.sdlc/map/map.json` exists. Retry cap 2.
+4. **Verify (inline, never independent per § Review independence):** run the full test suite, linter, `sdlc check --feature <slug>`. and `sdlc map check` if `.sdlc/map/map.json` exists. If `sdlc` is missing, stop and ask the user to install it. Retry cap 2.
 5. **Promote (Tier-1):** on explicit affirmative, run `sdlc promote .sdlc/specs/<slug>/quickfix-<TIMESTAMP>.md --yes` (archives delta and updates `spec.md` without renumbering IDs), or keep standalone if declined.
 
 ## Handoff

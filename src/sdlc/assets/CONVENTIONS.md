@@ -4,7 +4,7 @@ Single source of truth for paths, enforcement, code shape, EARS, IDs, and approv
 
 ## Running the CLI
 
-Skills call `sdlc <command>` for everything deterministic; the CLI is the only part of this method that is not a prompt. It is one installable package (`pipx install sdlc-skill`, or `pipx install <this plugin's repository>`) and it ships the asset bundle it scaffolds from.
+Skills call `sdlc <command>` for everything deterministic; `sdlc show <asset>` prints a shipped file (`CONVENTIONS.md`, `ANNOTATION.md`, `templates/spec.md`, `map/MAP.md`) before the project has a copy. the CLI is the only part of this method that is not a prompt. It is one installable package (`pipx install sdlc-skill`, or `pipx install <this plugin's repository>`) and it ships the asset bundle it scaffolds from.
 
 Install it once. Every command — `init`, `validate`, `check`, `key claim`, `promote`, `ratchet update`, `implement`, `review` — needs it. Nothing is copied into `.sdlc/` except the project-owned files in the table below: there is no per-project engine to refresh, and no second copy to drift.
 
@@ -20,6 +20,8 @@ Install it once. Every command — `init`, `validate`, `check`, `key claim`, `pr
 | Feature spec & deltas | `.sdlc/specs/<slug>/{spec,quickfix-{ts},drift-report-{ts}}.md` | `spec.md`, `quickfix.md`, `drift-report.md` |
 | Review reports | `.sdlc/reviews/<slug>/report-{ts}.md` | `review-report.md` |
 | Tooling & claims | `.sdlc/{CONVENTIONS,ANNOTATION}.md`, `config.json`, `ratchet.json`, `keys/<KEY>` | — |
+| Weeds | `.sdlc/weeds.json` | — |
+| Code map | `.sdlc/map/{MAP.md,map.json,pages/,templates/,scripts/}` | `sdlc map init` |
 
 Templates in `.sdlc/templates/` are project-owned; `sdlc init` never overwrites them or `.sdlc/config.json`.
 
@@ -36,7 +38,7 @@ Prefer the strongest deterministic layer; keep `.sdlc/rules.md` short so prose n
 3. **Executable verification** — unit, integration, property-based, and runtime checks in `test-strategy.md`.
 4. **Prose rule (`.sdlc/rules.md`)** — last resort, for genuine judgement calls only.
 
-`sdlc check --with-tests` runs `commands.test`, `commands.lint` and `commands.runtime_verify`; when one names a program that is not on `PATH`, the finding says which program and how to install it. Separately, every whole-project `sdlc check` — with or without `--with-tests` — recommends the detected stack's linter and its install line when `commands.lint` is empty, so the gap is visible before the first test run.
+`sdlc check --with-tests` runs `commands.test`, `commands.lint` and `commands.runtime_verify`; when one names a program that is not on `PATH`, the finding says which program and how to install it, and an empty `commands.test` is a `tests-missing` warning — asking for tests and running none is the one result a green gate must not hide. Separately, every whole-project `sdlc check` — with or without `--with-tests` — recommends the detected stack's linter and its install line when `commands.lint` is empty, so the gap is visible before the first test run.
 
 ## Weeds
 
@@ -54,7 +56,7 @@ What writers follow and reviewers check (numeric caps in `.sdlc/config.json` →
 - **Size:** keep files readable in one sitting (`shape.max_file_lines`, `shape.max_requirements_per_file`, `shape.max_document_lines`); split by responsibility.
 - **Hierarchy & layout:** directories name responsibilities top-down. Declare the feature tree in `spec.md` → `## Code Layout`; stay within `shape.max_files_per_directory` source files; never invent a new top-level root.
 - **Public above private:** define public entry points, classes, and exported functions above `_private` helpers, and a caller above the callee it calls.
-- **Names:** follow [S-I-D](https://github.com/kettanaito/naming-cheatsheet) (Short, Intuitive, Descriptive) and A/HC/LC (`prefix? + action + high context + low context?`). Avoid contractions and duplicated context; keep language idioms (`i`, `err`, `ctx`). Use the entity dictionary's `## Vocabulary` table: a word listed under `Not` is a `naming-glossary` finding.
+- **Names:** follow [S-I-D](https://github.com/kettanaito/naming-cheatsheet) (Short, Intuitive, Descriptive) and A/HC/LC (`prefix? + action + high context + low context?`). Avoid contractions and duplicated context; keep language idioms (`i`, `err`, `ctx`). Use the entity dictionary's `## Vocabulary` table: a function or method name that contains a word listed under `Not` is a `naming-glossary` finding.
 - **Comments:** explain non-obvious constraints (*why*), never *how* or workaround excuses. Traceability tags (`SPEC:`, `IMPLEMENTS:`, `COVERS:`, `@sdlc`, `@sdlc-adr`) are one-line metadata, never prose.
 
 Each limit has a reason, so a writer can tell a real violation from a number they could tune:
@@ -113,7 +115,7 @@ Routing: no scaffolding → `/sdlc-init`; already under `.sdlc/` → `/sdlc-init
 ## Parallel sessions
 
 - **Parallel-safe (use git worktrees):** `.sdlc/specs/<slug>/**`, `.sdlc/keys/<KEY>`, and that feature's source/tests. Verify `sdlc check --strict` is green on one feature before parallelizing.
-- **Single-writer:** `.sdlc/requirements/*`, `.sdlc/rules.md`, `{docs_root}/**`, `.sdlc/CONVENTIONS.md`, `.sdlc/config.json`.
+- **Single-writer:** `.sdlc/requirements/*`, `.sdlc/rules.md`, `{docs_root}/**`, `.sdlc/CONVENTIONS.md`, `.sdlc/config.json`, `.sdlc/weeds.json`, `.sdlc/map/`.
 
 ## Session handoff
 
@@ -126,7 +128,7 @@ Next:
 
 ## Review independence
 
-An `APPROVE` from the session that wrote the code is invalid. `sdlc review <slug>` enforces this in code by spawning an isolated fresh-context reviewer. When reviewing interactively in chat, ask whether the current session wrote or resumed the implementation (`/sdlc-implement`, `/sdlc-quickfix`, `/sdlc-adopt` Mode C); if so or uncertain, cap the verdict at `COMMENT`.
+An `APPROVE` from the session that wrote the code is invalid. `sdlc review <slug>` enforces this in code by spawning an isolated fresh-context reviewer, and fingerprints the worktree before and after: a reviewer that changes it is a `Reviewer Isolation` FAIL and `REQUEST CHANGES`, and a project with no git caps isolation at PARTIAL (verdict `COMMENT`). When reviewing interactively in chat, ask whether the current session wrote or resumed the implementation (`/sdlc-implement`, `/sdlc-quickfix`, `/sdlc-adopt` Mode C); if so or uncertain, cap the verdict at `COMMENT`.
 
 ## Dates & approval tiers
 

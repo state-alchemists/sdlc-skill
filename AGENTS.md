@@ -7,7 +7,7 @@ Nine chat skills that guide an AI coding assistant through spec-driven developme
 ```bash
 # Install (into detected AI coding tools)
 bin/install.sh
-# Test — every check CI runs, including the traceability + v2 shape/AST gate over this repo
+# Test — every check CI runs, including traceability and the shape/order gate over this repo
 bin/test.sh
 # Lint
 black --check src skills evals tests    # maintainer tool; not enforced in CI
@@ -26,6 +26,12 @@ Markdown skills (`skills/sdlc-*/SKILL.md`) are loaded by the host AI tool and ca
 | `skills/`, `bin/`, `evals/run.py` | Skills, installer, and eval runner |
 | `tests/`, `evals/golden/` | Tests and golden eval cases |
 | `.sdlc/config.json` | Source/test layout, comment styles, scan overrides |
+| `.sdlc/requirements/` | Problem brief and entity dictionary (the vocabulary) |
+| `.sdlc/specs/` | One spec per feature, with its test plan |
+| `.sdlc/reviews/` | Review reports, one directory per feature |
+| `.sdlc/keys/` | Feature Key claims |
+| `.sdlc/map/` | Code map, pages, and checkers |
+| `.sdlc/weeds.json` | The correction register |
 | `.sdlc/ANNOTATION.md` | Comment syntax and header placement per language |
 | `.sdlc/docs/product.md` | Product vision, alternatives and positioning |
 | `.sdlc/docs/tech.md` | Tech decisions |

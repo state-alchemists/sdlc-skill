@@ -10,8 +10,8 @@ A symbol is a backticked token that looks like code — an underscore, a dot, a
 trailing `()`, or camelCase — and at least five characters long. Every such
 token on a line that also names a real file is looked for in that file's text.
 
-    python3 scripts/check_symbols.py            # report, exit 0
-    python3 scripts/check_symbols.py --strict   # exit 1 on any miss
+    python3 .sdlc/map/scripts/check_symbols.py            # report, exit 0
+    python3 .sdlc/map/scripts/check_symbols.py --strict   # exit 1 on any miss
 
 A miss is not always a defect: an environment variable set by a template, or a
 name the page is quoting from a decision record, will not be in the file. Read

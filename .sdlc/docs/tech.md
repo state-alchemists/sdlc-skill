@@ -3,10 +3,10 @@
 ## Stack
 | Layer | Technology | Version | Rationale |
 |-------|-----------|---------|-----------|
-| Language (skills, templates, docs) | Markdown with Agent Skills frontmatter; Mermaid diagrams | Agent Skills convention; Mermaid 11 | Loaded as-is by 30+ AI coding tools ([ADR-001](adr/ADR-001-chat-skills-not-a-cli.md)); diagrams render on GitHub and diff as text |
-| Language (validator, eval runner, tests) | Python, standard library only | 3.8+ | Runs in any project's CI with no install ([ADR-003](adr/ADR-003-one-stdlib-validator-file.md), RULE-001) |
+| Language (skills, templates, docs) | Markdown with Agent Skills frontmatter; Mermaid diagrams | Agent Skills convention; Mermaid 11 | Loaded as-is by 30+ AI coding tools ([ADR-013](adr/ADR-013-deterministic-cli-and-agent-harness.md)); diagrams render on GitHub and diff as text |
+| Language (CLI, eval runner, tests) | Python, standard library only | 3.8+ | Installed once, runs in any project's CI ([ADR-014](adr/ADR-014-one-installed-engine.md), RULE-001) |
 | Language (installer, test entry point) | Bash | 3.2+ | macOS default shell; no package manager needed (RULE-002) |
-| CI/CD | GitHub Actions | `ubuntu-latest`, Python 3.8 | Runs `bin/test.sh` on every push to `main` and every pull request |
+| CI/CD | GitHub Actions | `ubuntu-22.04`, Python 3.8 | Runs `bin/test.sh` on every push to `main` and every pull request |
 
 ## Architecture Principles
 1. **Everything exists once** — every shipped template, convention and script lives in exactly one file; skills reference `CONVENTIONS.md` instead of restating it (RULE-004, [ADR-007](adr/ADR-007-assets-ship-once-and-become-project-owned.md)).

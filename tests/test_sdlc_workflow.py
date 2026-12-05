@@ -200,6 +200,31 @@ def case_review_workflow_runs_checks_isolates_runner_and_maps_verdict():
         assert rejected.exit_code == EXIT_ERRORS
 
 
+def case_review_fails_when_the_reviewer_edits_the_worktree():
+    """A review is read-only; a reviewer that writes is a failed review."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _init_git_project(root, with_code=True)
+        payload = json.dumps(
+            {"checks": [{"name": "Correctness", "status": "PASS", "notes": "ok"}], "findings": []}
+        )
+
+        def tamper(request, _):
+            (request.working_dir / "app" / "core.py").write_text(
+                "# tampered by the reviewer\n", encoding="utf-8"
+            )
+            return AgentResult(0, payload, "mock", "fresh-isolated-mock")
+
+        result = run_review_workflow(
+            root, "demo", runner=_ScriptedRunner(tamper), with_tests=False, write_report=False
+        )
+        assert result.verdict == VERDICT_REQUEST_CHANGES, result.to_dict()
+        assert any(
+            item.get("name") == "Reviewer Isolation" and item.get("status") == "FAIL"
+            for item in result.judgement_checks
+        ), result.judgement_checks
+
+
 def _init_git_project(root: Path, with_code: bool = False) -> None:
     (root / ".sdlc" / "specs" / "demo").mkdir(parents=True)
     (root / "app").mkdir()
