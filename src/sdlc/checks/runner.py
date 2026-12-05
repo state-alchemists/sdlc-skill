@@ -1,7 +1,7 @@
 """Unified deterministic check runner combining all SDLC, shape, naming, and project gates."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-001, CLI:REQ-002, CLI:REQ-003, CLI:REQ-004, CLI:REQ-005, CLI:REQ-006, CLI:NFR-001, TOOL:REQ-001, TOOL:REQ-002
+# IMPLEMENTS: CLI:REQ-001, CLI:REQ-002, CLI:REQ-003, CLI:REQ-004, CLI:REQ-005, CLI:REQ-006, CLI:NFR-001, TOOL:REQ-001, TOOL:REQ-002, GLOSS:REQ-004
 
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from sdlc.checks.comments import check_over_commenting
-from sdlc.checks.excuses import check_excuse_comments
+from sdlc.checks.comments import check_excuse_comments, check_over_commenting
 from sdlc.checks.finding import CheckReport, CommandGateResult
+from sdlc.checks.glossary import check_glossary_names
 from sdlc.checks.layers import check_architecture_layers
 from sdlc.checks.naming import check_naming_conventions
 from sdlc.checks.order import check_declaration_order
@@ -55,6 +55,7 @@ def run_checks(
     )
     check_declaration_order(engine_config, source_files, symbols_by_path, report)
     check_naming_conventions(root, engine_config, source_files, symbols_by_path, report)
+    check_glossary_names(root, engine_config, source_files, symbols_by_path, report)
     check_over_commenting(root, engine_config, source_files, report)
     check_excuse_comments(root, engine_config, source_files, report)
     check_architecture_layers(
