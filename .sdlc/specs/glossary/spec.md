@@ -10,6 +10,7 @@ The entity dictionary already owns the project's vocabulary. This gate makes a n
 - `REQ-002` (AC-014): WHERE the Vocabulary table names a `Not` word, IF a function or method name contains that word, THEN the engine SHALL report `naming-glossary` at `naming.severity`, naming the canonical term.
 - `REQ-003` (AC-014): The shipped `entity-dictionary.md` template SHALL show the `## Vocabulary` table with one row per concept and one avoided word per entry.
 - `REQ-004` (AC-014): WHEN `sdlc check` runs and the project has a Vocabulary table, the engine SHALL run the glossary check beside the naming gate.
+- `REQ-005` (AC-014): WHERE `.sdlc/ratchet.json` records a `naming-glossary` baseline, the engine SHALL suppress findings at or below it and report a `ratchet-regression` ERROR above it.
 
 ## Requirements With No In-Code Verification
 - `REQ-003`: the dictionary template ships the Vocabulary table — Markdown cannot carry an `IMPLEMENTS:` tag; verified by UT-003.
@@ -19,7 +20,8 @@ The entity dictionary already owns the project's vocabulary. This gate makes a n
 | Path | Owns | Depends on |
 |------|------|------------|
 | `src/sdlc/checks/glossary.py` | Vocabulary parsing and the name check | stdlib |
-| `src/sdlc/checks/runner.py` | Running the gate beside `naming` | `checks/glossary.py` |
+| `src/sdlc/checks/runner.py` | Running the gate beside `naming` | `checks/glossary.py`, `checks/ratchet.py` |
+| `src/sdlc/checks/ratchet.py` | Ratcheting glossary findings | stdlib |
 | `src/sdlc/assets/templates/entity-dictionary.md` | The template's Vocabulary section | — |
 
 ## API Surface
@@ -57,6 +59,7 @@ See `.sdlc/requirements/entity-dictionary.md` — Entity, Vocabulary.
 | UT-002 | REQ-002 | `case_glossary_flags_an_avoided_word_and_spares_the_canonical_one` | `createEpic` vs `createFeature` | one `naming-glossary` naming `Feature` |
 | UT-003 | REQ-003 | `case_dictionary_template_shows_the_vocabulary_table` | the shipped template | `## Vocabulary` and a `Use`/`Not` header |
 | UT-004 | REQ-004 | `case_check_runs_the_glossary_gate_when_the_table_exists` | project with a dictionary and a naming config | `naming-glossary` in `run_checks`; no table means none |
+| UT-005 | REQ-005 | `case_glossary_findings_are_ratchetable` | baseline 1 then 0 for one finding | suppressed at 1; `ratchet-regression` at 0 |
 
 ### Integration Tests
 N/A — the gate runs inside `sdlc check`.
@@ -72,7 +75,7 @@ N/A — no property-testing framework configured.
 |----------|------------|-------|
 | Validation | UT-001, UT-002 | only `Not` words are flagged |
 | Uniqueness | UT-003 | one template, one table |
-| Idempotency | UT-004 | `run_checks` is read-only |
+| Idempotency | UT-004, UT-005 | `run_checks` is read-only; the ratchet only suppresses |
 
 ### Test Data Strategy
 - **Fixtures**: temporary projects with a written dictionary and one source file.

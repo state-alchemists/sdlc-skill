@@ -2,7 +2,7 @@
 """Tests for the glossary gate: the dictionary's avoided words, not ours."""
 
 # SPEC: .sdlc/specs/glossary/spec.md
-# COVERS: GLOSS:REQ-001, GLOSS:REQ-002, GLOSS:REQ-003, GLOSS:REQ-004, GLOSS:UT-001, GLOSS:UT-002, GLOSS:UT-003, GLOSS:UT-004
+# COVERS: GLOSS:REQ-001, GLOSS:REQ-002, GLOSS:REQ-003, GLOSS:REQ-004, GLOSS:REQ-005, GLOSS:UT-001, GLOSS:UT-002, GLOSS:UT-003, GLOSS:UT-004, GLOSS:UT-005
 
 from __future__ import annotations
 
@@ -89,6 +89,22 @@ def case_check_runs_the_glossary_gate_when_the_table_exists():
         _write(other, "src/app.py", "def createEpic():\n    pass\n")
         silent = run_checks(other)
         assert not any(item.check == "naming-glossary" for item in silent.findings)
+
+
+def case_glossary_findings_are_ratchetable():
+    """A brownfield baseline suppresses the finding; a lower one is a regression."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _write(root, ".sdlc/config.json", json.dumps({"naming": {"enabled": True}}))
+        _write(root, ".sdlc/requirements/entity-dictionary.md", VOCABULARY)
+        _write(root, "src/app.py", "def createEpic():\n    pass\n")
+        _write(root, ".sdlc/ratchet.json", json.dumps({"counts": {"naming-glossary": 1}}))
+        suppressed = run_checks(root)
+        assert not any(item.check == "naming-glossary" for item in suppressed.findings)
+
+        _write(root, ".sdlc/ratchet.json", json.dumps({"counts": {}}))
+        regressed = run_checks(root)
+        assert any(item.check == "ratchet-regression" for item in regressed.findings)
 
 
 def _write(root, relative_path, content):
