@@ -44,6 +44,17 @@ The traceability chain the validator enforces. These are the artifacts a target 
 | target_id | string | FK → Requirement.id or PlannedTest.id | Unknown target = `dangling-tag` ERROR |
 | file_path | string | role source for IMPLEMENTS, test for COVERS | Where the tag sits |
 
+## Vocabulary
+*One avoided word per row. `sdlc check` reports `naming-glossary` when a function or method name uses a word under `Not`.*
+
+| Use | Not |
+|-----|-----|
+| Feature | Capability, Epic |
+| Requirement | Ask, BacklogItem |
+| PlannedTest | Testcase |
+| Tag | Label |
+| Weed | Hack, Todo |
+
 ## Relationships
 
 ```mermaid

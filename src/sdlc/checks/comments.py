@@ -1,7 +1,7 @@
 """Multi-language over-commenting GATE: narrator/restating comments & comment density."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-002, CLI:NFR-001
+# IMPLEMENTS: CLI:REQ-002, CLI:NFR-001, GARDEN:REQ-006
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from typing import List, Optional, Set, Tuple
 
 from sdlc.checks.finding import CheckReport, ERROR, WARNING
 from sdlc.checks.shape import find_shape_exemption
+from sdlc.checks.shape.report import emit
 from sdlc.config.schema import EngineConfig
 
 SINGLE_LINE_COMMENT_RE = re.compile(r"^\s*(?:#|//)\s*(.+?)\s*$")
@@ -38,6 +39,12 @@ STOPWORDS = frozenset(
     }
 )
 MIN_CODE_LINES_FOR_RATIO = 25
+
+EXCUSE_PHRASE_PATTERN = re.compile(
+    r"\b(?:for\s+now|temporarily|temporary|workaround|should\s+be\s+fine|"
+    r"probably(?:\s+fine)?|in\s+theory)\b",
+    re.IGNORECASE,
+)
 
 
 def check_over_commenting(
@@ -89,6 +96,56 @@ def scan_comment_lines(lines: List[str]) -> Tuple[List[Tuple[int, str]], int, in
         if next_code and _is_restating_comment(body, next_code):
             restating.append((idx + 1, body))
     return restating, comment_count, code_count
+
+
+def check_excuse_comments(
+    root: Path,
+    engine_config: EngineConfig,
+    source_files: List[str],
+    report: CheckReport,
+) -> None:
+    """Flag a comment that excuses the code instead of explaining a constraint."""
+    shape = engine_config.shape
+    if not shape.enabled or not shape.check_excuse_comments:
+        return
+    severity = ERROR if shape.severity == "error" else "warning"
+    for relative in source_files:
+        hits = find_excuse_comments(_read_lines(root, relative))
+        if not hits:
+            continue
+        reason = find_shape_exemption(relative, shape.allow)
+        if reason is not None:
+            report.add_info(
+                "shape-exempt",
+                "comment-excuse suppressed (%d hit(s)): %s" % (len(hits), reason),
+                relative,
+            )
+            continue
+        for line_number, phrase in hits:
+            emit(
+                report,
+                severity,
+                "comment-excuse",
+                "Comment excuses the code ('%s'); fix the root cause or record it "
+                "with `sdlc weed add`." % phrase,
+                "%s:%d" % (relative, line_number),
+            )
+
+
+def find_excuse_comments(lines: List[str]) -> List[Tuple[int, str]]:
+    """Return `(line_number, phrase)` for each comment that contains an excuse."""
+    hits: List[Tuple[int, str]] = []
+    for index, line in enumerate(lines):
+        match = SINGLE_LINE_COMMENT_RE.match(line)
+        if not match:
+            continue
+        body = match.group(1).strip()
+        if not body or EXEMPT_COMMENT_RE.match(body):
+            continue
+        excuse = EXCUSE_PHRASE_PATTERN.search(body)
+        if excuse:
+            hits.append((index + 1, excuse.group(0)))
+    return hits
 
 
 def _report_restating(
@@ -181,3 +238,15 @@ def _emit(
         report.add_error(check, message, location)
     else:
         report.add_warning(check, message, location)
+
+
+def _read_lines(root: Path, relative: str) -> List[str]:
+    """Return the file's lines, or none when it cannot be read."""
+    try:
+        return (
+            (Path(root) / relative)
+            .read_text(encoding="utf-8", errors="replace")
+            .splitlines()
+        )
+    except OSError:
+        return []

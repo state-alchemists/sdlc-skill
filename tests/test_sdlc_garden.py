@@ -18,7 +18,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT / "tests"))
 
 from harness import run_cases
-from sdlc.checks.excuses import check_excuse_comments
+from sdlc.checks.comments import check_excuse_comments
 from sdlc.checks.finding import CheckReport
 from sdlc.cli.app import main
 from sdlc.config.schema import parse_engine_config

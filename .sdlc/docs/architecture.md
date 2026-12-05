@@ -89,6 +89,7 @@ Nine thin routers. They keep the interviews, approvals and judgement calls; ever
 | Workflows | `workflow/` | Deterministic `init`, `implement` and `review` orchestrators |
 | Garden | `garden/` | Weed register, open-debt summary, and the `sdlc weed` store |
 | Map | `map/` | Installing the map bundle under `.sdlc/map/` |
+| Glossary | `checks/glossary.py` | Vocabulary parsing and the dictionary-backed naming gate |
 | Agents | `agents/` | `AnyAgentRunner` contract and the headless subprocess runner |
 | Assets | `assets/` | The one copy of templates, `CONVENTIONS.md`, `ANNOTATION.md`, `config.json` |
 

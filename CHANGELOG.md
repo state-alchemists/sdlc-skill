@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — glossary naming
+
+The entity dictionary now has a `## Vocabulary` table, and the gate enforces it. A name that uses a word the dictionary says *not* to use is a `naming-glossary` finding, so code and documents speak the same language.
+
+### Added
+- `naming-glossary` findings from `sdlc check`, driven entirely by the project's `.sdlc/requirements/entity-dictionary.md` `## Vocabulary` table (`Use` / `Not` columns).
+- A `## Vocabulary` section in the shipped `entity-dictionary.md` template, and one in this repository's dictionary.
+
+### Changed
+- `CONVENTIONS.md` § Code shape points names at the dictionary vocabulary.
+- The comment gates now live in `checks/comments.py` (the excuse-phrase check moved in), keeping `src/sdlc/checks/` at its ten-file budget.
+
 ## Unreleased — the map lives under `.sdlc/`
 
 The map was the last artifact tree outside `.sdlc/`: `MAP.md`, `map.json`, `_docs/` and `scripts/` sat at the project root, and the bundle that installed them lived outside the package. This finishes the move.

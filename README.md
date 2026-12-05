@@ -91,5 +91,5 @@ bin/test.sh
 ## Limitations
 
 - **Interactive approvals stay prompt-level** when invoked via chat skills; CLI mutations require explicit `--yes`.
-- **Semantic edge cases remain review-level:** configurable `naming.*` and `shape.*` gates catch structural/lexical S-I-D, A/HC/LC, declaration order, restating comments, layering, and cycles across Python, Go, JS/TS, Rust, and Java/C#/Kotlin; nuanced domain naming and subtle comment accuracy stay in `sdlc review`.
+- **Semantic edge cases remain review-level:** configurable `naming.*` and `shape.*` gates catch structural/lexical S-I-D, A/HC/LC, the entity dictionary's avoided words (`naming-glossary`), declaration order, restating comments, layering, and cycles across Python, Go, JS/TS, Rust, and Java/C#/Kotlin; nuanced domain naming and subtle comment accuracy stay in `sdlc review`.
 - **Specs are snapshots** updated explicitly via `/sdlc-quickfix` or `/sdlc-adopt`.
