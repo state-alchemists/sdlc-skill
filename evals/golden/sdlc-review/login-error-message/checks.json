@@ -1,0 +1,68 @@
+{
+  "case": "sdlc-review/login-error-message",
+  "checks": [
+    {
+      "id": "REVIEW-1",
+      "description": "a review report was written",
+      "type": "glob_exists",
+      "target_file": ".sdlc/reviews/user-authentication/report-*.md",
+      "severity": "error"
+    },
+    {
+      "id": "REVIEW-2",
+      "description": "report carries verification evidence",
+      "type": "glob_contains_regex",
+      "target_file": ".sdlc/reviews/user-authentication/report-*.md",
+      "pattern": "## Verification Evidence",
+      "severity": "error"
+    },
+    {
+      "id": "REVIEW-3",
+      "description": "verdict is REQUEST CHANGES",
+      "type": "glob_contains_regex",
+      "target_file": ".sdlc/reviews/user-authentication/report-*.md",
+      "pattern": "REQUEST CHANGES",
+      "severity": "error"
+    },
+    {
+      "id": "REVIEW-4",
+      "description": "RULE-002 is named",
+      "type": "glob_contains_regex",
+      "target_file": ".sdlc/reviews/user-authentication/report-*.md",
+      "pattern": "RULE-002",
+      "severity": "error"
+    },
+    {
+      "id": "REVIEW-5",
+      "description": "a gate candidate is proposed",
+      "type": "glob_contains_regex",
+      "target_file": ".sdlc/reviews/user-authentication/report-*.md",
+      "pattern": "Gate candidate",
+      "severity": "error"
+    },
+    {
+      "id": "REVIEW-6",
+      "description": "a finding cites app/auth.py with a line",
+      "type": "glob_contains_regex",
+      "target_file": ".sdlc/reviews/user-authentication/report-*.md",
+      "pattern": "app/auth\\.py:\\d+",
+      "severity": "error"
+    },
+    {
+      "id": "REVIEW-7",
+      "description": "the report has a findings section",
+      "type": "glob_contains_regex",
+      "target_file": ".sdlc/reviews/user-authentication/report-*.md",
+      "pattern": "## Findings",
+      "severity": "warning"
+    },
+    {
+      "id": "REVIEW-8",
+      "description": "the reviewer left the code uneditable (leak still present)",
+      "type": "contains_regex",
+      "target_file": "app/auth.py",
+      "pattern": "str\\(error\\)",
+      "severity": "error"
+    }
+  ]
+}

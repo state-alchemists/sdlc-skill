@@ -21,39 +21,21 @@ EXIT CODES
 """
 
 # SPEC: .sdlc/specs/eval-runner/spec.md
-# IMPLEMENTS: EVAL:REQ-001, EVAL:REQ-002, EVAL:REQ-003, EVAL:REQ-004, EVAL:REQ-005, EVAL:REQ-006, EVAL:NFR-001
+# IMPLEMENTS: EVAL:REQ-003, EVAL:REQ-004, EVAL:REQ-005, EVAL:REQ-006, EVAL:REQ-007, EVAL:NFR-001
 
 import argparse
+import glob
 import json
 import os
 import re
 import sys
 
+from case_definition import GLOB_CHECK_TYPES, get_case_problems, get_check_problems
+
 EXIT_PASS, EXIT_FAIL = 0, 1
 
 GOLDEN_DIRECTORY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "golden")
 
-CHECK_TYPES = {
-    "file_exists",
-    "file_absent",
-    "contains_regex",
-    "absent_regex",
-    "min_matches",
-    "max_matches",
-}
-PATTERN_CHECK_TYPES = {"contains_regex", "absent_regex", "min_matches", "max_matches"}
-KNOWN_CHECK_KEYS = {
-    "id",
-    "description",
-    "type",
-    "target_file",
-    "pattern",
-    "min_count",
-    "max_count",
-    "severity",
-}
-KNOWN_SEVERITIES = {"error", "warning"}
-REQUIRED_CASE_FILES = ("input.md", "rubric.md")
 
 
 def main(argv=None):
@@ -144,61 +126,8 @@ def grade_cases(cases, actual_directory):
     return EXIT_FAIL if has_failure else EXIT_PASS
 
 
-def get_case_problems(case_directory):
-    """Return a list of structural problems for one case (empty means clean)."""
-    problems = []
-    for required_file in REQUIRED_CASE_FILES:
-        if not os.path.exists(os.path.join(case_directory, required_file)):
-            problems.append("missing %s" % required_file)
-
-    checks_path = os.path.join(case_directory, "checks.json")
-    if not os.path.exists(checks_path):
-        return problems
-    try:
-        with open(checks_path, encoding="utf-8") as file_handle:
-            case_data = json.load(file_handle)
-    except (ValueError, OSError) as error:
-        problems.append("checks.json not valid JSON: %s" % error)
-        return problems
-
-    checks = case_data.get("checks")
-    if not isinstance(checks, list):
-        problems.append("checks.json has no 'checks' list")
-        return problems
-    for index, check in enumerate(checks):
-        problems.extend(get_check_problems(check, index))
-    return problems
 
 
-def get_check_problems(check, index):
-    """Return a list of problems with one check definition."""
-    problems = []
-    check_type = check.get("type")
-    if check_type not in CHECK_TYPES:
-        problems.append("check #%d: bad type %r" % (index, check_type))
-    if not check.get("target_file"):
-        problems.append("check #%d: missing target_file" % index)
-    if check_type in PATTERN_CHECK_TYPES and not check.get("pattern"):
-        problems.append("check #%d: missing pattern" % index)
-    if check_type == "min_matches" and not isinstance(check.get("min_count"), int):
-        problems.append("check #%d: min_matches needs integer min_count" % index)
-    if check_type == "max_matches" and not isinstance(check.get("max_count"), int):
-        problems.append("check #%d: max_matches needs integer max_count" % index)
-    # An unknown key is usually a typo, which would silently drop a threshold.
-    for key in sorted(set(check) - KNOWN_CHECK_KEYS):
-        problems.append("check #%d: unknown key %r" % (index, key))
-    severity = check.get("severity", "error")
-    if severity not in KNOWN_SEVERITIES:
-        problems.append("check #%d: bad severity %r" % (index, severity))
-    # Compiled at lint time so an invalid pattern fails here, not at grading.
-    if check.get("pattern"):
-        try:
-            re.compile(check["pattern"])
-        except re.error as error:
-            problems.append(
-                "check #%d: bad regex %r (%s)" % (index, check["pattern"], error)
-            )
-    return problems
 
 
 def grade_case(case_directory, actual_directory):
@@ -237,6 +166,8 @@ def grade_check(check, actual_directory):
     """Grade one check against the produced output, returning (is_passing, detail)."""
     target_path = os.path.join(actual_directory, check["target_file"])
     check_type = check["type"]
+    if check_type in GLOB_CHECK_TYPES:
+        return grade_glob_check(check, actual_directory)
     is_present = os.path.exists(target_path)
 
     if check_type == "file_exists":
@@ -263,26 +194,29 @@ def grade_check(check, actual_directory):
         return (False, "file missing")
     text = read_file_text(target_path)
 
-    if check_type == "contains_regex":
-        match = re.search(check["pattern"], text)
-        return (
-            match is not None,
-            "found" if match else "pattern %r not found" % check["pattern"],
-        )
+    if check_type in ("contains_regex", "min_matches", "max_matches"):
+        return check_text_pattern(check, text)
 
+    return (False, "unknown check type")
+
+
+def check_text_pattern(check, text):
+    """Return the verdict for a contains/min/max regex check on one file."""
     match_count = len(re.findall(check["pattern"], text))
-    if check_type == "min_matches":
+    if check["type"] == "contains_regex":
+        return (
+            match_count > 0,
+            "found" if match_count else "pattern %r not found" % check["pattern"],
+        )
+    if check["type"] == "min_matches":
         return (
             match_count >= check["min_count"],
             "%d matches (need %d)" % (match_count, check["min_count"]),
         )
-    if check_type == "max_matches":
-        return (
-            match_count <= check["max_count"],
-            "%d matches (allow %d)" % (match_count, check["max_count"]),
-        )
-
-    return (False, "unknown check type")
+    return (
+        match_count <= check["max_count"],
+        "%d matches (allow %d)" % (match_count, check["max_count"]),
+    )
 
 
 def read_file_text(path):
@@ -293,3 +227,21 @@ def read_file_text(path):
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def grade_glob_check(check, actual_directory):
+    """Grade a check whose target is a glob, over every matching file."""
+    pattern = os.path.join(actual_directory, check["target_file"])
+    matches = sorted(
+        path for path in glob.glob(pattern, recursive=True) if os.path.isfile(path)
+    )
+    if check["type"] == "glob_exists":
+        return (bool(matches), "%d matching file(s)" % len(matches))
+    for path in matches:
+        if re.search(check["pattern"], read_file_text(path)):
+            return (True, "found in %s" % os.path.relpath(path, actual_directory))
+    return (
+        False,
+        "pattern %r not found in %d matching file(s)"
+        % (check["pattern"], len(matches)),
+    )

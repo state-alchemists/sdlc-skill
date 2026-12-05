@@ -1,7 +1,7 @@
 # ADR-012: Evals are deterministic checks, with no LLM judge
 
 ## Status
-Accepted
+Accepted; amended 2026-12-05 — every skill now has at least one golden case, though most have one rather than the three recommended.
 
 ## Context
 The prompts are the product, so a prompt tweak can regress output without any code changing. Grading with an LLM costs money and gives different answers on different runs. Graders in the host tools are not available to CI.

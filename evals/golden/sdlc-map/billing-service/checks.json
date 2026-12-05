@@ -1,0 +1,14 @@
+{
+  "case": "sdlc-map/billing-service",
+  "checks": [
+    {"id": "MAP-1", "description": "map contract installed", "type": "file_exists", "target_file": ".sdlc/map/MAP.md", "severity": "error"},
+    {"id": "MAP-2", "description": "map config installed", "type": "file_exists", "target_file": ".sdlc/map/map.json", "severity": "error"},
+    {"id": "MAP-3", "description": "checkers installed", "type": "file_exists", "target_file": ".sdlc/map/scripts/run_checkers.py", "severity": "error"},
+    {"id": "MAP-4", "description": "at least one page", "type": "glob_exists", "target_file": ".sdlc/map/pages/**/*.md", "severity": "error"},
+    {"id": "MAP-5", "description": "config points at .sdlc/map/pages", "type": "contains_regex", "target_file": ".sdlc/map/map.json", "pattern": "\\.sdlc/map/pages", "severity": "error"},
+    {"id": "MAP-6", "description": "a page has the first section", "type": "glob_contains_regex", "target_file": ".sdlc/map/pages/**/*.md", "pattern": "## In one paragraph", "severity": "error"},
+    {"id": "MAP-7", "description": "a page has the Unverified section", "type": "glob_contains_regex", "target_file": ".sdlc/map/pages/**/*.md", "pattern": "## Unverified", "severity": "error"},
+    {"id": "MAP-8", "description": "the page cites the entry point", "type": "glob_contains_regex", "target_file": ".sdlc/map/pages/**/*.md", "pattern": "src/billing/main\\.py", "severity": "error"},
+    {"id": "MAP-9", "description": "an unproven claim names its Settle command", "type": "glob_contains_regex", "target_file": ".sdlc/map/pages/**/*.md", "pattern": "Settle:", "severity": "warning"}
+  ]
+}

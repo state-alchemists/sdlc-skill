@@ -12,6 +12,7 @@
 - `REQ-004` (AC-012): IF the target file of an `absent_regex` check is missing, THEN the runner SHALL fail that check.
 - `REQ-005` (AC-012): The runner SHALL treat `min_count` and `max_count` as inclusive bounds on the number of matches.
 - `REQ-006` (AC-012): The runner SHALL exit with 1 when any graded case fails or any case has a lint problem, and with 0 otherwise.
+- `REQ-007` (AC-012): WHERE a check's `target_file` is a glob, the runner SHALL match it recursively and pass when at least one file matches (`glob_exists`) or contains the pattern (`glob_contains_regex`).
 
 ## Non-Functional Requirements
 
@@ -53,6 +54,7 @@ None — checks and cases are defined in `evals/README.md`.
 | UT-004 | REQ-004 | `case_absent_regex_on_a_missing_file_fails` | missing target | check fails |
 | UT-005 | REQ-005 | `case_min_and_max_matches_bound_the_count` | three matches | 3 passes both bounds, 4/2 fail |
 | UT-006 | REQ-006 | `case_exit_code_reflects_failures` | failing then passing case | exit 1, then 0 |
+| UT-007 | REQ-007 | `case_glob_checks_match_nested_output` | a report under `.sdlc/reviews/user/report-*.md` | `glob_exists` and `glob_contains_regex` pass; a missing glob fails |
 
 ### Integration Tests
 N/A — `bin/test.sh` lints the real golden cases on every run.
