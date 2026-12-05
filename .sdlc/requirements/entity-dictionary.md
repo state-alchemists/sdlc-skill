@@ -52,7 +52,7 @@ The traceability chain the validator enforces. These are the artifacts a target 
 | Feature | Capability, Epic |
 | Requirement | Ask, BacklogItem |
 | PlannedTest | Testcase |
-| Tag | Label |
+| Tag | Descriptor |
 | Weed | Hack, Todo |
 
 ## Relationships

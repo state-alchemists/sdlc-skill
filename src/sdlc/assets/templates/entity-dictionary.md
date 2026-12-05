@@ -8,7 +8,7 @@
 | {{field_name}} | {{type}} | {{constraints}} | {{desc}} |
 
 ## Vocabulary
-*One avoided word per row. `Not` lists the words a name must never use for this concept; `sdlc check` reports `naming-glossary` when a function or method name uses one.*
+*One avoided word per row. `Not` lists the words a name must never use for this concept; `sdlc check` reports `naming-glossary` when a name uses one.*
 
 | Use | Not |
 |-----|-----|

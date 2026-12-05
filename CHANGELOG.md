@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — glossary reaches every name
+
+`naming-glossary` checked function names only, so a class, parameter or local could use a word the entity dictionary rejects and pass.
+
+### Changed
+- `artifacts/symbols/` now indexes names as well as functions: Python classes, parameters and locals; JS/TS classes, variables and parameters; Go types, vars and parameters; Rust types, lets and parameters; Java/C#/Kotlin classes, properties and parameters.
+- `naming-glossary` checks every indexed name, reports its kind (`Class`, `Parameter`, `Variable`, …), and dedupes one finding per name per file.
+- The dictionary row for `Tag` no longer avoids `Label`: that word is a common local, not a domain synonym.
+
 ## Unreleased — comments that excuse, and a ratchet that refuses
 
 ### Changed

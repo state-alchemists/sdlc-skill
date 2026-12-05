@@ -2,7 +2,7 @@
 """Tests for the glossary gate: the dictionary's avoided words, not ours."""
 
 # SPEC: .sdlc/specs/glossary/spec.md
-# COVERS: GLOSS:REQ-001, GLOSS:REQ-002, GLOSS:REQ-003, GLOSS:REQ-004, GLOSS:REQ-005, GLOSS:UT-001, GLOSS:UT-002, GLOSS:UT-003, GLOSS:UT-004, GLOSS:UT-005
+# COVERS: GLOSS:REQ-001, GLOSS:REQ-002, GLOSS:REQ-003, GLOSS:REQ-004, GLOSS:REQ-005, GLOSS:UT-001, GLOSS:UT-002, GLOSS:UT-003, GLOSS:UT-004, GLOSS:UT-005, GLOSS:UT-006
 
 from __future__ import annotations
 
@@ -63,6 +63,33 @@ def case_glossary_flags_an_avoided_word_and_spares_the_canonical_one():
         assert len(findings) == 1, findings
         assert "createEpic" in findings[0].message and "Feature" in findings[0].message
         assert findings[0].location == "src/app.py:1"
+
+
+def case_glossary_flags_classes_parameters_and_locals():
+    """The gate reads every name the parser indexes, not just functions."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _write(root, ".sdlc/requirements/entity-dictionary.md", VOCABULARY)
+        _write(
+            root,
+            "src/app.py",
+            "class Epic:\n    pass\n\n\ndef load(epic_id):\n    epic = 1\n    return epic\n",
+        )
+        config, errors = parse_engine_config({"naming": {"enabled": True}})
+        assert not errors
+        report = CheckReport()
+        check_glossary_names(
+            root,
+            config,
+            ["src/app.py"],
+            {"src/app.py": parse_file_symbols(root / "src/app.py")},
+            report,
+        )
+        messages = [item.message for item in report.findings if item.check == "naming-glossary"]
+        assert len(messages) == 3, messages
+        assert any("Class 'Epic'" in message for message in messages)
+        assert any("Parameter 'epic_id'" in message for message in messages)
+        assert any("Variable 'epic'" in message for message in messages)
 
 
 def case_dictionary_template_shows_the_vocabulary_table():

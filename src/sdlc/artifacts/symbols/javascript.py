@@ -9,7 +9,7 @@ import re
 from typing import List, Optional, Union
 
 from sdlc.artifacts.symbols.braces import find_block_end
-from sdlc.artifacts.symbols.types import FunctionSymbol, ParsedFileSymbols
+from sdlc.artifacts.symbols.types import FunctionSymbol, NameSymbol, ParsedFileSymbols
 
 CLASS_RE = re.compile(r"^(?:export\s+)?(?:default\s+)?(?:abstract\s+)?class\s+([A-Za-z_]\w*)")
 FUNCTION_RE = re.compile(
@@ -22,6 +22,7 @@ METHOD_RE = re.compile(
     r"^(?:(public|protected|private)\s+)?(?:static\s+)?(?:async\s+)?(#?[A-Za-z_]\w*)\s*\([^)]*\)\s*(?::\s*([^{]+))?\{"
 )
 IMPORT_RE = re.compile(r"""(?:import\s+[^;]*?\s+from\s+|import\s+|require\s*\(\s*)['"]([^'"]+)['"]""")
+VARIABLE_RE = re.compile(r"^(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$]\w*)")
 NON_METHODS = frozenset({"if", "for", "while", "switch", "catch", "constructor", "return"})
 
 
@@ -29,6 +30,7 @@ def parse_symbols(source: str) -> ParsedFileSymbols:
     """Extract top-level functions, class methods, visibility, and imports."""
     lines = source.splitlines()
     functions: List[FunctionSymbol] = []
+    names: List[NameSymbol] = []
     current_class = ""
     class_end = 0
     for index, line in enumerate(lines):
@@ -41,8 +43,12 @@ def parse_symbols(source: str) -> ParsedFileSymbols:
         match_class = CLASS_RE.match(stripped)
         if match_class and "{" in stripped:
             current_class = match_class.group(1)
+            names.append(NameSymbol(current_class, "class", lineno))
             class_end = find_block_end(lines, index)
             continue
+        match_variable = VARIABLE_RE.match(stripped)
+        if match_variable and not ARROW_RE.match(stripped):
+            names.append(NameSymbol(match_variable.group(1), "variable", lineno))
         symbol = (
             _build_class_method(stripped, current_class, lines, index)
             if current_class
@@ -50,9 +56,14 @@ def parse_symbols(source: str) -> ParsedFileSymbols:
         )
         if symbol is not None:
             functions.append(symbol)
+            names.extend(
+                NameSymbol(parameter, "parameter", lineno)
+                for parameter in _get_parameter_names(stripped)
+            )
     return ParsedFileSymbols(
         language="js_ts",
         functions=functions,
+        names=names,
         imports=[match.group(1) for match in IMPORT_RE.finditer(source)],
     )
 
@@ -93,3 +104,16 @@ def _build_class_method(
 
 def _is_bool_return(returns: str) -> bool:
     return bool(re.search(r"\bboolean\b", returns))
+
+
+def _get_parameter_names(line: str) -> List[str]:
+    """Best-effort parameter names from the first parenthesised list on a line."""
+    match = re.search(r"\(([^)]*)\)", line)
+    if not match:
+        return []
+    names = []
+    for raw in match.group(1).split(","):
+        candidate = raw.strip().split("=")[0].split(":")[0].strip().lstrip(".")
+        if re.match(r"^[A-Za-z_$]\w*$", candidate):
+            names.append(candidate)
+    return names
