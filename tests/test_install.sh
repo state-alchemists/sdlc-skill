@@ -103,5 +103,25 @@ pass "names the CLI install command when sdlc is absent"
 )
 pass "install-cli plans a pipx install when sdlc is absent"
 
+# Dry-run only proves the plan. The real branch runs pipx and looks again.
+(
+    export HOME="$(mktemp -d)"
+    stub="$(mktemp -d)"
+    cat > "${stub}/pipx" <<EOF
+#!/bin/sh
+printf '#!/bin/sh\necho stub sdlc\n' > "${stub}/sdlc"
+chmod +x "${stub}/sdlc"
+echo "stub pipx \$*"
+EOF
+    chmod +x "${stub}/pipx"
+    mkdir -p "$HOME/.claude"
+    out="$(PATH="${stub}:/usr/bin:/bin" bin/install.sh --tools claude --install-cli 2>&1)"
+    test -x "${stub}/sdlc" || fail "--install-cli did not execute pipx"
+    if echo "${out}" | grep -q "still not on PATH"; then
+        fail "warned about PATH after pipx installed the CLI"
+    fi
+)
+pass "install-cli runs pipx, then re-checks PATH"
+
 echo
 echo "${cases} case(s), 0 failed"
