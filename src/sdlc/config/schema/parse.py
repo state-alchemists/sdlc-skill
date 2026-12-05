@@ -99,6 +99,9 @@ def _parse_shape_section(section: Any, errors: List[str]) -> ShapeConfig:
         check_restating_comments=is_option_enabled(
             section, "shape", "check_restating_comments", False, errors
         ),
+        check_excuse_comments=is_option_enabled(
+            section, "shape", "check_excuse_comments", False, errors
+        ),
         allow=parse_allow_map(section.get("allow", {}), "shape", errors),
     )
 

@@ -50,6 +50,8 @@ Every command supports `--json` for outer AI agents (`zrb chat`, `agy`, `claude`
 | `sdlc key claim <KEY> <slug>` | Atomically creates `.sdlc/keys/<KEY>` and rejects collisions. |
 | `sdlc validate [--feature <slug>] [--strict] [--json] [--relax-tag-roles]` | Traceability, EARS, ID hygiene, and AC citations only — the fast, dependency-free gate. |
 | `sdlc check [--feature <slug>] [--strict] [--with-tests] [--json]` | Traceability, EARS, AC citations, configurable multi-language code-shape (`file-length`, `function-length`, `dir-fanout`, `doc-length`), S-I-D + A/HC/LC naming (`naming-*`), declaration order (`decl-order`), `Code Layout` + `Depends on` layering, import cycles, over-commenting, `.sdlc/ratchet.json`, and map/project gates. |
+| `sdlc weed add <symptom> --evidence <file:line> --gate <check>` | Records one correction and the gate that prevents it in `.sdlc/weeds.json`. |
+| `sdlc weed list [--status open\|pruned] [--json]` | Shows the weed register; `sdlc weed close <id>` marks one pruned. |
 | `sdlc ratchet update` | Pins brownfield shape warning counts in `.sdlc/ratchet.json` so violations may only decrease. |
 | `sdlc promote <delta> --yes` | Rewrites `ADDED`/`MODIFIED`/`REMOVED` requirements into `spec.md` without renumbering IDs and archives the delta. |
 | `sdlc implement <slug> [--runner auto\|zrb\|claude\|codex\|agy] [--plan-only]` | Runs headless coder with `.sdlc/` auto-revert guard, `sdlc check --strict` retry loop (cap 2), and `SDLC_DEPTH` recursion limit. |
@@ -65,6 +67,8 @@ Specs declare `**Feature Key:** <KEY>`, and code carries one-line comment header
 # COVERS: AUTH:REQ-001, AUTH:UT-001          # test file header
 # @sdlc AUTH:REQ-001                         # inline above the implementing unit
 ```
+
+A correction becomes state, not a note: record it with `sdlc weed add`, let `sdlc check` report the open debt, and close it only when its gate is green. Comments that excuse the code (`for now`, `temporary`, `workaround`) are flagged as `comment-excuse`.
 
 Wire CI with one blocking step: `sdlc check --strict` (or `sdlc validate --strict` for traceability alone). The gate lives in the installed package; the project keeps only its own artifacts.
 

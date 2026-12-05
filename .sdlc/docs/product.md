@@ -21,7 +21,7 @@ This plugin keeps the developer in the decision loop — architecture, requireme
 ## Scope
 ### In Scope
 - Nine chat skills covering setup, planning, mapping, specification, implementation, review, quick fixes, tending and brownfield adoption.
-- One stdlib `sdlc` package: a traceability, ID-hygiene and EARS engine (`sdlc validate`) plus code-shape, naming and declaration-order gates (`sdlc check`), installed once and never copied into a project.
+- One stdlib `sdlc` package: a traceability, ID-hygiene and EARS engine (`sdlc validate`), code-shape, naming and declaration-order gates (`sdlc check`), and a weed register that turns each recorded correction into a named gate, installed once and never copied into a project.
 - An installer for the AI coding tools that load `SKILL.md` files, and a rule-based eval runner.
 
 ### Out of Scope

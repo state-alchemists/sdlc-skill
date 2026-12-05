@@ -87,6 +87,7 @@ Nine thin routers. They keep the interviews, approvals and judgement calls; ever
 | Config | `config/` | Typed `.sdlc/config.json`, defaults, stack/linter discovery |
 | Artifacts | `artifacts/` | Spec layout, Feature Key claims, rules parsing, quickfix promotion, symbol parsing |
 | Workflows | `workflow/` | Deterministic `init`, `implement` and `review` orchestrators |
+| Garden | `garden/` | Weed register, open-debt summary, and the `sdlc weed` store |
 | Agents | `agents/` | `AnyAgentRunner` contract and the headless subprocess runner |
 | Assets | `assets/` | The one copy of templates, `CONVENTIONS.md`, `ANNOTATION.md`, `config.json` |
 

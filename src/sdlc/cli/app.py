@@ -18,7 +18,9 @@ from sdlc.checks.finding import EXIT_CLEAN, EXIT_ERRORS
 from sdlc.checks.ratchet import write_ratchet_baseline
 from sdlc.checks.runner import run_checks
 from sdlc.cli.formatters import format_check_report_text, format_json_payload
+from sdlc.cli.weed_commands import add_weed_parser
 from sdlc.config.tooling import get_tooling_recommendations
+from sdlc.garden.weeds import report_garden_debt
 from sdlc.workflow.implement import run_implement_workflow
 from sdlc.workflow.init_project import run_init_scaffolding
 from sdlc.workflow.review import run_review_workflow
@@ -51,6 +53,7 @@ def create_argument_parser() -> argparse.ArgumentParser:
     _add_ratchet_parser(sub)
     _add_implement_parser(sub)
     _add_review_parser(sub)
+    add_weed_parser(sub)
     return parser
 
 
@@ -154,6 +157,8 @@ def _handle_check(args: argparse.Namespace) -> int:
         with_tests=args.with_tests,
         with_map_checkers=not args.no_map,
     )
+    if args.feature is None:
+        report_garden_debt(Path(args.root).resolve(), report)
     if args.as_json:
         print(format_json_payload(report.to_dict(strict=args.strict)))
     else:

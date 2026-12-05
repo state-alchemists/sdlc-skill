@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from sdlc.checks.comments import check_over_commenting
+from sdlc.checks.excuses import check_excuse_comments
 from sdlc.checks.finding import CheckReport, CommandGateResult
 from sdlc.checks.layers import check_architecture_layers
 from sdlc.checks.naming import check_naming_conventions
@@ -55,6 +56,7 @@ def run_checks(
     check_declaration_order(engine_config, source_files, symbols_by_path, report)
     check_naming_conventions(root, engine_config, source_files, symbols_by_path, report)
     check_over_commenting(root, engine_config, source_files, report)
+    check_excuse_comments(root, engine_config, source_files, report)
     check_architecture_layers(
         root, engine_config, context, source_files, symbols_by_path, report, only_feature=only_feature
     )

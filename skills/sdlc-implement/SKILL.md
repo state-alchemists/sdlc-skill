@@ -23,7 +23,7 @@ The CLI enforces `.sdlc/` immutability (auto-reverting unauthorized edits), runs
 1. Follow the project's existing layout in `.sdlc/config.json` (never invent a new top-level root), the spec's `## Code Layout`, and `.sdlc/CONVENTIONS.md § Code shape` (public above `_private` helpers, S-I-D + A/HC/LC names, constraint-only comments).
 2. Place key-namespaced `SPEC:`, `IMPLEMENTS:`, `COVERS:`, and `@sdlc` headers strictly per `.sdlc/ANNOTATION.md`.
 3. **Do NOT modify anything under `.sdlc/`.** Verify `git diff --name-only -- .sdlc/` is empty after edits; revert any unauthorized `.sdlc/` change immediately.
-4. Do NOT stealth-refactor unrelated files; report encountered anti-patterns under "Weeds noticed".
+4. Do NOT stealth-refactor unrelated files; record each encountered anti-pattern with `sdlc weed add "<symptom>" --evidence <file:line> --gate <check>`, and fix none of them in this feature.
 5. Run tests, linter, `sdlc check --feature <slug> --strict`. If `sdlc` is missing, stop and ask the user to install it, and `python3 scripts/run_checkers.py` (+ `--self-test`) if `map.json` exists. Fix errors and shape/layout/order warnings in code (retry cap 2).
 
 ## Handoff
