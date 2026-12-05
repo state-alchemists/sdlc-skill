@@ -16,7 +16,7 @@ Get one Tier-2 approval, then run:
 sdlc implement <slug>
 ```
 
-The CLI enforces `.sdlc/` immutability (auto-reverting unauthorized edits), runs `sdlc check --feature <slug> --strict --with-tests` (including `scripts/run_checkers.py` if mapped), and retries up to 2 times. Use `--plan-only` to inspect the assembled prompt first, or `--worktree` / a git worktree for parallel features.
+The CLI enforces `.sdlc/` immutability (auto-reverting unauthorized edits), runs `sdlc check --feature <slug> --strict --with-tests` (including `sdlc map check` if mapped), and retries up to 2 times. Use `--plan-only` to inspect the assembled prompt first, or `--worktree` / a git worktree for parallel features.
 
 ## Direct Execution Fallback (when implementing in this session)
 
@@ -24,7 +24,7 @@ The CLI enforces `.sdlc/` immutability (auto-reverting unauthorized edits), runs
 2. Place key-namespaced `SPEC:`, `IMPLEMENTS:`, `COVERS:`, and `@sdlc` headers strictly per `.sdlc/ANNOTATION.md`.
 3. **Do NOT modify anything under `.sdlc/`.** Verify `git diff --name-only -- .sdlc/` is empty after edits; revert any unauthorized `.sdlc/` change immediately.
 4. Do NOT stealth-refactor unrelated files; record each encountered anti-pattern with `sdlc weed add "<symptom>" --evidence <file:line> --gate <check>`, and fix none of them in this feature.
-5. Run tests, linter, `sdlc check --feature <slug> --strict`. If `sdlc` is missing, stop and ask the user to install it, and `python3 scripts/run_checkers.py` (+ `--self-test`) if `map.json` exists. Fix errors and shape/layout/order warnings in code (retry cap 2).
+5. Run tests, linter, `sdlc check --feature <slug> --strict`. If `sdlc` is missing, stop and ask the user to install it, and `sdlc map check` if `.sdlc/map/map.json` exists. Fix errors and shape/layout/order warnings in code (retry cap 2).
 
 ## Handoff
 

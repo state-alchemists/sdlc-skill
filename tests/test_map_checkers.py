@@ -46,11 +46,11 @@ def case_the_register_is_filed_under_the_projects_own_folders():
     project = build_project()
     code, output = run(project, GENERATOR)
     assert code == 0, output
-    register = project / "_docs" / "unknowns"
+    register = project / ".sdlc" / "map" / "unknowns"
     assert (register / "systems.md").is_file(), sorted(p.name for p in register.glob("*.md"))
     text = (register / "systems.md").read_text(encoding="utf-8")
     assert "Nobody has tried a read-only mount" in text
-    assert "](../systems/thing.md)" in text, text
+    assert "](../pages/systems/thing.md)" in text, text
 
 
 def case_a_moved_file_is_reported_missing():
@@ -59,7 +59,7 @@ def case_a_moved_file_is_reported_missing():
     (project / "src" / "app.py").unlink()
     code, output = run(project, "check_references.py")
     assert code == 1, output
-    assert "MISSING _docs/systems/thing.md" in output, output
+    assert "MISSING .sdlc/map/pages/systems/thing.md" in output, output
     assert "src/app.py" in output, output
 
 
@@ -77,7 +77,7 @@ def case_a_renamed_symbol_is_reported_stale():
 def case_a_line_citation_is_refused():
     """A line number is true for one commit and drifts silently afterwards."""
     project = build_project()
-    page = project / "_docs" / "systems" / "thing.md"
+    page = project / ".sdlc" / "map" / "pages" / "systems" / "thing.md"
     page.write_text(
         page.read_text(encoding="utf-8").replace("`src/app.py`", "`src/app.py:12`"),
         encoding="utf-8",
@@ -90,11 +90,11 @@ def case_a_line_citation_is_refused():
 def case_a_page_without_the_six_sections_is_reported():
     """The one shape rule the whole map leans on."""
     project = build_project()
-    page = project / "_docs" / "systems" / "thing.md"
+    page = project / ".sdlc" / "map" / "pages" / "systems" / "thing.md"
     page.write_text("# Thing\n\n## Where it lives\n\nSomewhere.\n", encoding="utf-8")
     code, output = run(project, "check_structure.py")
     assert code == 1, output
-    assert "SHAPE _docs/systems/thing.md" in output, output
+    assert "SHAPE .sdlc/map/pages/systems/thing.md" in output, output
 
 
 def case_a_broken_link_and_a_stale_register_are_reported():
@@ -104,10 +104,10 @@ def case_a_broken_link_and_a_stale_register_are_reported():
     assert run(project, GENERATOR)[0] == 0
     front = project / "README.md"
     front.write_text(
-        front.read_text(encoding="utf-8").replace("_docs/systems/thing.md", "_docs/oops.md"),
+        front.read_text(encoding="utf-8").replace(".sdlc/map/pages/systems/thing.md", ".sdlc/map/pages/oops.md"),
         encoding="utf-8",
     )
-    page = project / "_docs" / "systems" / "thing.md"
+    page = project / ".sdlc" / "map" / "pages" / "systems" / "thing.md"
     page.write_text(
         page.read_text(encoding="utf-8")
         + "- **The second case has never run.** Settle: run it once.\n",
@@ -116,17 +116,17 @@ def case_a_broken_link_and_a_stale_register_are_reported():
     code, output = run(project, "check_structure.py")
     assert code == 1, output
     assert "BROKEN README.md" in output, output
-    assert "STALE _docs/unknowns/systems.md" in output, output
+    assert "STALE .sdlc/map/unknowns/systems.md" in output, output
 
 
 def case_a_page_root_that_is_absent_is_reported_instead_of_passing_clean():
     """A checker that finds nothing to check prints a clean summary, and an
     empty map is the largest thing it could hide."""
     project = build_project()
-    shutil.rmtree(project / "_docs")
+    shutil.rmtree(project / ".sdlc" / "map" / "pages")
     code, output = run(project, "check_structure.py")
     assert code == 1, output
-    assert "MISSING ROOT _docs" in output, output
+    assert "MISSING ROOT .sdlc/map/pages" in output, output
 
 
 def case_the_checkers_name_no_folder_of_this_repository():

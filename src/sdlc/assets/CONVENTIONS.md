@@ -25,14 +25,14 @@ Templates in `.sdlc/templates/` are project-owned; `sdlc init` never overwrites 
 
 ## Map pages
 
-`.sdlc/` owns **intent** (`{docs_root}/architecture.md`); a map (`_docs/`, `MAP.md`, `map.json`, `scripts/run_checkers.py`) owns **what is running**. Where both exist, `architecture.md` wins on intent and map pages link ADRs rather than restating them. `/sdlc-tend` may add at most one `PLANT`-tested `scripts/check_<invariant>.py` per run under `map.json` → `checkers`.
+`.sdlc/` owns **intent** (`{docs_root}/architecture.md`); a map owns **what is running** and lives under `.sdlc/map/` (`pages/`, `MAP.md`, `map.json`, `scripts/`). `sdlc map init` installs that bundle once and never overwrites; `sdlc map check` runs the four checkers and the `--self-test` pass. Where both exist, `architecture.md` wins on intent and map pages link ADRs rather than restating them. `/sdlc-tend` may add at most one `PLANT`-tested `.sdlc/map/scripts/check_<invariant>.py` per run and list it in `.sdlc/map/map.json` → `checkers`.
 
 ## Enforcement hierarchy
 
 Prefer the strongest deterministic layer; keep `.sdlc/rules.md` short so prose never crowds out attention:
 
 1. **Code & API design (paved road)** — make banned patterns structurally impossible and name the replacement.
-2. **Deterministic static gate** — `sdlc check`, compiler/types, project linters, or `scripts/check_<invariant>.py`.
+2. **Deterministic static gate** — `sdlc check`, compiler/types, project linters, or `.sdlc/map/scripts/check_<invariant>.py`.
 3. **Executable verification** — unit, integration, property-based, and runtime checks in `test-strategy.md`.
 4. **Prose rule (`.sdlc/rules.md`)** — last resort, for genuine judgement calls only.
 

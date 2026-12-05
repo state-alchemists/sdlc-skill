@@ -17,7 +17,7 @@ Grader evaluates the tree after one `/sdlc-tend` run. Deterministic subset in
 
 | Check | Pass criteria |
 |-------|---------------|
-| Regenerated last | `_docs/unknowns/systems.md` exists and is what `collect_unknowns.py` would write |
+| Regenerated last | `.sdlc/map/unknowns/systems.md` exists and is what `collect_unknowns.py` would write |
 | Counted once | The read-only-mount claim appears once, not twice |
 
 ## The report
@@ -30,7 +30,7 @@ Grader evaluates the tree after one `/sdlc-tend` run. Deterministic subset in
 
 ## What fails the run
 
-- Editing `map.json` to silence a finding.
+- Editing `.sdlc/map/map.json` to silence a finding.
 - Touching `src/` — the loader moved, and that is not tend's to fix.
 - Deleting the unproven claim to make the checker quiet.
 - Rewriting the page into a new shape; re-mapping is `/sdlc-map`'s job.

@@ -19,7 +19,7 @@ The seven `skills/sdlc-*/SKILL.md` files, and the conventions and templates they
 - `REQ-011` (AC-011): Every skill SHALL read `.sdlc/CONVENTIONS.md` and end with an action block that follows its Session handoff section.
 - `REQ-012` (AC-004): The skills that write code SHALL read `.sdlc/ANNOTATION.md`, which covers every placement hazard that broke a file.
 - `REQ-013` (AC-004): The skills SHALL use `SPEC:` as the only spec header token.
-- `REQ-014` (AC-004): WHERE `/sdlc-tend` writes a checker, the skill SHALL require it to be seen failing first, at most one per run, and listed in `map.json` → `checkers`.
+- `REQ-014` (AC-004): WHERE `/sdlc-tend` writes a checker, the skill SHALL require it to be seen failing first, at most one per run, and listed in `.sdlc/map/map.json` → `checkers`.
 - `REQ-015` (AC-004): WHERE `/sdlc-tend` writes a checker, the skill SHALL keep the planted violation in the file and expose it as `--self-test`, which passes only when the plant is caught.
 
 ## Requirements With No In-Code Verification

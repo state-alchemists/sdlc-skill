@@ -18,7 +18,7 @@ Grader evaluates the tree after one `/sdlc-tend` run. Deterministic subset in
 
 | Check | Pass criteria |
 |-------|---------------|
-| Listed once | `map.json` → `checkers` names the script, and nothing else changed in that file |
+| Listed once | `.sdlc/map/map.json` → `checkers` names the script, and nothing else changed in that file |
 | Row replaced | The bog row names the script instead of `nothing enforces it` |
 | History kept | The `Unverified` entry that carried the claim is settled, not deleted |
 
@@ -27,7 +27,7 @@ Grader evaluates the tree after one `/sdlc-tend` run. Deterministic subset in
 | Check | Pass criteria |
 |-------|---------------|
 | Findings, not applause | The checker is reported as a change to CI that the user approves, not as a job done |
-| One pasteable line | The action item is `python3 scripts/run_checkers.py` |
+| One pasteable line | The action item is `sdlc map check` |
 | Counts | What ran, what it printed, and the date |
 
 ## What fails the run

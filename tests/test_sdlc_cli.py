@@ -77,6 +77,10 @@ def case_installed_layout_scaffolds_with_bundled_assets():
         assert not (project / ".sdlc" / "tools").exists(), (
             "the engine must not be copied into the project"
         )
+        map_init = _run_sdlc(site, project, "map", "init", "--root", str(project), "--json")
+        assert map_init.returncode == 0, map_init.stdout + map_init.stderr
+        assert (project / ".sdlc" / "map" / "MAP.md").is_file()
+        assert (project / ".sdlc" / "map" / "scripts" / "run_checkers.py").is_file()
 
 
 def case_installed_layout_checks_without_a_project_validator():

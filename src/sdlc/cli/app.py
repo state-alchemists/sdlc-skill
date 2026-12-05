@@ -18,6 +18,7 @@ from sdlc.checks.finding import EXIT_CLEAN, EXIT_ERRORS
 from sdlc.checks.ratchet import write_ratchet_baseline
 from sdlc.checks.runner import run_checks
 from sdlc.cli.formatters import format_check_report_text, format_json_payload
+from sdlc.cli.map_commands import add_map_parser
 from sdlc.cli.weed_commands import add_weed_parser
 from sdlc.config.tooling import get_tooling_recommendations
 from sdlc.garden.weeds import report_garden_debt
@@ -54,6 +55,7 @@ def create_argument_parser() -> argparse.ArgumentParser:
     _add_implement_parser(sub)
     _add_review_parser(sub)
     add_weed_parser(sub)
+    add_map_parser(sub)
     return parser
 
 
@@ -63,7 +65,7 @@ def _add_check_parser(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--feature", default=None, help="Restrict findings to one feature slug.")
     p.add_argument("--strict", action="store_true", help="Exit 1 on warnings.")
     p.add_argument("--with-tests", action="store_true", help="Run configured test/lint gates.")
-    p.add_argument("--no-map", action="store_true", help="Skip scripts/run_checkers.py.")
+    p.add_argument("--no-map", action="store_true", help="Skip the .sdlc/map checkers.")
     p.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
     p.set_defaults(handler=_handle_check)
 

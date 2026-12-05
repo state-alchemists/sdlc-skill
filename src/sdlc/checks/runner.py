@@ -90,6 +90,49 @@ def run_shell_gate(root: Path, name: str, command: str) -> CommandGateResult:
     )
 
 
+MAP_CONFIG_RELATIVE_PATH = ".sdlc/map/map.json"
+MAP_RUNNER_RELATIVE_PATH = ".sdlc/map/scripts/run_checkers.py"
+MAP_COMMANDS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
+    ("map-checkers", ()),
+    ("map-checkers-self-test", ("--self-test",)),
+)
+
+
+def has_installed_map(root: Path) -> bool:
+    """Whether the project carries an installed map bundle."""
+    return (Path(root) / MAP_CONFIG_RELATIVE_PATH).is_file() and (
+        Path(root) / MAP_RUNNER_RELATIVE_PATH
+    ).is_file()
+
+
+def run_map_checkers(root: Path) -> List[CommandGateResult]:
+    """Run the map runner and its self-test; return one gate per command."""
+    root = Path(root)
+    if not has_installed_map(root):
+        return []
+    runner = root / MAP_RUNNER_RELATIVE_PATH
+    gates: List[CommandGateResult] = []
+    for name, extra_arguments in MAP_COMMANDS:
+        command = " ".join(
+            ["python3", MAP_RUNNER_RELATIVE_PATH] + list(extra_arguments)
+        )
+        completed = subprocess.run(
+            [sys.executable, str(runner)] + list(extra_arguments),
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+        )
+        gates.append(
+            CommandGateResult(
+                name=name,
+                command=command,
+                exit_code=completed.returncode,
+                output=(completed.stdout + completed.stderr).strip(),
+            )
+        )
+    return gates
+
+
 def _parse_source_symbols(
     root: Path, source_files: List[str], engine_config: object
 ) -> Dict[str, ParsedFileSymbols]:
@@ -109,31 +152,14 @@ def _parse_source_symbols(
 
 
 def _run_map_checkers_if_present(root: Path, report: CheckReport) -> None:
-    map_json = root / "map.json"
-    runner_script = root / "scripts" / "run_checkers.py"
-    if not (map_json.is_file() and runner_script.is_file()):
-        return
-    for name, extra_args in (
-        ("map-checkers", ()),
-        ("map-checkers-self-test", ("--self-test",)),
-    ):
-        cmd_parts = [sys.executable, str(runner_script)] + list(extra_args)
-        completed = subprocess.run(
-            cmd_parts,
-            cwd=str(root),
-            capture_output=True,
-            text=True,
-        )
-        output = (completed.stdout + completed.stderr).strip()
-        gate = CommandGateResult(
-            name=name,
-            command=" ".join(["python3", "scripts/run_checkers.py"] + list(extra_args)),
-            exit_code=completed.returncode,
-            output=output,
-        )
+    for gate in run_map_checkers(root):
         report.add_command_gate(gate)
         if not gate.is_passing():
-            report.add_error(name, "%s exited %d." % (gate.command, gate.exit_code), "map.json")
+            report.add_error(
+                gate.name,
+                "%s exited %d." % (gate.command, gate.exit_code),
+                ".sdlc/map/",
+            )
 
 
 def _run_configured_command_gates(

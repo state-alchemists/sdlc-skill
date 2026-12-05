@@ -52,6 +52,8 @@ Every command supports `--json` for outer AI agents (`zrb chat`, `agy`, `claude`
 | `sdlc check [--feature <slug>] [--strict] [--with-tests] [--json]` | Traceability, EARS, AC citations, configurable multi-language code-shape (`file-length`, `function-length`, `dir-fanout`, `doc-length`), S-I-D + A/HC/LC naming (`naming-*`), declaration order (`decl-order`), `Code Layout` + `Depends on` layering, import cycles, over-commenting, `.sdlc/ratchet.json`, and map/project gates. |
 | `sdlc weed add <symptom> --evidence <file:line> --gate <check>` | Records one correction and the gate that prevents it in `.sdlc/weeds.json`. |
 | `sdlc weed list [--status open\|pruned] [--json]` | Shows the weed register; `sdlc weed close <id>` marks one pruned. |
+| `sdlc map init [--dry-run] [--json]` | Installs the map bundle under `.sdlc/map/`, never overwriting a file. |
+| `sdlc map check [--json]` | Runs the map checker suite and its `--self-test` pass. |
 | `sdlc ratchet update` | Pins brownfield shape warning counts in `.sdlc/ratchet.json` so violations may only decrease. |
 | `sdlc promote <delta> --yes` | Rewrites `ADDED`/`MODIFIED`/`REMOVED` requirements into `spec.md` without renumbering IDs and archives the delta. |
 | `sdlc implement <slug> [--runner auto\|zrb\|claude\|codex\|agy] [--plan-only]` | Runs headless coder with `.sdlc/` auto-revert guard, `sdlc check --strict` retry loop (cap 2), and `SDLC_DEPTH` recursion limit. |
@@ -79,7 +81,7 @@ Wire CI with one blocking step: `sdlc check --strict` (or `sdlc validate --stric
 | `src/sdlc/` | Modular stdlib Python CLI and the one copy of its assets (`assets/`, `traceability/`, `config/`, `artifacts/`, `checks/`, `agents/`, `workflow/`, `cli/`) |
 | `skills/sdlc-*/SKILL.md` | Thin chat skills (interviews, synthesis, CLI routing) |
 | `src/sdlc/assets/` | The one copy of templates, `CONVENTIONS.md`, `ANNOTATION.md`, `config.json`; installed by `sdlc init` |
-| `skills/sdlc-map/assets/` | Map contract (`MAP.md`), `map.json`, templates, and 4 checkers + `run_checkers.py` |
+| `src/sdlc/assets/map/` | Map contract (`MAP.md`), `map.json`, templates, and the four checkers + `run_checkers.py` |
 | `tests/`, `evals/`, `bin/test.sh` | Regression suites, deterministic golden evals, and full CI gate (including dogfood `sdlc check --strict`) |
 
 ```bash

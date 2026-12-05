@@ -6,22 +6,22 @@ tree that stopped being a map, a register that has gone stale. They read their
 project-specific facts here, once, because a checker written against one
 repository's folders is a checker that passes in exactly one repository.
 
-    map.json                              at the project root, optional
-    python3 scripts/check_references.py   and the other three
+    map.json                              under .sdlc/map/, optional
+    python3 .sdlc/map/scripts/check_references.py   and the other three
 
 Every key has a default, and the defaults describe the smallest map this can
-serve: pages under `_docs/`, the register in `_docs/unknowns/`, the six
+serve: pages under `.sdlc/map/pages/`, the register in `.sdlc/map/unknowns/`, the six
 sections, one repository — the project itself. A project that keeps its pages
 somewhere else, groups them into tiers, or cites checkouts beside it, says so:
 
     {
-      "pages": ["_docs"],
-      "unknowns": "_docs/unknowns",
+      "pages": [".sdlc/map/pages"],
+      "unknowns": ".sdlc/map/unknowns",
       "readme": "README.md",
       "line_cap": 150,
       "sections": ["In one paragraph", "…", "Unverified"],
       "checkers": [],
-      "shapeless": {"_docs/index.md": "an index, not a page"},
+      "shapeless": {".sdlc/map/pages/index.md": "an index, not a page"},
       "tiers": ["systems", "stories"],
       "repositories": {"": "."},
       "subroots": [],
@@ -57,8 +57,9 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-CONFIG_PATH = ROOT / "map.json"
+MAP_DIR = Path(__file__).resolve().parent.parent
+ROOT = MAP_DIR.parent.parent
+CONFIG_PATH = MAP_DIR / "map.json"
 
 SECTIONS = (
     "In one paragraph",
@@ -70,8 +71,8 @@ SECTIONS = (
 )
 
 DEFAULTS = {
-    "pages": ["_docs"],
-    "unknowns": "_docs/unknowns",
+    "pages": [".sdlc/map/pages"],
+    "unknowns": ".sdlc/map/unknowns",
     "readme": "README.md",
     "line_cap": 150,
     "sections": list(SECTIONS),

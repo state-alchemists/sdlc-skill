@@ -12,7 +12,7 @@
 | Tests | `{{cmd}}` | {{PASS/FAIL}} | {{summary}} |
 | Lint | `{{cmd or N/A}}` | {{PASS/FAIL/N/A}} | {{summary}} |
 | Deterministic checks | `sdlc check --feature {{slug}} --strict` | {{N errors, M warnings, K info}} | {{key findings}} |
-| Map checkers | `python3 scripts/run_checkers.py` | {{PASS/FAIL/N/A}} | {{include `--self-test` if present}} |
+| Map checkers | `sdlc map check` | {{PASS/FAIL/N/A}} | {{includes `--self-test`}} |
 | Runtime / Formal | `{{cmd or N/A}}` | {{PASS/FAIL/N/A}} | {{artifact or trace path if any}} |
 
 ## Spec Compliance

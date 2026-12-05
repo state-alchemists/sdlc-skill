@@ -38,7 +38,7 @@ Next, in a fresh session:
 
 - **3a Greenfield:** interview one question at a time for `product.md` (problem, users, success, scope/out-of-scope, alternatives, stakeholders), `tech.md` (stack, constraints), and `test-strategy.md` (levels, naming, CI gates, environments).
 - **3b Brownfield:** derive `tech.md` and `test-strategy.md` from manifests/CI, draft `product.md` from README, interview gaps, and present the full draft for approval.
-- Write `AGENTS.md` at repo root and `{product,tech,test-strategy}.md` under `layout.docs_root` (default `.sdlc/docs/`, or `_docs` if map pages already live there).
+- Write `AGENTS.md` at repo root and `{product,tech,test-strategy}.md` under `layout.docs_root` (default `.sdlc/docs/`).
 
 ## Phase 5: Constitution (`.sdlc/rules.md`)
 

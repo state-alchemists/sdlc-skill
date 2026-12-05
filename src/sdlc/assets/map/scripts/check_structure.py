@@ -9,7 +9,7 @@ which is what a reader navigates by:
   - no page is longer than the configured cap;
   - every page carries the six sections, in order — except the front page, a
     page named in `shapeless`, and the generated register, each of which says
-    why it is exempt in `map.json`;
+    why it is exempt in `.sdlc/map/map.json`;
   - no file or folder name starts with a digit;
   - no page names a host path, which is one machine's checkout;
   - no generated page is older than the pages it is generated from.
@@ -20,7 +20,7 @@ A link to a directory (`../systems/`) is a link to that directory's
 `README.md`; a link to a heading in the same page is not a file claim.
 
 What is a page, which sections it must carry, and where the register lives are
-in `map.json` — see `map_config.py`.
+in `.sdlc/map/map.json` — see `map_config.py`.
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ HOST_PATH = re.compile(r"/Users/|/home/[a-z][^/]*/|file:///|C:\\\\")
 
 
 def pages() -> list[Path]:
-    """Every page, as `map.json` defines one."""
+    """Every page, as `.sdlc/map/map.json` defines one."""
     return config.pages()
 
 

@@ -5,7 +5,7 @@ Every backticked path in a page is treated as a claim about a repository's
 layout, so a refactor that moves a file breaks the build instead of quietly
 leaving a wrong page behind.
 
-    python3 scripts/check_references.py
+    python3 .sdlc/map/scripts/check_references.py
 
 A claim resolves in three ways:
 
@@ -13,7 +13,7 @@ A claim resolves in three ways:
    `platform-api` may then say `templates/deploy.yml`, which resolves inside
    that repository's checkout. This is most of a map's citations.
 2. **Against the workspace** — a token whose head is a folder under the
-   directory named by `workspace` in `map.json`.
+   directory named by `workspace` in `.sdlc/map/map.json`.
 3. **Against this project's root** — so a page in `_docs/` may write
    `src/app.py` and mean the file beside the map.
 
@@ -26,7 +26,7 @@ number is true for one commit and drifts silently afterwards, so a page names
 the function or method instead, and `check_symbols.py` checks that the name is
 still in the file.
 
-Which repositories exist is in `map.json` — see `map_config.py`.
+Which repositories exist is in `.sdlc/map/map.json` — see `map_config.py`.
 """
 
 from __future__ import annotations
