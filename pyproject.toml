@@ -24,4 +24,5 @@ sdlc = [
     "assets/map/*.json",
     "assets/map/templates/*.md",
     "assets/map/scripts/*.py",
+    "skills/*/SKILL.md",
 ]

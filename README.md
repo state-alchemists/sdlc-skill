@@ -1,6 +1,6 @@
 # SDLC AI Plugin
 
-A standalone, stdlib-only `sdlc` CLI (`src/sdlc/`) paired with thin chat skills (`skills/sdlc-*/SKILL.md`) for spec-driven development and codebase maintenance. Deterministic mechanics run in Python; chat skills handle human interviews and semantic judgement.
+A standalone, stdlib-only `sdlc` CLI (`src/sdlc/`) paired with thin chat skills (`src/sdlc/skills/sdlc-*/SKILL.md`, shipped inside the package) for spec-driven development and codebase maintenance. Deterministic mechanics run in Python; chat skills handle human interviews and semantic judgement.
 
 - **Works everywhere:** humans, CI, `zrb`, `agy`, Claude Code, Codex, Gemini, Copilot, OpenCode, and ~30 `SKILL.md`-compatible tools all call the same zero-dependency `sdlc` CLI.
 - **Project-owned templates:** `.sdlc/templates/` lives in your repo; edit them to change generated shapes without forking.
@@ -8,17 +8,22 @@ A standalone, stdlib-only `sdlc` CLI (`src/sdlc/`) paired with thin chat skills 
 ## Install
 
 ```bash
-# 1. Install the CLI and its asset bundle as one package (Python 3.8+, stdlib only)
-pipx install .                                # or: pip install .   (editable: -e .)
+# 1. Install the CLI — the package carries the skills
+pipx install sdlc-skill                       # or: pip install sdlc-skill
 
-# 2. Install chat skills into detected AI coding tools
-bin/install.sh                                # auto-detect installed tools
-bin/install.sh --tools claude,codex,gemini    # specific tools (or --tools all)
-bin/install.sh --dir .claude/skills           # project-scoped install
-bin/install.sh --uninstall --tools all        # remove only skills this repo owns
+# 2. Install the chat skills into AI coding harnesses
+sdlc install                                  # every harness whose home exists
+sdlc install --harness claude,codex           # specific harnesses (repeatable)
+sdlc install --harness all                    # every known harness
+sdlc install --dir .claude/skills             # project-scoped install
+sdlc install --list                           # the ids --harness accepts
+sdlc install --uninstall --harness all        # remove only the skills this package owns
 ```
 
-**Upgrade:** `git pull && pipx install --force . && bin/install.sh`, then run `sdlc init` (or `/sdlc-init`) in each project. `sdlc init` only adds missing files: your templates and `config.json` stay yours, and the engine was never copied into the project to begin with.
+**From a checkout:** `bin/install.sh` runs the same command against `src/`, so a
+machine with no `sdlc` yet can install the skills that will call it.
+
+**Upgrade:** `pipx upgrade sdlc-skill && sdlc install`, then run `sdlc init` (or `/sdlc-init`) in each project. `sdlc init` only adds missing files: your templates and `config.json` stay yours, and the engine was never copied into the project to begin with.
 
 ## Quick start
 
@@ -80,7 +85,7 @@ Wire CI with one blocking step: `sdlc check --strict` (add `--with-tests` once `
 | Path | Role |
 |---|---|
 | `src/sdlc/` | Modular stdlib Python CLI and the one copy of its assets (`assets/`, `traceability/`, `config/`, `artifacts/`, `checks/`, `garden/`, `map/`, `agents/`, `workflow/`, `cli/`) |
-| `skills/sdlc-*/SKILL.md` | Thin chat skills (interviews, synthesis, CLI routing) |
+| `src/sdlc/skills/sdlc-*/SKILL.md` | Thin chat skills (interviews, synthesis, CLI routing), shipped inside the package |
 | `src/sdlc/assets/` | The one copy of templates, `CONVENTIONS.md`, `ANNOTATION.md`, `config.json`; installed by `sdlc init` |
 | `src/sdlc/assets/map/` | Map contract (`MAP.md`), `map.json`, templates, and the four checkers + `run_checkers.py` |
 | `tests/`, `evals/`, `bin/test.sh` | Regression suites, deterministic golden evals, and full CI gate (including dogfood `sdlc check --strict`) |

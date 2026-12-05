@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — the skills ship inside the package, and `sdlc install` puts them there
+
+`pip install sdlc-skill` now carries the nine skills, so installing them no longer needs a checkout of this repository. `sdlc install --harness claude` copies them into a harness's skills directory, with the same flags the shell script had.
+
+### Added
+- `sdlc install [--harness ID,...|all] [--dir PATH] [--uninstall] [--keep-legacy] [--dry-run] [--install-cli] [--list]`, in `src/sdlc/installer/` and `src/sdlc/cli/install_commands.py`.
+- The nine skills are packaged at `src/sdlc/skills/` and listed in `pyproject.toml` package-data, so an installed command and a checkout install the same files.
+
+### Changed
+- `bin/install.sh` is a wrapper over `sdlc install`, run from `src/`: one implementation, and it still works on a machine that has no CLI to install.
+- The installer's Bash libraries (`bin/lib/*.sh`) are gone; their behaviour lives in Python. `tests/test_install.sh` still passes end to end, apart from `--tools` becoming `--harness` and the log prefix becoming `[sdlc install]`.
+
 ## Unreleased — the gate survives a file it cannot parse
 
 `ast.parse` raises `ValueError`, not `SyntaxError`, on a NUL byte, so one binary-ish `.py` file in the tree killed `sdlc check` with a traceback and an exit code outside the documented 0/1/2 contract.
