@@ -10,7 +10,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, Dict, List, Optional, Tuple
 
-import sdlc.validate as traceability_engine
+import sdlc.traceability as traceability_engine
 from sdlc.checks.finding import CheckReport
 
 # Sections the shape/naming/agent gates own; stripped before handing config to

@@ -2,7 +2,7 @@
 
 **Feature Key:** VAL
 
-`src/sdlc/validate.py` — the traceability engine inside the installed package, exposed as `sdlc validate` and included in `sdlc check`. Nothing is copied into a project ([ADR-014](../../docs/adr/ADR-014-one-installed-engine.md)). Architecture: [ADR-002](../../docs/adr/ADR-002-traceability-lives-in-the-code.md), [ADR-004](../../docs/adr/ADR-004-tags-count-only-in-real-comments-in-the-right-file.md).
+`src/sdlc/traceability/` — the traceability engine inside the installed package, exposed as `sdlc validate` and included in `sdlc check`. Nothing is copied into a project ([ADR-014](../../docs/adr/ADR-014-one-installed-engine.md)). Architecture: [ADR-002](../../docs/adr/ADR-002-traceability-lives-in-the-code.md), [ADR-004](../../docs/adr/ADR-004-tags-count-only-in-real-comments-in-the-right-file.md).
 
 ## Requirements
 

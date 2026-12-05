@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-import sdlc.validate as traceability_engine
+import sdlc.traceability as traceability_engine
 from sdlc.artifacts.keys import claim_feature_key
 from sdlc.artifacts.promote import promote_quickfix_delta
 from sdlc.checks.finding import EXIT_CLEAN, EXIT_ERRORS

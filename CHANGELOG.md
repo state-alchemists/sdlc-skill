@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — split the traceability engine
+
+`src/sdlc/validate.py` was 1,929 lines: the shape gate flagged it, and the only way to pass was a file-name exemption. It is now a package of ten modules, each under 300 lines and one concern each.
+
+### Changed
+- `src/sdlc/traceability/` — `base` (paths, roles, findings, file reading), `patterns`, `config` (config plus legacy-layout detection), `files` (classification and comment extraction), `spec_parse`, `spec_key`, `ears`, `tags`, `coverage`, `engine`.
+- Six long functions were split into focused helpers: `check_ears_syntax`, `parse_spec`, `check_spec_hygiene`, `check_requirement_coverage`, `check_ac_citations`, `validate_project`.
+- `sdlc validate` output and exit codes are unchanged: the 85 regression cases pass and the whole-repo report is byte-identical.
+
+### Removed
+- The `src/sdlc/validate.py` exemption from `.sdlc/config.json`. The gate reports 0 warnings with no engine exemption; only the 85-case test module is still exempt.
+
 ## Unreleased — one installable product
 
 The CLI and the engine it runs are now one package. Before this change `sdlc` imported `.sdlc/tools/sdlc-validate.py` out of whichever project it was standing in, and the asset bundle lived outside the package — so the `pipx install <repo>` the installer recommends produced a CLI whose `sdlc init` exited 2 with "Bundled assets directory not found".
