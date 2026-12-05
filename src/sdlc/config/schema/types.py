@@ -35,6 +35,7 @@ class ShapeConfig:
     check_import_cycles: bool = False
     max_comment_ratio: Optional[float] = None
     check_restating_comments: bool = False
+    check_excuse_comments: bool = False
     allow: Dict[str, str] = field(default_factory=dict)
 
 

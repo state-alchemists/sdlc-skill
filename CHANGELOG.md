@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — the garden register
+
+A comment is where an agent justifies not fixing the code. This adds the two deterministic halves of the gardening loop: a place to record a correction that must become a check, and a gate that refuses the excuse.
+
+### Added
+- `sdlc weed add "<symptom>" --evidence <file:line> --gate <check>`, `sdlc weed list [--status]`, and `sdlc weed close <id>`, backed by `.sdlc/weeds.json`. Ids are sequential and never reused; a duplicate symptom is refused.
+- `garden-debt` INFO from `sdlc check`, naming the number of open weeds.
+- `comment-excuse` findings, behind `shape.check_excuse_comments`, for comments containing `for now`, `temporary`, `workaround`, `should be fine`, `probably`, or `in theory`.
+
+### Changed
+- `CONVENTIONS.md` § Weeds records the lifecycle; `sdlc-review`, `sdlc-tend` and `sdlc-implement` route corrections into the register and close a weed only when its gate is green.
+- The shipped `config.json` enables `check_excuse_comments` by default.
+
 ## Unreleased — split the traceability regression suite
 
 `tests/test_sdlc_validate.py` was 1,812 lines and exempted from the file-length gate. It is now a 54-line runner over `tests/traceability_cases/`: nine subject files of 87-253 lines plus shared fixtures, so a failing area is one file to open instead of a scroll.

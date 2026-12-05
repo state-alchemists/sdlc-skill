@@ -38,6 +38,15 @@ Prefer the strongest deterministic layer; keep `.sdlc/rules.md` short so prose n
 
 `sdlc check --with-tests` runs `commands.test`, `commands.lint` and `commands.runtime_verify`; when one names a program that is not on `PATH`, the finding says which program and how to install it. Separately, every whole-project `sdlc check` — with or without `--with-tests` — recommends the detected stack's linter and its install line when `commands.lint` is empty, so the gap is visible before the first test run.
 
+## Weeds
+
+A weed is one correction recorded as state: the symptom, the `file:line` that showed it, and the gate that now prevents it. It is how "fix the pattern, not the instance" survives the next session.
+
+- `sdlc weed add "<symptom>" --evidence <file:line> --gate <check>` records one; a duplicate symptom is refused and its id named.
+- `sdlc weed list [--status open\|pruned]` shows the register; `sdlc weed close <id>` marks one pruned only after its gate fails on the old pattern and the pattern is gone.
+- `sdlc check` reports `garden-debt` with the open count. A closed weed keeps its record; nothing is deleted.
+- A comment that excuses the code (`for now`, `temporary`, `workaround`, `should be fine`, `probably`, `in theory`) is a `comment-excuse` finding: fix the root cause or record a weed.
+
 ## Code shape
 
 What writers follow and reviewers check (numeric caps in `.sdlc/config.json` → `shape`; brownfield baselines in `.sdlc/ratchet.json`):

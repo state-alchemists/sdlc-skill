@@ -37,7 +37,8 @@
     "check_import_cycles": true,
     "max_comment_ratio": 0.25,
     "check_restating_comments": true,
-    "allow": {}
+    "allow": {},
+    "check_excuse_comments": true
   },
   "naming": {
     "enabled": true,
