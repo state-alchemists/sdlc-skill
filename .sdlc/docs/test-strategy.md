@@ -30,4 +30,4 @@
 ## Quality Goals
 - **Regression coverage**: every engine and eval-runner fix lands with a case that fails without it.
 - **Traceability**: this repository passes its own `--strict` gate.
-- **Known gap**: no unattended E2E — prompt regressions are caught only when a human runs a skill and grades it; `/sdlc-plan`, `/sdlc-review` and `/sdlc-map` have no golden case. CI runs bash 5, so the bash 3.2 floor (RULE-002) is checked by review only.
+- **Known gap**: no unattended E2E — prompt regressions are caught only when a human runs a skill and grades it. Every skill now has at least one golden case, but most have one, not the three `evals/README.md` recommends. CI runs bash 5, so the bash 3.2 floor (RULE-002) is checked by review only.

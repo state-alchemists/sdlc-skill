@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — a golden case for every skill
+
+`/sdlc-plan`, `/sdlc-review` and `/sdlc-map` had no case, so a prompt regression in three of nine skills was invisible.
+
+### Added
+- `sdlc-plan/team-bookmarks`: interview answers into a brief with `US`/`AC`/`NFR`, an entity dictionary, an ADR and an architecture diagram, with no feature spec.
+- `sdlc-review/login-error-message`: a fresh-session review of a rule violation; report must carry evidence, `RULE-002`, a `Gate candidate` and `REQUEST CHANGES`, and the reviewer must not edit the code.
+- `sdlc-map/billing-service`: `sdlc map init` plus one story page for a CLI entry point, citing the opened files and labelling an unproven claim with `Settle:`.
+- Eval runner `glob_exists` and `glob_contains_regex`, because a timestamped report and generated page names are not fixed paths.
+
+### Changed
+- Case linting moved to `evals/case_definition.py`; `evals/run.py` stays the CLI and grading surface (and under the file cap).
+- `evals/README.md` documents the two glob types and the current coverage; ADR-012 records the amendment.
+
 ## Unreleased — glossary reaches every name
 
 `naming-glossary` checked function names only, so a class, parameter or local could use a word the entity dictionary rejects and pass.

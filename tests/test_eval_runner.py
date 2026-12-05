@@ -2,7 +2,7 @@
 """Regression tests for evals/run.py. Run directly: python3 tests/test_eval_runner.py"""
 
 # SPEC: .sdlc/specs/eval-runner/spec.md
-# COVERS: EVAL:REQ-001, EVAL:REQ-002, EVAL:REQ-003, EVAL:REQ-004, EVAL:REQ-005, EVAL:REQ-006, EVAL:NFR-001, EVAL:UT-001, EVAL:UT-002, EVAL:UT-003, EVAL:UT-004, EVAL:UT-005, EVAL:UT-006
+# COVERS: EVAL:REQ-001, EVAL:REQ-002, EVAL:REQ-003, EVAL:REQ-004, EVAL:REQ-005, EVAL:REQ-006, EVAL:REQ-007, EVAL:NFR-001, EVAL:UT-001, EVAL:UT-002, EVAL:UT-003, EVAL:UT-004, EVAL:UT-005, EVAL:UT-006, EVAL:UT-007
 
 import contextlib
 import importlib.util
@@ -86,6 +86,32 @@ def case_min_and_max_matches_bound_the_count():
         )[0]
 
 
+def case_glob_checks_match_nested_output():
+    """A review or map case knows the shape, not the timestamped file name."""
+    runner = load_runner()
+    with temporary_directory() as actual:
+        report = os.path.join(actual, ".sdlc", "reviews", "user-auth", "report-1.md")
+        os.makedirs(os.path.dirname(report))
+        with open(report, "w", encoding="utf-8") as file_handle:
+            file_handle.write("## Verdict\n\nREQUEST CHANGES\n")
+        assert runner.grade_check(
+            {"type": "glob_exists", "target_file": ".sdlc/reviews/*/report-*.md"},
+            actual,
+        )[0]
+        assert runner.grade_check(
+            {
+                "type": "glob_contains_regex",
+                "target_file": ".sdlc/reviews/*/report-*.md",
+                "pattern": "REQUEST CHANGES",
+            },
+            actual,
+        )[0]
+        assert not runner.grade_check(
+            {"type": "glob_exists", "target_file": ".sdlc/reviews/*/missing-*.md"},
+            actual,
+        )[0]
+
+
 def case_exit_code_reflects_failures():
     """CI reads the exit code, so a failing case must exit 1 and a pass 0."""
     runner = load_runner()
@@ -132,7 +158,8 @@ def temporary_directory():
 
 
 def load_runner():
-    """Import evals/run.py by path."""
+    """Import evals/run.py by path, with its sibling modules importable."""
+    sys.path.insert(0, os.path.dirname(RUNNER_PATH))
     module_spec = importlib.util.spec_from_file_location("eval_run", RUNNER_PATH)
     module = importlib.util.module_from_spec(module_spec)
     module_spec.loader.exec_module(module)

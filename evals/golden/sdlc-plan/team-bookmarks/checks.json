@@ -1,0 +1,82 @@
+{
+  "case": "sdlc-plan/team-bookmarks",
+  "checks": [
+    {
+      "id": "PLAN-1",
+      "description": "problem brief exists",
+      "type": "file_exists",
+      "target_file": ".sdlc/requirements/problem-brief.md",
+      "severity": "error"
+    },
+    {
+      "id": "PLAN-2",
+      "description": "entity dictionary exists",
+      "type": "file_exists",
+      "target_file": ".sdlc/requirements/entity-dictionary.md",
+      "severity": "error"
+    },
+    {
+      "id": "PLAN-3",
+      "description": "architecture exists",
+      "type": "file_exists",
+      "target_file": ".sdlc/docs/architecture.md",
+      "severity": "error"
+    },
+    {
+      "id": "PLAN-4",
+      "description": "at least two user stories",
+      "type": "min_matches",
+      "target_file": ".sdlc/requirements/problem-brief.md",
+      "pattern": "US-\\d+",
+      "min_count": 2,
+      "severity": "error"
+    },
+    {
+      "id": "PLAN-5",
+      "description": "at least three acceptance criteria",
+      "type": "min_matches",
+      "target_file": ".sdlc/requirements/problem-brief.md",
+      "pattern": "AC-\\d+",
+      "min_count": 3,
+      "severity": "error"
+    },
+    {
+      "id": "PLAN-6",
+      "description": "an NFR with an ID",
+      "type": "contains_regex",
+      "target_file": ".sdlc/requirements/problem-brief.md",
+      "pattern": "NFR-\\d+",
+      "severity": "error"
+    },
+    {
+      "id": "PLAN-7",
+      "description": "at least one ADR",
+      "type": "glob_exists",
+      "target_file": ".sdlc/docs/adr/ADR-*.md",
+      "severity": "error"
+    },
+    {
+      "id": "PLAN-8",
+      "description": "dictionary has entities",
+      "type": "contains_regex",
+      "target_file": ".sdlc/requirements/entity-dictionary.md",
+      "pattern": "##\\s+Entities",
+      "severity": "error"
+    },
+    {
+      "id": "PLAN-9",
+      "description": "architecture has a diagram",
+      "type": "contains_regex",
+      "target_file": ".sdlc/docs/architecture.md",
+      "pattern": "```mermaid",
+      "severity": "warning"
+    },
+    {
+      "id": "PLAN-10",
+      "description": "no feature spec was written by plan",
+      "type": "file_absent",
+      "target_file": ".sdlc/specs",
+      "severity": "error"
+    }
+  ]
+}

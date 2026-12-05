@@ -6,6 +6,8 @@ Anthropic's skill-authoring guidance recommends **≥3 evaluation scenarios per 
 
 ## Status
 
+**Coverage: every skill has at least one case (tend has two); most have one, not the three the guidance recommends.**
+
 **Runner: implemented (rule-based).** `run.py` grades the deterministic `checks.json` assertions in each case — enough to run in CI with no LLM. Fuzzy, semantic rubric items (tone, completeness, "no hallucinated stakeholders") remain human-graded against `rubric.md`. LLM-as-judge grading is not implemented.
 
 ## Layout
@@ -14,6 +16,7 @@ Anthropic's skill-authoring guidance recommends **≥3 evaluation scenarios per 
 evals/
   README.md                 # this file
   run.py                    # rule-based runner
+  case_definition.py        # case structure and checks.json linting
   golden/                   # one subdirectory per skill
     sdlc-init/
       personal-todo-app/
@@ -27,6 +30,9 @@ evals/
     sdlc-adopt/legacy-layout-migration/       # relocation + setup completion
     sdlc-tend/stale-citation/                 # a moved path fixed from the code, claim kept
     sdlc-tend/unenforced-invariant/           # a bog row becomes a checker that keeps its plant
+    sdlc-plan/team-bookmarks/                 # interview answers into a brief, dictionary, ADRs and architecture
+    sdlc-review/login-error-message/          # a rule violation caught and mapped to REQUEST CHANGES
+    sdlc-map/billing-service/                 # one story page for a CLI entry point, checkers installed
 ```
 
 All graded paths use the canonical layout: artifacts under `.sdlc/` (steering docs `.sdlc/docs/`, requirements `.sdlc/requirements/`, specs `.sdlc/specs/<slug>/spec.md` (test plan included as its `## Test Plan` section), rules `.sdlc/rules.md`, templates `.sdlc/templates/`; no engine copy, because the CLI is installed rather than committed), with `AGENTS.md` at the repo root.
@@ -51,13 +57,15 @@ All graded paths use the canonical layout: artifacts under `.sdlc/` (steering do
 |-------|---------|
 | `type` | see below |
 | `target_file` | path relative to the `--actual` output directory |
-| `pattern` | regex (for the four regex types) |
+| `pattern` | regex (for `contains_regex`, `absent_regex`, `glob_contains_regex`, `min_matches`, `max_matches`) |
 | `min_count` / `max_count` | integer threshold (for `min_matches` / `max_matches`) |
 | `severity` | `error` (default; FAIL → case FAILs) or `warning` (FAIL → case PARTIAL) |
 
 | Type | Passes when |
 |------|-------------|
 | `file_exists` / `file_absent` | `target_file` exists / does not exist |
+| `glob_exists` | `target_file` (a glob, recursive) matches at least one file |
+| `glob_contains_regex` | at least one file matched by the glob contains `pattern` |
 | `contains_regex` | `target_file` exists and `pattern` is found |
 | `absent_regex` | `target_file` exists and `pattern` is not found (a missing file fails — use `file_absent` for absence) |
 | `min_matches` / `max_matches` | `target_file` has at least `min_count` / at most `max_count` matches |
