@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — the gate survives a file it cannot parse
+
+`ast.parse` raises `ValueError`, not `SyntaxError`, on a NUL byte, so one binary-ish `.py` file in the tree killed `sdlc check` with a traceback and an exit code outside the documented 0/1/2 contract.
+
+### Fixed
+- `sdlc.artifacts.symbols.python.parse_symbols` catches `ValueError` alongside `SyntaxError`; the file is skipped like any other unparseable source.
+
 ## Unreleased — a golden case for every skill
 
 `/sdlc-plan`, `/sdlc-review` and `/sdlc-map` had no case, so a prompt regression in three of nine skills was invisible.

@@ -15,7 +15,8 @@ def parse_symbols(source: str, filename: str = "") -> ParsedFileSymbols:
     """Extract module and class functions, visibility via `__all__`, and imports."""
     try:
         tree = ast.parse(source, filename=filename)
-    except SyntaxError:
+    except (SyntaxError, ValueError):
+        # `ast.parse` raises ValueError, not SyntaxError, when the text holds a NUL byte.
         return ParsedFileSymbols(language="python")
     exported = _get_module_all(tree)
     functions: List[FunctionSymbol] = []

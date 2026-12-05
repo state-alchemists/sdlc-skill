@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""A build artifact left in the tree is never scanned as the project's own source."""
+"""What the gate scans, and what it does with files it cannot parse."""
 
 # SPEC: .sdlc/specs/validator/spec.md
-# COVERS: VAL:REQ-025, VAL:UT-024
+# COVERS: VAL:REQ-025, VAL:UT-024, CLI:UT-012
 
 from __future__ import annotations
 
@@ -34,6 +34,16 @@ def case_a_package_build_artifact_is_not_scanned_as_source():
         offenders = [f for f in report.findings if "egg-info" in f.location]
         assert not offenders, offenders
         assert report.get_exit_code(strict=True) == EXIT_CLEAN
+
+
+def case_a_file_with_a_nul_byte_is_skipped_not_fatal():
+    """`ast.parse` raises ValueError on a NUL byte; the gate must still return a documented exit code."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _seed_minimal_project(root, shape_config={"enabled": True, "max_function_lines": 500})
+        (root / "binary.py").write_bytes(b"def f():\n    pass\n\x00\n")
+        report = run_checks(root, with_map_checkers=False)
+        assert report.get_exit_code(strict=True) == EXIT_CLEAN, report.findings
 
 
 if __name__ == "__main__":
