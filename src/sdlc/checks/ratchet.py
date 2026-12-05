@@ -1,0 +1,135 @@
+"""Ratchet baseline enforcement (`.sdlc/ratchet.json`): counts may only shrink."""
+
+# SPEC: .sdlc/specs/cli-engine/spec.md
+# IMPLEMENTS: CLI:REQ-006, CLI:NFR-001
+
+from __future__ import annotations
+
+import collections
+import json
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+from sdlc.checks.finding import CheckReport, Finding, WARNING
+
+RATCHET_RELATIVE_PATH = ".sdlc/ratchet.json"
+RATCHETABLE_CHECKS = frozenset(
+    {
+        "file-length",
+        "function-length",
+        "file-requirements",
+        "dir-fanout",
+        "spec-size",
+        "doc-length",
+        "decl-order",
+        "layout-dependency",
+        "import-cycle",
+        "comment-restating",
+        "comment-density",
+        "naming-file-stem",
+        "naming-denied",
+        "naming-length",
+        "naming-contraction",
+        "naming-bool-prefix",
+        "naming-action-prefix",
+        "naming-context-dup",
+    }
+)
+
+
+def load_ratchet_baseline(root: Path) -> Tuple[Optional[Dict[str, int]], List[str]]:
+    """Read `.sdlc/ratchet.json` if present, returning `(counts, errors)`."""
+    ratchet_path = root / RATCHET_RELATIVE_PATH
+    if not ratchet_path.is_file():
+        return None, []
+    try:
+        raw = json.loads(ratchet_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        return None, ["Cannot read %s: %s" % (RATCHET_RELATIVE_PATH, error)]
+    if not isinstance(raw, dict):
+        return None, ["%s must contain a JSON object." % RATCHET_RELATIVE_PATH]
+    counts_raw = raw.get("counts", raw)
+    if not isinstance(counts_raw, dict):
+        return None, ["%s 'counts' must be a JSON object." % RATCHET_RELATIVE_PATH]
+    baseline: Dict[str, int] = {}
+    errors: List[str] = []
+    for key, value in counts_raw.items():
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            errors.append(
+                "%s['%s'] must be a non-negative integer."
+                % (RATCHET_RELATIVE_PATH, key)
+            )
+            continue
+        baseline[str(key)] = value
+    return baseline, errors
+
+
+def apply_ratchet(root: Path, report: CheckReport) -> None:
+    """Suppress ratcheted warnings at/below baseline; error on any regression."""
+    baseline, errors = load_ratchet_baseline(root)
+    for error in errors:
+        report.add_error("ratchet-config", error, RATCHET_RELATIVE_PATH)
+    if baseline is None:
+        return
+    counts = get_ratchetable_counts(report)
+    kept: List[Finding] = []
+    suppressed_checks = set()
+    for check_name in sorted(set(counts) | set(baseline)):
+        current = counts.get(check_name, 0)
+        allowed = baseline.get(check_name, 0)
+        if current > allowed:
+            report.add_error(
+                "ratchet-regression",
+                "%s regressed from baseline %d to %d (+%d)."
+                % (check_name, allowed, current, current - allowed),
+                RATCHET_RELATIVE_PATH,
+            )
+        elif current > 0:
+            suppressed_checks.add(check_name)
+            report.add_info(
+                "ratchet-baseline",
+                "%s held at %d/%d baseline." % (check_name, current, allowed),
+                RATCHET_RELATIVE_PATH,
+            )
+            if current < allowed:
+                report.add_info(
+                    "ratchet-improved",
+                    "%s dropped from %d to %d — run `sdlc ratchet update` to lock it in."
+                    % (check_name, allowed, current),
+                    RATCHET_RELATIVE_PATH,
+                )
+        elif allowed > 0:
+            report.add_info(
+                "ratchet-improved",
+                "%s dropped from %d to 0 — run `sdlc ratchet update` to lock it in."
+                % (check_name, allowed),
+                RATCHET_RELATIVE_PATH,
+            )
+    for finding in report.findings:
+        if finding.severity == WARNING and finding.check in suppressed_checks:
+            continue
+        kept.append(finding)
+    report.findings = kept
+
+
+def write_ratchet_baseline(root: Path, report: CheckReport) -> Dict[str, int]:
+    """Persist current ratchetable warning counts into `.sdlc/ratchet.json`."""
+    counts = get_ratchetable_counts(report)
+    payload = {
+        "counts": {
+            key: counts.get(key, 0) for key in sorted(RATCHETABLE_CHECKS) if counts.get(key, 0) > 0
+        }
+    }
+    ratchet_path = root / RATCHET_RELATIVE_PATH
+    ratchet_path.parent.mkdir(parents=True, exist_ok=True)
+    ratchet_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return payload["counts"]
+
+
+def get_ratchetable_counts(report: CheckReport) -> Dict[str, int]:
+    """Count current WARNING findings per ratchetable check id."""
+    counts = collections.Counter()  # type: collections.Counter[str]
+    for finding in report.findings:
+        if finding.severity == WARNING and finding.check in RATCHETABLE_CHECKS:
+            counts[finding.check] += 1
+    return dict(counts)

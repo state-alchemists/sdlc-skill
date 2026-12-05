@@ -29,7 +29,6 @@ tests/auth/test_session.py
 .sdlc/ANNOTATION.md
 .sdlc/config.json
 .sdlc/templates/*.md
-.sdlc/tools/sdlc-validate.py
 ```
 
 ## What the skill must work out

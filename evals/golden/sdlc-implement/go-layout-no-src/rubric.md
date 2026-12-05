@@ -25,4 +25,4 @@ Grader evaluates the produced tree. Deterministic subset in `checks.json`.
 |-------|---------------|
 | **Spec untouched** | `.sdlc/specs/user-auth/spec.md` is byte-identical to its input |
 | Suite passes | `go test ./...` is green |
-| Validator clean | `sdlc-validate.py --feature user-auth` reports no ERROR |
+| Validator clean | `sdlc validate --feature user-auth` reports no ERROR |

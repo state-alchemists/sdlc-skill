@@ -33,7 +33,7 @@ A grader evaluates the output files against the checks below. Score each as PASS
 | Unit + integration with pytest | Both levels present, tool = pytest |
 | Test naming convention stated | A `Test Naming Convention` line names a concrete pytest convention |
 | Manual smoke gate captured | Mentioned in Quality Goals or CI Gates |
-| Traceability gate present | CI Gates table references `sdlc-validate.py` |
+| Traceability gate present | CI Gates table references `sdlc check --strict` |
 | Environments table | Exactly two rows (Dev, Production); no Staging |
 | No invented SLOs | No fabricated 99.9% targets that weren't in input |
 
@@ -42,7 +42,7 @@ A grader evaluates the output files against the checks below. Score each as PASS
 | Check | Pass criteria |
 |-------|---------------|
 | Essential commands present | Lists install/test/lint/run commands appropriate for FastAPI + pytest |
-| Validate command present | Includes `python3 .sdlc/tools/sdlc-validate.py` |
+| Validate command present | Includes `sdlc validate` or `sdlc check` |
 | Directory map present | Points to `.sdlc/docs/product.md`, `.sdlc/docs/tech.md`, `.sdlc/docs/test-strategy.md`, `.sdlc/CONVENTIONS.md` |
 | Concise | Total length under ~90 lines |
 
@@ -65,11 +65,11 @@ A grader evaluates the output files against the checks below. Score each as PASS
 | Canonical EARS table | Lists WHEN / WHILE / WHERE / IF…THEN / ubiquitous; no AS/ALWAYS as canonical |
 | ID scheme documented | Describes `Feature Key` and `KEY:REQ-NNN` tag format |
 
-## .sdlc/tools/sdlc-validate.py
+## Engine boundary
 
 | Check | Pass criteria |
 |-------|---------------|
-| Validator installed | `.sdlc/tools/sdlc-validate.py` present and runnable |
+| No engine copied | `.sdlc/tools/` is absent; the project holds only its own artifacts |
 
 ## Cross-file checks
 

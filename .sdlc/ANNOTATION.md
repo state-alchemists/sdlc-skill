@@ -1,1 +1,1 @@
-../skills/sdlc-init/assets/ANNOTATION.md
+../src/sdlc/assets/ANNOTATION.md

@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Unit and integration tests for `sdlc` CLI JSON output and installed-package layout."""
+
+# SPEC: .sdlc/specs/cli-engine/spec.md
+# COVERS: CLI:REQ-010, CLI:NFR-001, CLI:UT-010, CLI:UT-011, CLI:IT-001
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "tests"))
+
+from harness import run_cases
+
+
+def case_cli_json_output_runs_with_stdlib_only():
+    """CLI emits valid JSON and imports zero third-party or framework packages."""
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(REPO_ROOT / "src")
+    completed = subprocess.run(
+        [sys.executable, "-m", "sdlc", "check", "--root", str(REPO_ROOT), "--json"],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    payload = json.loads(completed.stdout)
+    assert "summary" in payload and "findings" in payload
+    assert payload["summary"]["errors"] == 0
+
+    stdlib_check = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys, sdlc.cli.app, sdlc.agents.any_runner, sdlc.workflow.review; "
+            "assert 'zrb' not in sys.modules",
+        ],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert stdlib_check.returncode == 0, stdlib_check.stderr
+
+
+def case_cli_reports_its_version():
+    """`sdlc --version` answers with the package name, installed or run from the source tree."""
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(REPO_ROOT / "src")
+    completed = subprocess.run(
+        [sys.executable, "-m", "sdlc", "--version"],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    assert completed.stdout.startswith("sdlc-skill "), completed.stdout
+
+
+def case_installed_layout_scaffolds_with_bundled_assets():
+    """A package copied to site-packages carries its assets: `init` needs no source tree."""
+    with tempfile.TemporaryDirectory() as tmp:
+        site, project = _simulate_installed_package(tmp)
+        completed = _run_sdlc(site, project, "init", "--root", str(project), "--json")
+        assert completed.returncode == 0, completed.stdout + completed.stderr
+        result = json.loads(completed.stdout)
+        assert ".sdlc/config.json" in result["copied"], result
+        assert (project / ".sdlc" / "config.json").is_file()
+        assert (project / ".sdlc" / "templates" / "spec.md").is_file()
+        assert (project / ".sdlc" / "CONVENTIONS.md").is_file()
+        assert not (project / ".sdlc" / "tools").exists(), (
+            "the engine must not be copied into the project"
+        )
+
+
+def case_installed_layout_checks_without_a_project_validator():
+    """`check` and `validate` run from the installed package, not a project copy."""
+    with tempfile.TemporaryDirectory() as tmp:
+        site, project = _simulate_installed_package(tmp)
+        _run_sdlc(site, project, "init", "--root", str(project))
+        completed = _run_sdlc(site, project, "check", "--root", str(project), "--strict", "--json")
+        assert completed.returncode == 0, completed.stdout + completed.stderr
+        payload = json.loads(completed.stdout)
+        assert any(item["check"] == "no-specs" for item in payload["findings"]), payload
+        validated = _run_sdlc(site, project, "validate", "--root", str(project), "--json")
+        assert validated.returncode == 0, validated.stdout + validated.stderr
+        assert "summary" in json.loads(validated.stdout)
+        assert not (project / ".sdlc" / "tools").exists()
+
+
+def case_wheel_packages_the_asset_bundle():
+    """The build metadata must ship `assets/`, or a wheel installs an engine that cannot scaffold."""
+    pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert "[tool.setuptools.package-data]" in pyproject, pyproject
+    assert "assets/templates/*.md" in pyproject, pyproject
+    assert "assets/*.json" in pyproject, pyproject
+
+
+def _simulate_installed_package(tmp):
+    """Return `(site_dir, project_dir)` for a copy of `src/sdlc` with no repo around it."""
+    site = Path(tmp) / "site-packages"
+    project = Path(tmp) / "project"
+    shutil.copytree(str(REPO_ROOT / "src" / "sdlc"), str(site / "sdlc"))
+    project.mkdir()
+    return site, project
+
+
+def _run_sdlc(site, project, *arguments):
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(site)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    return subprocess.run(
+        [sys.executable, "-m", "sdlc"] + list(arguments),
+        cwd=str(project),
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+
+
+if __name__ == "__main__":
+    sys.exit(run_cases(globals()))

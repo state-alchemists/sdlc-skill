@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased — one installable product
+
+The CLI and the engine it runs are now one package. Before this change `sdlc` imported `.sdlc/tools/sdlc-validate.py` out of whichever project it was standing in, and the asset bundle lived outside the package — so the `pipx install <repo>` the installer recommends produced a CLI whose `sdlc init` exited 2 with "Bundled assets directory not found".
+
+### Changed
+- Assets ship as package data under `src/sdlc/assets/`; `sdlc init` reads them from the installed package and copies only project-owned files. There is no `.sdlc/tools/`, no refresh step, and no second copy to drift ([ADR-014](.sdlc/docs/adr/ADR-014-one-installed-engine.md)).
+- The traceability engine is `src/sdlc/validate.py`, exposed as `sdlc validate`; `sdlc check` runs it in-process. Nothing is imported from a project.
+- `sdlc init` reports `copied` and `skipped` only; it never overwrites a file.
+- The installer upgrades with `pipx install --force` / `pip3 install --upgrade`, and its missing-CLI warning no longer offers a removed fallback.
+- [ADR-001](.sdlc/docs/adr/ADR-001-chat-skills-not-a-cli.md) and [ADR-003](.sdlc/docs/adr/ADR-003-one-stdlib-validator-file.md) are superseded; the architecture, rules, product, conventions, skills, specs and eval fixtures now describe one installed engine.
+
+### Added
+- `sdlc validate [--root] [--feature] [--strict] [--json] [--exclude] [--relax-tag-roles]` — traceability, EARS and ID hygiene alone.
+- `case_installed_layout_scaffolds_with_bundled_assets` and `case_installed_layout_checks_without_a_project_validator`: a copy of the package in a simulated `site-packages` scaffolds and checks an empty project with no source tree.
+
+### Removed
+- `skills/sdlc-init/assets/` and the per-project `sdlc-validate.py` copy. An older project may still carry `.sdlc/tools/sdlc-validate.py`; it is inert and can be deleted.
+
 ## Unreleased — the maintain lane
 
 The seven skills describe what will be built. Two more now cover what is already running, because someone sent at a system nobody wrote down has to start with the code — and the code keeps moving after the page is written.

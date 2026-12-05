@@ -1,187 +1,59 @@
 ---
 name: sdlc-init
-description: Set up a project for spec-driven development. Installs the .sdlc/ scaffolding (templates, conventions, validator) and generates the steering documents and project constitution through systematic interrogation. Works on greenfield and brownfield projects.
+description: Set up a project for spec-driven development. Runs `sdlc init` for scaffolding, then interviews or drafts steering documents and `.sdlc/rules.md`.
 disable-model-invocation: true
 user-invocable: true
 ---
 # Skill: sdlc-init
 
-> **Execution model**: you execute the Workflow below — reading files, interviewing the user, generating artifacts, getting approval before writing. Lines that say "run `/sdlc-<other>`" are instructions **for the user**; only the user starts the next skill. Deliver the Phase Transition message, then stop.
+Read `.sdlc/CONVENTIONS.md` (or `assets/CONVENTIONS.md` on a first run). Fill every document from `.sdlc/templates/<name>.md`; obtain dates from `date +%Y-%m-%d`.
 
-Installs the `.sdlc/` scaffolding every other skill depends on, then writes the steering documents (`product.md`, `tech.md`, `test-strategy.md`, `AGENTS.md`) and the project constitution (`rules.md`).
+## Phase 1: Discover & Branch
 
-## Before you start
+List the repo root, source directories, README, and manifests (`pyproject.toml`, `package.json`, `go.mod`, `Cargo.toml`, `pom.xml`). Apply `assets/CONVENTIONS.md` § Legacy layout (by content, never by directory name):
 
-- **Conventions**: `.sdlc/CONVENTIONS.md` (installed in Phase 2) is the single source of truth for paths, the EARS dialect, the ID scheme, and approval tiers. Everything below assumes it.
-- **Templates**: every document comes from `.sdlc/templates/<name>.md`. Read the template, fill its `{{placeholders}}`, keep its shape. Never invent a different structure.
-- **Idempotent**: safe to re-run. Existing files are never silently overwritten — a re-run fills gaps and presents diffs for anything it would change.
-- **Rule IDs are immutable**: once `RULE-NNN` is written, never renumber it. Continue from the highest existing non-sentinel ID.
+- **Legacy layout confirmed** → run Phase 2 only (never write steering docs beside legacy ones — they would form a parallel tree), name the triggering markers, and hand off to `/sdlc-adopt` (which completes setup).
+- **Artifacts already under `.sdlc/`** → brownfield path (fill missing docs / `.sdlc/rules.md`; do not route to `/sdlc-adopt`).
+- **Greenfield** (no source/README) → Phase 3a. **Brownfield** → Phase 3b.
 
-## Workflow
+## Phase 2: Scaffolding (`sdlc init`)
 
-### Phase 1: Project Discovery
-
-- List the repo root and whatever source directories it actually has. Read `README.md` and any manifest (`pyproject.toml`, `package.json`, `go.mod`, `Cargo.toml`, `pom.xml`, ...) — in parallel. The manifest is what tells you the layout; record anything surprising in `.sdlc/config.json` in Phase 2.
-- **Detect a legacy layout** with the rule in this skill's `assets/CONVENTIONS.md` § Legacy layout (not yet installed on a first run). By content, never by directory name.
-
-
-- Choose the branch:
-  - **Legacy layout confirmed** → Phase 2 only, then the Legacy Transition below. **Name the markers that triggered it**, so the user can say "that one is ours" and you can continue on the brownfield path instead. Install the scaffolding (it is additive and `/sdlc-adopt` needs it), write no steering documents — they would form a parallel tree beside the legacy ones — and route the user to `/sdlc-adopt`, which relocates the artifacts and then completes the setup this branch left undone.
-  - **Artifacts already under `.sdlc/`** → **not this branch**, however old the project is: there is nothing to relocate. Treat it as **Brownfield** and run every phase — Phase 5 fills a missing `.sdlc/rules.md`, the usual gap on a project set up before the constitution existed. Do not route it to `/sdlc-adopt`.
-  - **Weak marker, no scheme reference** → say in one line what you found and continue on the brownfield path. A steering document at the docs root beside the project's own `docs/architecture.md` is two documents, not a parallel tree.
-  - **Greenfield** (no source beyond scaffolding, no meaningful README) → Phase 3a.
-  - **Brownfield** (existing source, real README, manifests with real deps) → Phase 3b.
-
-### Phase 2: Install Scaffolding
-
-Copy the files bundled alongside this skill in `assets/` into the project (Tier-2, batched with the Phase 4 documents — present the list, write on one affirmative). On the legacy-layout path this phase runs alone, as its own Tier-2 batch:
-
-| From (this skill) | To (project) |
-|---|---|
-| `assets/CONVENTIONS.md` | `.sdlc/CONVENTIONS.md` |
-| `assets/ANNOTATION.md` | `.sdlc/ANNOTATION.md` |
-| `assets/config.json` | `.sdlc/config.json` |
-| `assets/templates/*.md` | `.sdlc/templates/` |
-| `assets/tools/sdlc-validate.py` | `.sdlc/tools/sdlc-validate.py` |
-
-Not every file upgrades the same way — the difference matters when re-running on a project set up by an older version:
+Run `sdlc init --dry-run` (or inspect `assets/`) and install on one Tier-2 affirmative. Upgrade rules:
 
 | File | On re-run |
-|------|-----------|
-| `templates/*.md` | **Never overwrite.** Templates are project-owned; a user who edited `spec.md` keeps their version. Install only what is missing and report what you skipped. |
-| `config.json` | **Never overwrite.** It records this project's source/test layout and comment styles — the one file that is genuinely per-project. Install only if missing. |
-| `tools/sdlc-validate.py` | **Always refresh.** It is tooling, not content — nobody hand-edits it, and an old copy carries fixed bugs. Say that you replaced it. |
-| `ANNOTATION.md` | **Refresh, but show your work** — same as `CONVENTIONS.md`. A user may have added rows for their own file types. |
-| `CONVENTIONS.md` | **Refresh, but show your work.** If the existing file differs from the bundled one, present the diff and get an affirmative (**Tier-1**) before replacing — a user may have appended project-specific conventions. If it is identical or absent, just write it. |
+|---|---|
+| `templates/*.md` | **Never overwrite.** Install only missing templates. |
+| `config.json` | **Never overwrite.** Records project layout and shape limits. |
+| `CONVENTIONS.md`, `ANNOTATION.md` | Refresh only after showing a diff (Tier-1 if modified). |
 
-If the bundled files are unreachable from your runtime, say so and link the user to the repo — do not hand-write substitutes.
-
-**Legacy Transition** (legacy-layout path only — deliver this instead of the Phase Transition, then end your turn):
-
-> Scaffolding installed: `.sdlc/CONVENTIONS.md`, `.sdlc/templates/`, `.sdlc/tools/sdlc-validate.py`. Your SDLC artifacts are still at the legacy paths, so I have not written steering documents — they would sit in a parallel tree.
-
-Then deliver the action block (see CONVENTIONS.md § Session handoff), naming the markers that triggered the legacy path:
+On the legacy branch, stop after Phase 2 with an action block (CONVENTIONS.md § Session handoff):
 
 ```
 Next, in a fresh session:
 
-  [ ] /sdlc-adopt      relocates <the legacy paths you found> under .sdlc/,
-                       then completes setup — steering documents and rules.md
+  [ ] /sdlc-adopt      relocates <legacy paths> under .sdlc/ and finishes setup
 ```
 
-`/sdlc-adopt` is the last command in this sequence. It relocates your artifacts and then derives any steering document or rule that is missing, including `rules.md`, which is constitution and may not exist on a project that predates it. Do not tell the user to re-run `/sdlc-init` afterwards; saying so sends them back here for work adopt has already been given.
+## Phase 3–4: Steering Documents (Tier-2 batch)
 
-### Phase 3a: Greenfield Interview
+- **3a Greenfield:** interview one question at a time for `product.md` (problem, users, success, scope/out-of-scope, alternatives, stakeholders), `tech.md` (stack, constraints), and `test-strategy.md` (levels, naming, CI gates, environments).
+- **3b Brownfield:** derive `tech.md` and `test-strategy.md` from manifests/CI, draft `product.md` from README, interview gaps, and present the full draft for approval.
+- Write `AGENTS.md` at repo root and `{product,tech,test-strategy}.md` under `layout.docs_root` (default `.sdlc/docs/`, or `_docs` if map pages already live there).
 
-Ask these **one at a time**:
+## Phase 5: Constitution (`.sdlc/rules.md`)
 
-| Question | Fills |
-|----------|-------|
-| What is the product name and what problem does it solve? | product.md — Problem Statement |
-| Who are the target users and what are their primary goals? | product.md — Target Users |
-| What does success look like — functionally, non-functionally, for the business? | product.md — Success Criteria |
-| What is explicitly in scope, and explicitly out of scope — and why is each out-of-scope item left out? | product.md — Scope |
-| What do people use today instead — another product, a spreadsheet, or nothing? | product.md — Alternatives & Positioning |
-| Who are the key stakeholders and what is each one's interest? | product.md — Key Stakeholders |
-| What technology stack do you plan to use? | tech.md |
-| Any architectural constraints or non-negotiables? | tech.md |
-| How is quality measured? | test-strategy.md |
-| What environments will exist? | test-strategy.md |
+Elicit `RULE-001`–`RULE-998` (categories: `Forbidden Patterns`, `Required Patterns`, `Compliance & Security`, `Quality Gates`, `Coding Standards`; `RULE-999` is `Process` Override sentinel).
 
-### Phase 3b: Brownfield Draft
+- For every banned pattern, record the **paved-road replacement** and enforcing linter/checker (`.sdlc/CONVENTIONS.md` § Enforcement hierarchy).
+- Ask which project linters cap function length, enforce naming/declaration order (`.sdlc/CONVENTIONS.md` § Code shape), and block cross-layer imports; wire commands into `test-strategy.md` and `.sdlc/config.json` → `commands`.
+- Before writing a review-only rule, ask once if an API constraint, linter, or checker can enforce it instead. Modifying an existing rule is Tier-1.
 
-The repo has signal — extract before asking. Derive each section from manifests, README, source layout, and CI config, then **present the derived draft** and ask the user to confirm, correct, and fill gaps.
+## Phase 6: Verify & Handoff
 
-- **Product** (problem / users / scope / alternatives / stakeholders): mostly intent, not artifact. Confirm the name, draft the problem statement from the README, **interview** the rest. Alternatives come from the user or from a README comparison with sources — never from your own guess.
-- **Tech** (stack / constraints / dependencies): derivable from manifests. Confirm rather than interview.
-- **Test strategy** (levels / tools / CI gates / environments): partly derivable from `.github/workflows/`, `.gitlab-ci.yml`, and test directories. Confirm what exists, interview what is missing.
-
-Present the full draft even where you are confident — the user approves every section.
-
-### Phase 4: Steering Documents
-
-**Choose the docs root.** `.sdlc/docs/` is the default and needs no key; record `layout.docs_root` in `.sdlc/config.json` only when the project wants its documents somewhere else:
-
-| Project | `docs_root` | Why |
-|---|---|---|
-| Anything new | leave it unset | `.sdlc/docs/` is the default — one folder, and the prose stays out of the repo root's way |
-| Keeps documents in a folder of its own, e.g. `_docs` beside the map pages | set it | the escape hatch; steering documents and map pages then share one tree |
-
-Do not point it at a directory holding documents you did not write: a project whose own `docs/` carries the SDLC documents is on the **legacy** path, and `/sdlc-adopt` relocates those before this skill writes beside them. If the repository already keeps documents in `_docs/`, say so once and offer to set the key — otherwise this skill creates the second tree the key exists to avoid.
-
-Fill `.sdlc/templates/product.md`, `tech.md`, `test-strategy.md`, and `agents.md` with the facts gathered. **Which copy**: read each template from `.sdlc/templates/` when it is already there (a re-run, or a user-edited template — theirs wins), otherwise from this skill's `assets/templates/`, since Phase 2 has not written yet on a first run. `AGENTS.md` goes at the **repo root**; the other three go under the docs root. Present all four plus the Phase 2 scaffolding as **one Tier-2 batch**.
-
-### Phase 5: Project Constitution
-
-Steering documents describe the project; rules describe what must **always** be true and **never** happen. Every downstream skill reads `.sdlc/rules.md`.
-
-Re-read the freshly written steering documents first — they often imply rules. Then ask, one at a time, only what is not already covered:
-
-| Question | Becomes |
-|----------|---------|
-| Any security or compliance requirements (PII, PCI, HIPAA, GDPR) the code must always honor? | Compliance & Security |
-| Any libraries, patterns, or language features explicitly banned (`eval`, raw SQL, `any`)? | Forbidden Patterns |
-| Any patterns the team requires (structured logging, DI, async/await only)? | Required Patterns |
-| The team's stance on test coverage, lint failures, and dead code? | Quality Gates |
-| Formatting or naming conventions a reviewer would always flag? | Coding Standards |
-| The process for overriding a rule (who approves, where it is recorded)? | **RULE-999's Statement** — not a new rule |
-
-**Categories** (pin to this enum): `Forbidden Patterns`, `Required Patterns`, `Compliance & Security`, `Quality Gates`, `Coding Standards`, `Process` (reserved for RULE-999).
-
-**Numbering**: user rules are `RULE-001`–`RULE-998`; `RULE-999` is the always-present Override Process sentinel. On a re-run, continue from the highest non-sentinel ID and never recycle.
-
-Fill `.sdlc/templates/rules.md` into `.sdlc/rules.md`. First creation is Tier-2. A re-run that **modifies** an existing rule is Tier-1 — present a per-rule diff grouped as `### Unchanged`, `### Added`, `### Modified — was / now`, `### RULE-999`, and write only the approved items.
-
-### Phase 6: Verify
-
-Run `python3 .sdlc/tools/sdlc-validate.py` and report the summary. With no specs yet it reports "No SDLC specs found" — that is the expected clean result at this stage.
-
-**Confirm the detected layout.** The validator classifies files as source or test from the conventions in `.sdlc/CONVENTIONS.md` (§ File roles). They cover Python, Go, Maven, Jest, RSpec, Cypress/Playwright, .NET, Gradle and monorepos as shipped. If this project puts tests somewhere those defaults would miss — or keeps helper code in a directory named like a test tree — record it in `.sdlc/config.json` now, before any spec exists, and say what you set and why. Do not assume `src/` and `tests/`.
-
-Then offer the CI gate, once — it is what the validator is for:
-
-> Add this step to your CI workflow to fail a build on broken traceability:
-> `python3 .sdlc/tools/sdlc-validate.py --strict`
-
-On a project that already has specs, the refreshed validator may report findings the old copy missed. Two are expected right after an upgrade and both route to `/sdlc-adopt`: `legacy-test-plan` (the feature keeps a separate `test-plan.md`) and `legacy-layout`. Report them, don't fix them here.
-
-If that project's tags predate the role rule, the count of `tag-role` and `trace-*` errors can be large. Say so plainly, offer the ramp once, and never set it without being asked:
-
-> `python3 .sdlc/tools/sdlc-validate.py --relax-tag-roles` gives you the same worklist as warnings instead of a red build, until the tags are moved. Every run says the gate is relaxed, and says it as a warning, so `--strict` still sees it.
-
-Fixing the tags is the goal; the ramp only decides whether the build blocks while you do it.
-
-## Phase Transition
-
-> Project setup is complete: the docs root (`.sdlc/docs/`, or the `layout.docs_root` the project declared), `AGENTS.md`, `.sdlc/rules.md`, `.sdlc/CONVENTIONS.md`, templates in `.sdlc/templates/`, and the validator at `.sdlc/tools/sdlc-validate.py`. Edit anything in `.sdlc/templates/` to change the shape of what later skills generate.
-
-Then deliver the action block (see CONVENTIONS.md § Session handoff):
+Run `sdlc check`. If `sdlc` is missing, stop and ask the user to install it. Confirm layout overrides in `.sdlc/config.json` (never assume a fixed layout), recommend adding `sdlc check --strict` to CI, then end with a Session handoff action block:
 
 ```
 Next, in a fresh session:
 
   [ ] /sdlc-plan       elicit the problem brief, entities, ADRs and architecture
 ```
-
-`/sdlc-plan` is single-writer and must run before any spec exists — there is no parallel work available yet. Say that rather than implying otherwise. If Phase 6 offered the CI gate and the user has not added it, add that as an unchecked item too.
-
-After delivering this message, end your turn.
-
-## Error Recovery
-
-Interrupted mid-phase: start a new chat, list `.sdlc/`, the docs root, `.sdlc/templates/`, `.sdlc/tools/`, and the repo root to see what was written, then resume from the first missing artifact.
-
-## Artefact Trail
-
-| File | Location | Purpose |
-|------|----------|---------|
-| `product.md` | the docs root | Product vision, users, success criteria |
-| `tech.md` | the docs root | Stack, constraints, property-testing tooling |
-| `test-strategy.md` | the docs root | Testing levels, naming convention, CI gates |
-| `AGENTS.md` | repo root | AI assistant guide |
-| `rules.md` | `.sdlc/` | Immutable project invariants |
-| `CONVENTIONS.md` | `.sdlc/` | Paths, EARS dialect, ID scheme, approval tiers |
-| `ANNOTATION.md` | `.sdlc/` | Comment syntax and header placement per language |
-| `config.json` | `.sdlc/` | Source/test layout, comment styles, scan overrides |
-| `templates/*.md` | `.sdlc/templates/` | Project-owned templates every skill generates from |
-| `sdlc-validate.py` | `.sdlc/tools/` | Deterministic traceability + EARS validator |

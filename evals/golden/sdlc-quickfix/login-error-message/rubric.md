@@ -27,4 +27,4 @@ Grader evaluates the produced `quickfix-<ts>.md` and the promoted `spec.md`. Det
 | Check | Pass criteria |
 |-------|---------------|
 | Quickfix record kept | The dated `quickfix-*.md` is retained even after promotion |
-| Validator clean | `sdlc-validate.py --feature user-authentication` shows no EARS warnings or dangling tags for the changed requirement |
+| Validator clean | `sdlc validate --feature user-authentication` shows no EARS warnings or dangling tags for the changed requirement |

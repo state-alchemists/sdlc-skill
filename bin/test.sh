@@ -7,16 +7,24 @@ PYTHON="${PYTHON:-python3}"
 step() { printf '\n== %s\n' "$*"; }
 
 step "Compile bundled scripts"
-"${PYTHON}" -m compileall -q skills evals tests zrb_init.py
+"${PYTHON}" -m compileall -q src skills evals tests zrb_init.py
 
 step "Validator regression tests"
 "${PYTHON}" tests/test_sdlc_validate.py
+
+step "SDLC CLI checks, workflow, and installed-layout tests"
+"${PYTHON}" tests/test_sdlc_checks.py
+"${PYTHON}" tests/test_sdlc_tooling.py
+"${PYTHON}" tests/test_sdlc_scan_scope.py
+"${PYTHON}" tests/test_sdlc_workflow.py
+"${PYTHON}" tests/test_sdlc_cli.py
 
 step "Eval runner tests"
 "${PYTHON}" tests/test_eval_runner.py
 
 step "Map checker regression tests"
 "${PYTHON}" tests/test_map_checkers.py
+"${PYTHON}" tests/test_map_checker_runner.py
 
 step "Prompt invariants"
 "${PYTHON}" tests/test_skill_prompts.py
@@ -30,6 +38,9 @@ tests/test_install.sh
 # This repo follows its own method: every requirement in .sdlc/specs/ must
 # trace to code and tests.
 step "Traceability gate over this repository"
-"${PYTHON}" skills/sdlc-init/assets/tools/sdlc-validate.py --strict
+PYTHONPATH=src "${PYTHON}" -m sdlc validate --strict
+
+step "Full gate over this repository (traceability + shape + AST order + layout)"
+PYTHONPATH=src "${PYTHON}" -m sdlc check --strict
 
 step "All checks passed"

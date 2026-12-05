@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression tests for skills/sdlc-init/assets/tools/sdlc-validate.py.
+"""Regression tests for the traceability engine at src/sdlc/validate.py.
 
 Every case here is a bug the validator actually shipped, or a true positive that
 a fix for one of them could plausibly break. Run it directly — no framework:
@@ -26,9 +26,7 @@ from harness import run_cases
 import tempfile
 
 REPOSITORY_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VALIDATOR_PATH = os.path.join(
-    REPOSITORY_ROOT, "skills", "sdlc-init", "assets", "tools", "sdlc-validate.py"
-)
+VALIDATOR_PATH = os.path.join(REPOSITORY_ROOT, "src", "sdlc", "validate.py")
 
 DEFAULT_FEATURE_KEY = "USERMGMT"
 

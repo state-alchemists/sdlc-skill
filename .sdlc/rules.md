@@ -17,7 +17,7 @@
 |-------|-------|
 | Category | Forbidden Patterns |
 | Statement | NEVER import a third-party package in the validator, the eval runner, or the tests; they ALWAYS run on Python 3.8+. |
-| Rationale | The validator is copied into projects of every language and must run in their CI with no install. |
+| Rationale | The engine runs in projects of every language; a `pipx install` must be the only setup their CI needs. |
 | Enforcement | CI runs `bin/test.sh` on Python 3.8 with nothing installed; review. |
 | Added | 2026-09-27 |
 
@@ -72,17 +72,18 @@
 | Category | Coding Standards |
 | Statement | Script names ALWAYS follow [kettanaito/naming-cheatsheet](https://github.com/kettanaito/naming-cheatsheet) (`get_`, `is_`, `has_`, `check_` prefixes; no abbreviations). |
 | Rationale | Consistent names make the validator readable to contributors. |
-| Enforcement | Review. |
+| Enforcement | `sdlc check` (`naming-*` gate) for the mechanical rules; review for judgement. |
 | Added | 2026-09-27 |
 
 ### RULE-008 — The repository passes its own gate
 | Field | Value |
 |-------|-------|
 | Category | Quality Gates |
-| Statement | This repository ALWAYS passes `sdlc-validate.py --strict` over its own `.sdlc/specs/`. |
+| Statement | This repository ALWAYS passes `sdlc validate --strict` over its own `.sdlc/specs/`, and `sdlc check --strict` over its whole tree. |
 | Rationale | A traceability tool whose own code is untraced has no standing to require it of others. |
-| Enforcement | `bin/test.sh` in CI. |
+| Enforcement | `bin/test.sh` in CI: `sdlc validate --strict` and `sdlc check --strict`. |
 | Added | 2026-09-27 |
+| Amended | 2026-12-05 — [ADR-014](docs/adr/ADR-014-one-installed-engine.md): the single-file gate this named no longer exists; the same traceability gate is now `sdlc validate --strict`, subsumed by `sdlc check --strict`. Override logged below. |
 
 ## Override Process — RULE-999
 | Field | Value |
@@ -96,3 +97,4 @@
 
 | Date | Rule | Scope (PR / commit) | Approver | Reason |
 |------|------|---------------------|----------|--------|
+| 2026-12-05 | RULE-008 | PR #21, ADR-014 | Maintainer (PR #21) | The named gate file is gone; `sdlc validate --strict` is the same check, and `sdlc check --strict` runs it with the other gates. |
