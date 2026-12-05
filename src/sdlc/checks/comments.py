@@ -133,7 +133,14 @@ def check_excuse_comments(
 
 
 def find_excuse_comments(lines: List[str]) -> List[Tuple[int, str]]:
-    """Return `(line_number, phrase)` for each comment that contains an excuse."""
+    """Return `(line_number, phrase)` for line or block comments with an excuse."""
+    hits = _find_line_excuse_comments(lines)
+    hits.extend(_find_block_excuse_comments(lines))
+    return sorted(hits)
+
+
+def _find_line_excuse_comments(lines: List[str]) -> List[Tuple[int, str]]:
+    """Return excuse hits from `#` and `//` comments."""
     hits: List[Tuple[int, str]] = []
     for index, line in enumerate(lines):
         match = SINGLE_LINE_COMMENT_RE.match(line)
@@ -145,6 +152,25 @@ def find_excuse_comments(lines: List[str]) -> List[Tuple[int, str]]:
         excuse = EXCUSE_PHRASE_PATTERN.search(body)
         if excuse:
             hits.append((index + 1, excuse.group(0)))
+    return hits
+
+
+def _find_block_excuse_comments(lines: List[str]) -> List[Tuple[int, str]]:
+    """Return excuse hits from C-style `/* ... */` comments, including multi-line."""
+    hits: List[Tuple[int, str]] = []
+    text = "\n".join(lines)
+    offset = 0
+    while True:
+        start = text.find("/*", offset)
+        if start == -1:
+            break
+        end = text.find("*/", start + 2)
+        if end == -1:
+            break
+        excuse = EXCUSE_PHRASE_PATTERN.search(text[start + 2:end])
+        if excuse:
+            hits.append((text.count("\n", 0, start) + 1, excuse.group(0)))
+        offset = end + 2
     return hits
 
 
