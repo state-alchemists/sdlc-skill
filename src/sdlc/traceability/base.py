@@ -236,15 +236,27 @@ class Report:
         )
 
 
-def emit_text_report(report):
-    """Print findings most-severe first, then the summary line."""
+def emit_text_report(report, verbose=False):
+    """Print findings most-severe first, grouping repeated INFO unless verbose."""
     severity_order = {ERROR: 0, WARNING: 1, INFO: 2}
     sorted_findings = sorted(
         report.findings, key=lambda finding: severity_order[finding[0]]
     )
-    for severity, check, message, location in sorted_findings:
-        suffix = " (%s)" % location if location else ""
-        print("%s: %s — %s%s" % (severity, check, message, suffix))
+    info_groups = {}
+    for finding in sorted_findings:
+        if finding[0] == INFO:
+            info_groups.setdefault(finding[1], []).append(finding)
+            continue
+        _print_finding(finding)
+    for check, items in info_groups.items():
+        if verbose or len(items) == 1:
+            for item in items:
+                _print_finding(item)
+        else:
+            print(
+                "INFO: %s — %d findings; run with --verbose or --json for detail."
+                % (check, len(items))
+            )
     error_count, warning_count, info_count = report.count_by_severity()
     print(
         "\n%d errors, %d warnings, %d info" % (error_count, warning_count, info_count)
@@ -275,3 +287,10 @@ def emit_json_report(report):
             indent=2,
         )
     )
+
+
+def _print_finding(finding):
+    """Print one `(severity, check, message, location)` tuple."""
+    severity, check, message, location = finding
+    suffix = " (%s)" % location if location else ""
+    print("%s: %s — %s%s" % (severity, check, message, suffix))

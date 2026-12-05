@@ -110,7 +110,7 @@ Routing: no scaffolding → `/sdlc-init`; already under `.sdlc/` → `/sdlc-init
   - Optional: `WHERE <feature>, the <system> SHALL <response>.`
   - Unwanted: `IF <condition>, THEN the <system> SHALL <response>.`
 - **IDs & tags:** each spec declares `**Feature Key:** <KEY>` (`[A-Z][A-Z0-9_-]*`, claimed via `sdlc key claim <KEY> <slug>`). Tags use `KEY:REQ-NNN` per `.sdlc/ANNOTATION.md`. IDs are immutable; retire in place as ``- `REQ-NNN` (AC-NNN): REMOVED (YYYY-MM-DD) — reason``.
-- **CI gate:** `sdlc check --strict` (or `sdlc validate --strict` for traceability alone). Exit `0` clean, `1` warnings under `--strict`, `2` errors.
+- **CI gate:** `sdlc check --strict` (or `sdlc validate --strict` for traceability alone). Exit `0` clean, `1` warnings under `--strict`, `2` errors. Text output groups repeated INFO findings by check; `--verbose` prints each, and `--json` always carries them all.
 
 ## Parallel sessions
 

@@ -42,7 +42,7 @@
 
 | Method | Path | Request | Response | Auth |
 |--------|------|---------|----------|------|
-| CLI | `sdlc validate` | `[--root DIR] [--feature SLUG] [--strict] [--json] [--exclude GLOB]... [--relax-tag-roles]` | Findings as text, or `{"summary": {...}, "findings": [{severity, check, message, location}]}` with `--json` | none |
+| CLI | `sdlc validate` | `[--root DIR] [--feature SLUG] [--strict] [--json] [--verbose] [--exclude GLOB]... [--relax-tag-roles]` | Findings as text, or `{"summary": {...}, "findings": [{severity, check, message, location}]}` with `--json` | none |
 
 ## Error Handling
 

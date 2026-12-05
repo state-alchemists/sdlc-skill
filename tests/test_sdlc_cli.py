@@ -6,6 +6,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -15,9 +17,14 @@ import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT / "tests"))
 
 from harness import run_cases
+from sdlc.checks.finding import CheckReport
+from sdlc.cli.formatters import format_check_report_text
+from sdlc.traceability.base import Report as TraceabilityReport
+from sdlc.traceability.base import emit_text_report
 
 
 def case_cli_json_output_runs_with_stdlib_only():
@@ -104,6 +111,34 @@ def case_wheel_packages_the_asset_bundle():
     assert "[tool.setuptools.package-data]" in pyproject, pyproject
     assert "assets/templates/*.md" in pyproject, pyproject
     assert "assets/*.json" in pyproject, pyproject
+
+
+def case_check_text_groups_info_findings_until_verbose():
+    """Repeated INFO checks collapse to one line; --verbose restores each."""
+    report = CheckReport()
+    report.add_info("outside-code", "first", "a.md")
+    report.add_info("outside-code", "second", "b.md")
+    report.add_info("tooling", "solo", "config.json")
+    text = format_check_report_text(report)
+    assert "outside-code — 2 findings" in text
+    assert "first" not in text and "solo" in text
+    verbose = format_check_report_text(report, verbose=True)
+    assert "first" in verbose and "second" in verbose
+
+
+def case_validate_text_groups_info_findings_until_verbose():
+    """The traceability-only command groups its INFO findings the same way."""
+    report = TraceabilityReport()
+    report.add_info("outside-code", "first", "a.md")
+    report.add_info("outside-code", "second", "b.md")
+    grouped = io.StringIO()
+    with contextlib.redirect_stdout(grouped):
+        emit_text_report(report)
+    assert "outside-code — 2 findings" in grouped.getvalue()
+    verbose = io.StringIO()
+    with contextlib.redirect_stdout(verbose):
+        emit_text_report(report, verbose=True)
+    assert "first" in verbose.getvalue() and "second" in verbose.getvalue()
 
 
 def _simulate_installed_package(tmp):
