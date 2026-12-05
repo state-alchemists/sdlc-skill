@@ -36,13 +36,15 @@ Prefer the strongest deterministic layer; keep `.sdlc/rules.md` short so prose n
 3. **Executable verification** — unit, integration, property-based, and runtime checks in `test-strategy.md`.
 4. **Prose rule (`.sdlc/rules.md`)** — last resort, for genuine judgement calls only.
 
+`sdlc check --with-tests` runs `commands.test`, `commands.lint` and `commands.runtime_verify`. When a command names a program that is not on `PATH`, the finding says which program and how to install it; when no lint command is wired for a detected stack, the check recommends that stack's linter and its install line.
+
 ## Code shape
 
 What writers follow and reviewers check (numeric caps in `.sdlc/config.json` → `shape`; brownfield baselines in `.sdlc/ratchet.json`):
 
 - **Size:** keep files readable in one sitting (`shape.max_file_lines`, `shape.max_requirements_per_file`, `shape.max_document_lines`); split by responsibility.
 - **Hierarchy & layout:** directories name responsibilities top-down. Declare the feature tree in `spec.md` → `## Code Layout`; stay within `shape.max_files_per_directory` source files; never invent a new top-level root.
-- **Public above private:** define public entry points, classes, and exported functions above `_private` helpers (checked via Python AST when `shape.public_above_private` is enabled, or native linters).
+- **Public above private:** define public entry points, classes, and exported functions above `_private` helpers, and a caller above the callee it calls.
 - **Names:** follow [S-I-D](https://github.com/kettanaito/naming-cheatsheet) (Short, Intuitive, Descriptive) and A/HC/LC (`prefix? + action + high context + low context?`). Avoid contractions and duplicated context; keep language idioms (`i`, `err`, `ctx`).
 - **Comments:** explain non-obvious constraints (*why*), never *how* or workaround excuses. Traceability tags (`SPEC:`, `IMPLEMENTS:`, `COVERS:`, `@sdlc`, `@sdlc-adr`) are one-line metadata, never prose.
 
@@ -59,7 +61,7 @@ Each limit has a reason, so a writer can tell a real violation from a number the
 
 **Fan-out counts source files only.** Documentation keeps its hierarchy in the paths fixed above (`docs/`, `adr/`, `specs/<slug>/`, `reviews/<slug>/`), so a flat `adr/` directory is the convention working, not a violation. A flat *source* directory is the problem the limit exists for.
 
-**Public above private** means the reader meets the entry point first and the helpers it leans on below: public functions and exported members above `_private` ones, and a caller above the callee it calls.
+**Why it reads better:** a reader meets the entry point first and decides whether to keep going; the helpers come after, because they only matter once the entry point has been read. `sdlc check` parses that order in Python, Go, JS/TS, Rust and Java/C#; for any other language, wire the stack's member-ordering rule under `commands`.
 
 | Instead of | Write |
 |---|---|

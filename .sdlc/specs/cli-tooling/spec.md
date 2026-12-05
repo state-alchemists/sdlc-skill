@@ -1,0 +1,75 @@
+# Feature Spec: External tooling advice
+
+**Feature Key:** TOOL
+
+What `sdlc check` says when a project's configured tool is missing, or when the stack it detects has no lint command wired at all. The gate already runs `commands.test`, `commands.lint` and `commands.runtime_verify`; this spec covers the sentence a reader gets when one of them cannot run.
+
+## Requirements
+
+- `REQ-001`: WHEN a configured `commands` program is not on `PATH`, or a detected stack has no `commands.lint`, the engine SHALL name the program to install and the install line for it.
+
+## Non-Functional Requirements
+
+| ID | Requirement | Target | Validated By |
+|----|-------------|--------|--------------|
+| NFR-001 | Advice is deterministic and offline | no network call, no install attempt | unit tests |
+
+## Code Layout
+
+| Path | Owns | Depends on |
+|------|------|------------|
+| `src/sdlc/config/tooling.py` | Stack detection table, program lookup, install hints, and the sentences the gate and `init` print | stdlib |
+
+The advice is emitted by `src/sdlc/checks/runner.py` (the gate) and `src/sdlc/cli/app.py` (init), which call into the table rather than holding a second copy of it.
+
+## API Surface
+
+| Method | Path | Request | Response | Auth |
+|--------|------|---------|----------|------|
+| Function | `sdlc.config.tooling` | `find_missing_program`, `get_install_hint`, `get_tooling_recommendations` | program name, hint string, per-language records | none |
+
+## Error Handling
+
+| Condition | Status | Body |
+|-----------|--------|------|
+| Configured program absent from `PATH` | exit 2 (error) | `tool-missing` quoting the program and its install line |
+| Stack detected, `commands.lint` empty | exit 0 (info) | `tooling` naming the recommended linter and its install line |
+
+## Correctness
+
+- **Single source:** every language-to-linter pair lives in `LANGUAGE_TOOLING`; both the gate and `sdlc init` read it.
+- **Offline:** the hint is a string; nothing is installed or fetched.
+
+## Entities
+
+None — programs, hints and languages are strings, not domain entities.
+
+## Test Plan
+
+*Test naming convention: `case_<behaviour_stated_as_a_sentence>` using `tests/harness.py`.*
+
+### Unit Tests
+| ID | Req | Test Name | Input | Expected |
+|----|-----|-----------|-------|----------|
+| UT-001 | REQ-001 | `case_a_missing_tool_is_named_with_its_install_line` | `commands.lint` naming a program that is not installed | one `tool-missing` error names the program and the install line |
+| UT-002 | REQ-001 | `case_a_detected_stack_without_a_lint_command_is_told_what_to_wire` | `go.mod` present, no `commands.lint` | INFO recommends golangci-lint and its install line |
+
+### Integration Tests
+N/A — the CLI surface is covered by `tests/test_sdlc_cli.py`.
+
+### End-to-End Tests
+N/A — no live tool install is attempted by design.
+
+### Property-Based Tests
+N/A — no property-testing framework configured.
+
+### Design Property Coverage
+| Property | Covered By | Notes |
+|----------|------------|-------|
+| Single source | UT-001, UT-002 | both paths read `LANGUAGE_TOOLING` |
+| Offline | UT-001 | the hint is a string; nothing runs `which` on install |
+
+### Test Data Strategy
+- **Fixtures**: `_seed_minimal_project` from `tests/test_sdlc_checks.py`.
+- **Synthetic data**: a program name that cannot exist (`definitely-not-a-real-linter`) and a one-line `go.mod`.
+- **Cleanup**: `tempfile.TemporaryDirectory()` per case.

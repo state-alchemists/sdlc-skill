@@ -14,7 +14,7 @@ Read `.sdlc/CONVENTIONS.md` (§ Review independence, § Code shape) and `.sdlc/t
 sdlc review <slug>
 ```
 
-`sdlc review` runs `sdlc check --feature <slug> --strict --with-tests` (tests, lint, traceability, EARS, shape, Python AST order, map checkers), spawns a guaranteed isolated fresh-context reviewer, computes the verdict deterministically in Python, and writes `.sdlc/reviews/<slug>/report-<ts>.md` with `## Verification Evidence` and `Gate candidate`.
+`sdlc review` runs `sdlc check --feature <slug> --strict --with-tests` (tests, lint, traceability, EARS, shape, declaration order and naming across languages, map checkers), spawns an isolated fresh-context reviewer, computes the verdict deterministically in Python, and writes `.sdlc/reviews/<slug>/report-<ts>.md` with `## Verification Evidence` and `Gate candidate`.
 
 ## Interactive Fallback (when reviewing in chat without `sdlc review`)
 

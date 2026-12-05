@@ -25,6 +25,7 @@ from sdlc.checks.shape import (
 from sdlc.artifacts.symbols import ParsedFileSymbols, parse_file_symbols
 from sdlc.checks.traceability import run_traceability_check
 from sdlc.config.loader import CONFIG_RELATIVE_PATH, load_engine_config
+from sdlc.config.tooling import describe_lint_advice, describe_missing_program, get_tooling_recommendations
 
 
 def run_checks(
@@ -143,7 +144,20 @@ def _run_configured_command_gates(
         cmd = getattr(commands, attr_name, "")
         if not cmd:
             continue
+        missing = describe_missing_program(cmd)
+        if missing is not None:
+            report.add_error("tool-missing", missing, label)
+            continue
         gate = run_shell_gate(root, label, cmd)
         report.add_command_gate(gate)
         if not gate.is_passing():
             report.add_error(label, "Command '%s' exited %d." % (cmd, gate.exit_code))
+    _report_lint_advice(root, commands, report)
+
+
+def _report_lint_advice(root: Path, commands: object, report: CheckReport) -> None:
+    """Name the linter a detected stack expects when nothing is wired for it."""
+    if getattr(commands, "lint", ""):
+        return
+    for recommendation in get_tooling_recommendations(root):
+        report.add_info("tooling", describe_lint_advice(recommendation), CONFIG_RELATIVE_PATH)

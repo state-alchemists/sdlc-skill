@@ -16,6 +16,7 @@ from sdlc.checks.finding import EXIT_CLEAN, EXIT_ERRORS
 from sdlc.checks.ratchet import write_ratchet_baseline
 from sdlc.checks.runner import run_checks
 from sdlc.cli.formatters import format_check_report_text, format_json_payload
+from sdlc.config.tooling import get_tooling_recommendations
 from sdlc.workflow.implement import run_implement_workflow
 from sdlc.workflow.init_project import run_init_scaffolding
 from sdlc.workflow.review import run_review_workflow
@@ -136,7 +137,8 @@ def _handle_check(args: argparse.Namespace) -> int:
 
 
 def _handle_init(args: argparse.Namespace) -> int:
-    result = run_init_scaffolding(Path(args.root).resolve(), dry_run=args.dry_run)
+    root = Path(args.root).resolve()
+    result = run_init_scaffolding(root, dry_run=args.dry_run)
     if args.as_json:
         print(format_json_payload(result.to_dict()))
     else:
@@ -146,6 +148,11 @@ def _handle_init(args: argparse.Namespace) -> int:
         )
         if result.stack.get("languages"):
             print("detected stack: %s" % ", ".join(result.stack["languages"]))
+        for item in get_tooling_recommendations(root):
+            print(
+                "lint for %s: %s — %s"
+                % (item["language"], item["linter"], item["install"])
+            )
         for err in result.errors:
             print("ERROR: %s" % err, file=sys.stderr)
     return EXIT_ERRORS if result.errors else EXIT_CLEAN

@@ -1,0 +1,135 @@
+"""What each recommended external tool is called, and how a machine installs it."""
+
+# SPEC: .sdlc/specs/cli-engine/spec.md
+# IMPLEMENTS: TOOL:REQ-001, TOOL:NFR-001
+
+from __future__ import annotations
+
+import shlex
+import shutil
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+LANGUAGE_TOOLING: Tuple[Dict[str, Any], ...] = (
+    {
+        "manifests": ("pyproject.toml", "setup.py", "requirements.txt"),
+        "language": "python",
+        "linter": "ruff (PLR0915, C901, N8xx, TID251) + import-linter",
+        "program": "ruff",
+        "install": "pipx install ruff",
+    },
+    {
+        "manifests": ("package.json", "tsconfig.json"),
+        "language": "javascript/typescript",
+        "linter": "eslint (@typescript-eslint/member-ordering, max-lines-per-function) + dependency-cruiser",
+        "program": "eslint",
+        "install": "npm install --save-dev eslint",
+    },
+    {
+        "manifests": ("go.mod",),
+        "language": "go",
+        "linter": "golangci-lint (funlen, depguard, revive)",
+        "program": "golangci-lint",
+        "install": "brew install golangci-lint, or: go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest",
+    },
+    {
+        "manifests": ("pom.xml", "build.gradle", "build.gradle.kts"),
+        "language": "java",
+        "linter": "checkstyle (DeclarationOrder / Sevntu) + ArchUnit",
+        "program": "checkstyle",
+        "install": "add the Checkstyle plugin to the build (mvn checkstyle:check, gradle checkstyleMain)",
+    },
+)
+
+PROGRAM_INSTALL_HINTS: Dict[str, str] = {
+    "ruff": "pipx install ruff",
+    "pytest": "pipx install pytest",
+    "mypy": "pipx install mypy",
+    "import-linter": "pipx install import-linter",
+    "eslint": "npm install --save-dev eslint",
+    "tsc": "npm install --save-dev typescript",
+    "ts-node": "npm install --save-dev ts-node",
+    "jest": "npm install --save-dev jest",
+    "vitest": "npm install --save-dev vitest",
+    "golangci-lint": "brew install golangci-lint, or: go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest",
+    "gofmt": "ships with the Go toolchain",
+    "checkstyle": "add the Checkstyle plugin to the build (mvn checkstyle:check, gradle checkstyleMain)",
+    "mvn": "ships with Maven",
+    "gradle": "ships with Gradle",
+    "cargo": "ships with Rust (rustup.rs)",
+    "clippy-driver": "rustup component add clippy",
+}
+
+
+def detect_project_stack(root: Path) -> Dict[str, List[str]]:
+    """Inspect manifests in `root` to report languages and recommended linters."""
+    detected = get_tooling_recommendations(root)
+    return {
+        "languages": [str(item["language"]) for item in detected],
+        "recommended_linters": [str(item["linter"]) for item in detected],
+    }
+
+
+def get_tooling_recommendations(root: Path) -> List[Dict[str, str]]:
+    """Return one `{language, linter, program, install}` record per detected stack."""
+    return [
+        {
+            "language": str(entry["language"]),
+            "linter": str(entry["linter"]),
+            "program": str(entry["program"]),
+            "install": str(entry["install"]),
+        }
+        for entry in LANGUAGE_TOOLING
+        if _has_any_file(root, entry["manifests"])
+    ]
+
+
+def find_missing_program(command: str) -> Optional[str]:
+    """Return the command's program when it is not on PATH, else None."""
+    program = _get_program_name(command)
+    if program is None or shutil.which(program) is not None:
+        return None
+    return program
+
+
+def describe_missing_program(command: str) -> Optional[str]:
+    """Return the finding sentence for a command that cannot run, or None when it can."""
+    program = find_missing_program(command)
+    if program is None:
+        return None
+    return "Command '%s' needs '%s', which is not on PATH. Install it with: %s" % (
+        command,
+        program,
+        get_install_hint(program),
+    )
+
+
+def describe_lint_advice(recommendation: Dict[str, str]) -> str:
+    """Return the sentence naming the linter a detected stack expects."""
+    return "No lint command configured for %s; recommended: %s — install with: %s" % (
+        recommendation["language"],
+        recommendation["linter"],
+        recommendation["install"],
+    )
+
+
+def get_install_hint(program: str) -> str:
+    """Return the install line for `program`, naming it plainly when unknown."""
+    hint = PROGRAM_INSTALL_HINTS.get(program)
+    if hint is not None:
+        return hint
+    return "install %s and put it on PATH (look for the package named %s)" % (program, program)
+
+
+def _get_program_name(command: str) -> Optional[str]:
+    try:
+        tokens = shlex.split(command)
+    except ValueError:
+        return None
+    if not tokens:
+        return None
+    return tokens[0]
+
+
+def _has_any_file(root: Path, manifests: Tuple[str, ...]) -> bool:
+    return any((root / name).is_file() for name in manifests)

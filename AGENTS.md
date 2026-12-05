@@ -1,7 +1,7 @@
 # SDLC AI Plugin
 
 ## Overview
-Seven chat skills that guide an AI coding assistant through spec-driven development, plus a stdlib-only validator that fails the build when requirements stop tracing to code and tests. This repository follows its own method: see `.sdlc/`.
+Nine chat skills that guide an AI coding assistant through spec-driven development, plus a stdlib-only validator and CLI that fail the build when requirements stop tracing to code and tests. This repository follows its own method: see `.sdlc/`.
 
 ## Essential Commands
 ```bash

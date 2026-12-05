@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for deterministic shape, Python AST order, layout, rules audit, and ratchet checks."""
+"""Unit tests for deterministic shape, declaration order, layout, rules audit, and ratchet checks."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
 # COVERS: CLI:REQ-001, CLI:REQ-002, CLI:REQ-003, CLI:REQ-004, CLI:REQ-005, CLI:REQ-006, CLI:UT-001, CLI:UT-002, CLI:UT-003, CLI:UT-004, CLI:UT-005, CLI:UT-006
@@ -252,6 +252,7 @@ def _seed_minimal_project(
     shape_config: dict | None = None,
     layout_rows: str = "| `app/` | core logic | stdlib |",
     naming_config: dict | None = None,
+    commands_config: dict | None = None,
 ) -> None:
     (root / ".sdlc" / "specs" / "demo").mkdir(parents=True)
     (root / "app").mkdir(exist_ok=True)
@@ -261,6 +262,8 @@ def _seed_minimal_project(
         config["shape"] = shape_config
     if naming_config is not None:
         config["naming"] = naming_config
+    if commands_config is not None:
+        config["commands"] = commands_config
     (root / ".sdlc" / "config.json").write_text(
         json.dumps(config, indent=2) + "\n", encoding="utf-8"
     )
