@@ -6,6 +6,7 @@
 | Unit | Functions/classes | {{Tool}} | {{%}} |
 | Integration | Module boundaries | {{Tool}} | {{%}} |
 | E2E | Critical journeys | {{Tool}} | {{N}} scenarios |
+| Runtime / Visual / Formal | Optional: UI flows, CLI smoke, state models | {{Playwright/CDP, TLA+, or N/A}} | {{Artifact or N/A}} |
 
 ## Test Naming Convention
 *The single convention `sdlc-spec` and `sdlc-implement` follow. State it explicitly so test names are deterministic.*

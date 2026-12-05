@@ -1,0 +1,38 @@
+"""Symbol records shared by every language parser, plus the extension sets that route files."""
+
+# SPEC: .sdlc/specs/cli-engine/spec.md
+# IMPLEMENTS: CLI:REQ-003
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import List, Optional, Set, Tuple
+
+PYTHON_EXTS = frozenset({".py"})
+JAVASCRIPT_EXTS = frozenset({".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"})
+GO_EXTS = frozenset({".go"})
+RUST_EXTS = frozenset({".rs"})
+JAVA_CS_EXTS = frozenset({".java", ".cs", ".kt"})
+
+
+@dataclass(frozen=True)
+class FunctionSymbol:
+    name: str
+    kind: str
+    owner: str
+    is_public: bool
+    returns_bool: bool
+    start_line: int
+    end_line: int
+    calls: Tuple[str, ...] = ()
+
+    def get_line_count(self) -> int:
+        return max(1, self.end_line - self.start_line + 1)
+
+
+@dataclass(frozen=True)
+class ParsedFileSymbols:
+    language: str
+    functions: List[FunctionSymbol] = field(default_factory=list)
+    imports: List[str] = field(default_factory=list)
+    exported_names: Optional[Set[str]] = None

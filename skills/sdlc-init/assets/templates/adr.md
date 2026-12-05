@@ -20,7 +20,7 @@
 - {{RULE-NNN}}
 
 ## Verification
-*How adherence is enforced — lint rules, CI gates, review checklist, runtime assertions.*
+*Strongest enforcement available (`.sdlc/CONVENTIONS.md` § Enforcement hierarchy) — compiler/type, lint rule, CI gate, runtime assertion, or "review only (judgement)".*
 - {{Mechanism}}
 
 ## References

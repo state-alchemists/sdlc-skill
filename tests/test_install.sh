@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPEC: .sdlc/specs/installer/spec.md
-# COVERS: INST:REQ-001, INST:REQ-002, INST:REQ-003, INST:REQ-004, INST:REQ-005, INST:REQ-006, INST:REQ-007, INST:REQ-008, INST:IT-001, INST:IT-002, INST:IT-003, INST:IT-004, INST:IT-005, INST:IT-006
+# COVERS: INST:REQ-001, INST:REQ-002, INST:REQ-003, INST:REQ-004, INST:REQ-005, INST:REQ-006, INST:REQ-007, INST:REQ-008, INST:REQ-009, INST:REQ-010, INST:IT-001, INST:IT-002, INST:IT-003, INST:IT-004, INST:IT-005, INST:IT-006, INST:IT-007, INST:IT-008
 # Installer tests. Each block runs against a throwaway $HOME.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -79,6 +79,29 @@ pass "sweeps superseded directories, honours --keep-legacy"
     test -d "$HOME/.claude/skills/sdlc-deploy" || fail "uninstall removed a skill that is not ours"
 )
 pass "upgrades over a previous version, then uninstalls only ours"
+
+# The skills call `sdlc`; a silent missing CLI is the failure that stops a
+# first run dead, so the installer has to say so and name the install line.
+(
+    export HOME="$(mktemp -d)"
+    mkdir -p "$HOME/.claude"
+    out="$(PATH="/usr/bin:/bin" bin/install.sh --tools claude 2>&1)"
+    echo "${out}" | grep -q "sdlc CLI is not on PATH" || fail "no CLI warning when sdlc is absent"
+    echo "${out}" | grep -q "pipx install" || fail "CLI warning names no install command"
+    echo "${out}" | grep -q "sdlc-validate.py" || fail "CLI warning names no fallback"
+)
+pass "names the CLI install command when sdlc is absent"
+
+(
+    export HOME="$(mktemp -d)"
+    stub="$(mktemp -d)"
+    printf '#!/bin/sh\necho stub pipx "$@"\n' > "${stub}/pipx"
+    chmod +x "${stub}/pipx"
+    mkdir -p "$HOME/.claude"
+    out="$(PATH="${stub}:/usr/bin:/bin" bin/install.sh --dry-run --tools claude --install-cli 2>&1)"
+    echo "${out}" | grep -q "\[dry-run\] pipx install" || fail "--install-cli planned no pipx install"
+)
+pass "install-cli plans a pipx install when sdlc is absent"
 
 echo
 echo "${cases} case(s), 0 failed"

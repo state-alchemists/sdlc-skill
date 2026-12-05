@@ -27,6 +27,9 @@ AI-generated code can be sloppy, and the developer directing it often cannot art
 - [x] `AC-011` (US-005): Every shipped rule is stated in one file, and every skill reads the conventions from it.
 - [x] `AC-012` (US-005): Golden eval cases are linted structurally, and graded deterministically against a skill's output.
 - [x] `AC-013` (US-006): The installer installs into each supported tool's documented skills directory, removes skills it used to ship, and never removes a skill it does not own.
+- [x] `AC-014` (US-001): A modular stdlib CLI runs traceability, code-shape, declaration-order, layout, prose-rule, map-checker, and project verification gates deterministically for humans, AI agents, and CI.
+- [x] `AC-015` (US-002): Deterministic workflow commands enforce `.sdlc/` write protection, retry caps, fresh isolated review sessions, and rule-mapped verdicts in code through a pluggable agent runner.
+- [x] `AC-016` (US-006): The standalone stdlib CLI supports both human terminal and `--json` agent-caller workflows with zero runtime framework dependencies.
 
 ## Non-Functional Requirements
 *The upstream source of `NFR-*` IDs, derived from product.md Success Criteria. `sdlc-spec` cites these IDs; it does not invent NFRs from nowhere.*

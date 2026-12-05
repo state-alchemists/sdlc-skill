@@ -18,7 +18,7 @@
 | Category | {{Forbidden Patterns / Required Patterns / Compliance & Security / Quality Gates / Coding Standards}} |
 | Statement | {{The rule, phrased as ALWAYS/NEVER}} |
 | Rationale | {{Why this exists — past incident, regulation, team standard}} |
-| Enforcement | {{How violations are detected — lint rule, review checklist, CI gate}} |
+| Enforcement | {{Strongest mechanism available — compiler/type, lint rule, `sdlc check` / CI checker, or "review only (judgement)" — plus paved-road replacement for Forbidden Patterns}} |
 | Added | {{TODAY}} |
 
 ## Override Process — RULE-999

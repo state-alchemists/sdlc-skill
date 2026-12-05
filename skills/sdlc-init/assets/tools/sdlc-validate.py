@@ -523,8 +523,12 @@ def load_config(root, report):
         report_config(report, "Must hold a JSON object.")
         return config
 
+    engine_sections = frozenset(("shape", "naming", "agent", "commands"))
     for section_name, section in sorted(declared.items()):
-        if section_name not in config:
+        if section_name in engine_sections:
+            if not isinstance(section, dict):
+                report_config(report, "Section '%s' must be an object." % section_name)
+        elif section_name not in config:
             report_config(
                 report,
                 "Unknown section '%s' -- known sections are %s."

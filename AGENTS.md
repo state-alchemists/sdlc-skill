@@ -7,13 +7,13 @@ Seven chat skills that guide an AI coding assistant through spec-driven developm
 ```bash
 # Install (into detected AI coding tools)
 bin/install.sh
-# Test — every check CI runs, including the traceability gate over this repo
+# Test — every check CI runs, including the traceability + v2 shape/AST gate over this repo
 bin/test.sh
 # Lint
-black --check skills evals tests    # maintainer tool; not enforced in CI
-# Run
-N/A — the skills run inside an AI coding tool; there is no service
-# Validate SDLC traceability
+black --check src skills evals tests    # maintainer tool; not enforced in CI
+# Run standalone CLI (stdlib-only; install with `pipx install -e .` or `pip install -e .`)
+PYTHONPATH=src python3 -m sdlc check --strict
+# Validate SDLC traceability directly
 python3 .sdlc/tools/sdlc-validate.py
 ```
 
@@ -22,7 +22,7 @@ Markdown skills (`skills/sdlc-*/SKILL.md`) are loaded by the host AI tool. Every
 
 | Directory | Purpose |
 |-----------|---------|
-| `skills/`, `bin/`, `evals/run.py` | Source code |
+| `src/sdlc/`, `skills/`, `bin/`, `evals/run.py` | Source code |
 | `tests/`, `evals/golden/` | Tests and golden eval cases |
 | `.sdlc/config.json` | Source/test layout, comment styles, scan overrides |
 | `.sdlc/ANNOTATION.md` | Comment syntax and header placement per language |

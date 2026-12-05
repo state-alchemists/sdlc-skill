@@ -21,5 +21,32 @@
     "skip_directories": [],
     "scan_directories": [],
     "max_file_bytes": 2097152
+  },
+  "shape": {
+    "enabled": true,
+    "severity": "warning",
+    "max_file_lines": 300,
+    "max_function_lines": 50,
+    "max_requirements_per_file": 10,
+    "max_files_per_directory": 10,
+    "max_requirements_per_spec": 10,
+    "max_document_lines": 250,
+    "public_above_private": true,
+    "caller_above_callee": true,
+    "enforce_layout_dependencies": true,
+    "check_import_cycles": true,
+    "max_comment_ratio": 0.25,
+    "check_restating_comments": true,
+    "allow": {}
+  },
+  "naming": {
+    "enabled": true,
+    "severity": "warning",
+    "enforce_bool_prefix": true,
+    "enforce_action_prefix": true,
+    "forbid_context_duplication": true,
+    "min_identifier_length": 2,
+    "max_identifier_length": 48,
+    "allow": {}
   }
 }
