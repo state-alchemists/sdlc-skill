@@ -2,7 +2,7 @@
 """Unit and integration tests for `sdlc` CLI JSON output, lazy zrb plugin, and zipapp."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# COVERS: CLI:REQ-010, CLI:NFR-001, CLI:UT-010, CLI:IT-001
+# COVERS: CLI:REQ-010, CLI:NFR-001, CLI:UT-010, CLI:UT-011, CLI:IT-001
 
 from __future__ import annotations
 
@@ -48,6 +48,20 @@ def case_cli_json_output_runs_with_stdlib_only():
         text=True,
     )
     assert stdlib_check.returncode == 0, stdlib_check.stderr
+
+
+def case_cli_reports_its_version():
+    """`sdlc --version` answers with the package name, installed or run from the source tree."""
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(REPO_ROOT / "src")
+    completed = subprocess.run(
+        [sys.executable, "-m", "sdlc", "--version"],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    assert completed.stdout.startswith("sdlc-skill "), completed.stdout
 
 
 def case_zipapp_bundle_runs_standalone_checks():

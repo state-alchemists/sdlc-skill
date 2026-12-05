@@ -2,7 +2,7 @@
 """External tooling advice: what `sdlc check` says when a project's tool is missing."""
 
 # SPEC: .sdlc/specs/cli-tooling/spec.md
-# COVERS: TOOL:REQ-001, TOOL:NFR-001, TOOL:UT-001, TOOL:UT-002
+# COVERS: TOOL:REQ-001, TOOL:REQ-002, TOOL:NFR-001, TOOL:UT-001, TOOL:UT-002, TOOL:UT-003
 
 from __future__ import annotations
 
@@ -37,22 +37,44 @@ def case_a_missing_tool_is_named_with_its_install_line():
 
 
 def case_a_detected_stack_without_a_lint_command_is_told_what_to_wire():
-    """A Go or Rust project with no lint command is told which linter to wire and how to install it."""
-    for manifest, linter, install_line in (
-        ("go.mod", "golangci-lint", "go install"),
-        ("Cargo.toml", "clippy", "rustup component add clippy"),
+    """Every detected stack with no lint command is told what to wire, without --with-tests."""
+    for files, language, linter, install_line in (
+        (("go.mod",), "go", "golangci-lint", "go install"),
+        (("Cargo.toml",), "rust", "clippy", "rustup component add clippy"),
+        (("App.csproj",), "c#", "dotnet format", "https://dot.net"),
+        (("src/Main.kt",), "kotlin", "detekt", "gradle detekt"),
+        (("pom.xml",), "java", "checkstyle", "Checkstyle plugin"),
     ):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _seed_minimal_project(root)
-            (root / manifest).write_text("", encoding="utf-8")
-            report = run_checks(root, with_map_checkers=False, with_tests=True)
-            advice = [f for f in report.findings if f.check == "tooling"]
-            assert advice, (manifest, report.findings)
-            message = advice[0].message
+            for name in files:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("", encoding="utf-8")
+            report = run_checks(root, with_map_checkers=False)
+            advice = [f.message for f in report.findings if f.check == "tooling"]
+            assert len(advice) == 1, (language, advice)
+            message = advice[0]
+            assert message.startswith("No lint command configured for %s;" % language), message
             assert linter in message, message
             assert install_line in message, message
             assert report.get_exit_code(strict=True) == EXIT_CLEAN
+
+
+def case_a_kotlin_project_is_not_also_told_to_wire_a_java_linter():
+    """A Kotlin source file turns a Gradle-Kotlin build into Kotlin advice, not Java advice."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _seed_minimal_project(root)
+        (root / "build.gradle.kts").write_text("", encoding="utf-8")
+        (root / "src").mkdir()
+        (root / "src" / "Main.kt").write_text("class Main\n", encoding="utf-8")
+        report = run_checks(root, with_map_checkers=False)
+        messages = [f.message for f in report.findings if f.check == "tooling"]
+        assert len(messages) == 1, messages
+        assert "kotlin" in messages[0], messages[0]
+        assert "java" not in messages[0], messages[0]
 
 
 if __name__ == "__main__":

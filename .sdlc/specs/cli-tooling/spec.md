@@ -7,6 +7,7 @@ What `sdlc check` says when a project's configured tool is missing, or when the 
 ## Requirements
 
 - `REQ-001`: WHEN a configured `commands` program is not on `PATH`, or a detected stack has no `commands.lint`, the engine SHALL name the program to install and the install line for it.
+- `REQ-002`: WHEN `sdlc check` runs over a whole project, the lint recommendation SHALL be reported whether or not `--with-tests` is given.
 
 ## Non-Functional Requirements
 
@@ -19,6 +20,7 @@ What `sdlc check` says when a project's configured tool is missing, or when the 
 | Path | Owns | Depends on |
 |------|------|------------|
 | `src/sdlc/config/tooling.py` | Stack detection table, program lookup, install hints, and the sentences the gate and `init` print | stdlib |
+| `src/sdlc/checks/runner.py` | Emits the `tool-missing` error and calls the lint advice from `run_checks` | `config/tooling.py` |
 
 The advice is emitted by `src/sdlc/checks/runner.py` (the gate) and `src/sdlc/cli/app.py` (init), which call into the table rather than holding a second copy of it.
 
@@ -38,6 +40,7 @@ The advice is emitted by `src/sdlc/checks/runner.py` (the gate) and `src/sdlc/cl
 ## Correctness
 
 - **Single source:** every language-to-linter pair lives in `LANGUAGE_TOOLING`; both the gate and `sdlc init` read it.
+- **Coverage:** every language the gates parse (Python, JS/TS, Go, Rust, Java, C#, Kotlin) has a row, so a detected stack never ends up with no advice. Kotlin suppresses Java when a `.kt` file is present, because `build.gradle.kts` is a build language, not a source language.
 - **Offline:** the hint is a string; nothing is installed or fetched.
 
 ## Entities
@@ -52,7 +55,8 @@ None — programs, hints and languages are strings, not domain entities.
 | ID | Req | Test Name | Input | Expected |
 |----|-----|-----------|-------|----------|
 | UT-001 | REQ-001 | `case_a_missing_tool_is_named_with_its_install_line` | `commands.lint` naming a program that is not installed | one `tool-missing` error names the program and the install line |
-| UT-002 | REQ-001 | `case_a_detected_stack_without_a_lint_command_is_told_what_to_wire` | `go.mod`, then `Cargo.toml`, and no `commands.lint` | INFO names golangci-lint or clippy with its install line |
+| UT-002 | REQ-001, REQ-002 | `case_a_detected_stack_without_a_lint_command_is_told_what_to_wire` | `go.mod`, `Cargo.toml`, `App.csproj`, `src/Main.kt`, then `pom.xml`; no `commands.lint`; no `--with-tests` | exactly one INFO per project, naming that stack's linter and install line |
+| UT-003 | REQ-001 | `case_a_kotlin_project_is_not_also_told_to_wire_a_java_linter` | `build.gradle.kts` plus `src/Main.kt` | kotlin advice only; no java advice |
 
 ### Integration Tests
 N/A — the CLI surface is covered by `tests/test_sdlc_cli.py`.

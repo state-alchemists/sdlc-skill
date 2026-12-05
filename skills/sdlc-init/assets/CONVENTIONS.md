@@ -36,7 +36,7 @@ Prefer the strongest deterministic layer; keep `.sdlc/rules.md` short so prose n
 3. **Executable verification** — unit, integration, property-based, and runtime checks in `test-strategy.md`.
 4. **Prose rule (`.sdlc/rules.md`)** — last resort, for genuine judgement calls only.
 
-`sdlc check --with-tests` runs `commands.test`, `commands.lint` and `commands.runtime_verify`. When a command names a program that is not on `PATH`, the finding says which program and how to install it; when no lint command is wired for a detected stack, the check recommends that stack's linter and its install line.
+`sdlc check --with-tests` runs `commands.test`, `commands.lint` and `commands.runtime_verify`; when one names a program that is not on `PATH`, the finding says which program and how to install it. Separately, every whole-project `sdlc check` — with or without `--with-tests` — recommends the detected stack's linter and its install line when `commands.lint` is empty, so the gap is visible before the first test run.
 
 ## Code shape
 
@@ -61,7 +61,7 @@ Each limit has a reason, so a writer can tell a real violation from a number the
 
 **Fan-out counts source files only.** Documentation keeps its hierarchy in the paths fixed above (`docs/`, `adr/`, `specs/<slug>/`, `reviews/<slug>/`), so a flat `adr/` directory is the convention working, not a violation. A flat *source* directory is the problem the limit exists for.
 
-**Why it reads better:** a reader meets the entry point first and decides whether to keep going; the helpers come after, because they only matter once the entry point has been read. `sdlc check` parses that order in Python, Go, JS/TS, Rust and Java/C#; for any other language, wire the stack's member-ordering rule under `commands`.
+**Why it reads better:** a reader meets the entry point first and decides whether to keep going; the helpers come after, because they only matter once the entry point has been read. `sdlc check` parses that order in Python, Go, JS/TS, Rust and Java/C#/Kotlin; for any other language, wire the stack's member-ordering rule under `commands`.
 
 | Instead of | Write |
 |---|---|

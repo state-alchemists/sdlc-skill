@@ -15,6 +15,7 @@ step "Validator regression tests"
 step "SDLC CLI checks, workflow, and zipapp tests"
 "${PYTHON}" tests/test_sdlc_checks.py
 "${PYTHON}" tests/test_sdlc_tooling.py
+"${PYTHON}" tests/test_sdlc_scan_scope.py
 "${PYTHON}" tests/test_sdlc_workflow.py
 "${PYTHON}" tests/test_sdlc_cli.py
 

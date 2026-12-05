@@ -45,6 +45,7 @@ Every command supports `--json` for outer AI agents (`zrb chat`, `agy`, `claude`
 
 | Command | What it enforces |
 |---|---|
+| `sdlc --version` | Prints the package version, or says the tree is an uninstalled checkout. |
 | `sdlc init [--dry-run] [--json]` | Copies missing `.sdlc/` scaffolding, refreshes validator, never overwrites `templates/` or `config.json`, detects stack/linters. |
 | `sdlc key claim <KEY> <slug>` | Atomically creates `.sdlc/keys/<KEY>` and rejects collisions. |
 | `sdlc check [--feature <slug>] [--strict] [--with-tests] [--json]` | Traceability, EARS, AC citations, configurable multi-language code-shape (`file-length`, `function-length`, `dir-fanout`, `doc-length`), S-I-D + A/HC/LC naming (`naming-*`), declaration order (`decl-order`), `Code Layout` + `Depends on` layering, import cycles, over-commenting, `.sdlc/ratchet.json`, and map/project gates. |
@@ -83,5 +84,5 @@ bin/test.sh
 ## Limitations
 
 - **Interactive approvals stay prompt-level** when invoked via chat skills; CLI mutations require explicit `--yes`.
-- **Semantic edge cases remain review-level:** configurable `naming.*` and `shape.*` gates catch structural/lexical S-I-D, A/HC/LC, declaration order, restating comments, layering, and cycles across Python, Go, JS/TS, Rust, and Java/C#; nuanced domain naming and subtle comment accuracy stay in `sdlc review`.
+- **Semantic edge cases remain review-level:** configurable `naming.*` and `shape.*` gates catch structural/lexical S-I-D, A/HC/LC, declaration order, restating comments, layering, and cycles across Python, Go, JS/TS, Rust, and Java/C#/Kotlin; nuanced domain naming and subtle comment accuracy stay in `sdlc review`.
 - **Specs are snapshots** updated explicitly via `/sdlc-quickfix` or `/sdlc-adopt`.

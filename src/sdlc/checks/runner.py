@@ -1,7 +1,7 @@
 """Unified deterministic check runner combining all SDLC, shape, naming, and project gates."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-001, CLI:REQ-002, CLI:REQ-003, CLI:REQ-004, CLI:REQ-005, CLI:REQ-006, CLI:NFR-001
+# IMPLEMENTS: CLI:REQ-001, CLI:REQ-002, CLI:REQ-003, CLI:REQ-004, CLI:REQ-005, CLI:REQ-006, CLI:NFR-001, TOOL:REQ-001, TOOL:REQ-002
 
 from __future__ import annotations
 
@@ -60,6 +60,7 @@ def run_checks(
     )
     if only_feature is None:
         check_rules_enforcement(root, report)
+        _report_lint_advice(root, engine_config.commands, report)
     if apply_ratchet_baseline and only_feature is None:
         apply_ratchet(root, report)
     if with_map_checkers:
@@ -152,7 +153,6 @@ def _run_configured_command_gates(
         report.add_command_gate(gate)
         if not gate.is_passing():
             report.add_error(label, "Command '%s' exited %d." % (cmd, gate.exit_code))
-    _report_lint_advice(root, commands, report)
 
 
 def _report_lint_advice(root: Path, commands: object, report: CheckReport) -> None:

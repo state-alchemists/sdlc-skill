@@ -20,7 +20,7 @@ Adopt a modular standalone CLI architecture with thin skills on top:
 
 ### Negative
 - Two surfaces (CLI + skills) must stay aligned via static prompt tests.
-- Declaration order and naming are checked by the engine's own parsers for Python, Go, JS/TS, Rust and Java/C#. Anything type-aware or cross-module still needs the stack's linter wired through `commands` (`@typescript-eslint/member-ordering`, `golangci-lint`), and a project that wires none is told which one it is missing.
+- Declaration order and naming are checked by the engine's own parsers for Python, Go, JS/TS, Rust and Java/C#/Kotlin. Anything type-aware or cross-module still needs the stack's linter wired through `commands` (`@typescript-eslint/member-ordering`, `golangci-lint`), and a project that wires none is told which one it is missing.
 
 ## Implements Rules
 - RULE-001 — Standard library only

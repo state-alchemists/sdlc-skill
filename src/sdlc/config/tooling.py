@@ -5,10 +5,16 @@
 
 from __future__ import annotations
 
+import fnmatch
+import os
 import shlex
 import shutil
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+SKIP_DIRECTORIES = frozenset(
+    {".git", ".hg", ".tox", ".venv", "build", "dist", "node_modules", "target", "venv", "vendor"}
+)
 
 LANGUAGE_TOOLING: Tuple[Dict[str, Any], ...] = (
     {
@@ -40,11 +46,26 @@ LANGUAGE_TOOLING: Tuple[Dict[str, Any], ...] = (
         "install": "rustup component add clippy",
     },
     {
+        "manifests": ("*.csproj", "*.sln"),
+        "language": "c#",
+        "linter": "dotnet format analyzers (CA1502, CA1505, IDE0011) + StyleCop.Analyzers",
+        "program": "dotnet",
+        "install": "ships with the .NET SDK — https://dot.net",
+    },
+    {
+        "manifests": ("*.kt",),
+        "language": "kotlin",
+        "linter": "detekt (ComplexMethod, LongMethod, Naming) + ktlint",
+        "program": "detekt",
+        "install": "add detekt to the Gradle build (gradle detekt)",
+    },
+    {
         "manifests": ("pom.xml", "build.gradle", "build.gradle.kts"),
         "language": "java",
         "linter": "checkstyle (DeclarationOrder / Sevntu) + ArchUnit",
         "program": "checkstyle",
         "install": "add the Checkstyle plugin to the build (mvn checkstyle:check, gradle checkstyleMain)",
+        "unless": ("*.kt",),
     },
 )
 
@@ -61,6 +82,9 @@ PROGRAM_INSTALL_HINTS: Dict[str, str] = {
     "golangci-lint": "brew install golangci-lint, or: go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest",
     "gofmt": "ships with the Go toolchain",
     "checkstyle": "add the Checkstyle plugin to the build (mvn checkstyle:check, gradle checkstyleMain)",
+    "detekt": "add detekt to the Gradle build (gradle detekt)",
+    "ktlint": "brew install ktlint, or: add ktlint to the Gradle build",
+    "dotnet": "ships with the .NET SDK — https://dot.net",
     "mvn": "ships with Maven",
     "gradle": "ships with Gradle",
     "cargo": "ships with Rust (rustup.rs)",
@@ -87,7 +111,7 @@ def get_tooling_recommendations(root: Path) -> List[Dict[str, str]]:
             "install": str(entry["install"]),
         }
         for entry in LANGUAGE_TOOLING
-        if _has_any_file(root, entry["manifests"])
+        if _is_detected(root, entry)
     ]
 
 
@@ -138,5 +162,27 @@ def _get_program_name(command: str) -> Optional[str]:
     return tokens[0]
 
 
-def _has_any_file(root: Path, manifests: Tuple[str, ...]) -> bool:
-    return any((root / name).is_file() for name in manifests)
+def _is_detected(root: Path, entry: Dict[str, Any]) -> bool:
+    if not _has_any_match(root, entry["manifests"]):
+        return False
+    unless = entry.get("unless", ())
+    return not unless or not _has_any_match(root, unless)
+
+
+def _has_any_match(root: Path, patterns: Tuple[str, ...]) -> bool:
+    return any(_has_matching_pattern(root, pattern) for pattern in patterns)
+
+
+def _has_matching_pattern(root: Path, pattern: str) -> bool:
+    if not any(mark in pattern for mark in "*?["):
+        return (root / pattern).is_file()
+    return _find_named_file(root, pattern.rsplit("/", 1)[-1]) is not None
+
+
+def _find_named_file(root: Path, name_pattern: str) -> Optional[str]:
+    for current, dirnames, filenames in os.walk(root):
+        dirnames[:] = [name for name in dirnames if name not in SKIP_DIRECTORIES]
+        for filename in filenames:
+            if fnmatch.fnmatchcase(filename, name_pattern):
+                return os.path.join(current, filename)
+    return None

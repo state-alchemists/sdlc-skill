@@ -15,7 +15,7 @@ Modular stdlib Python CLI (`src/sdlc/`) and pluggable headless agent harness wit
 - `REQ-007` (AC-014): WHEN `sdlc key claim` or `sdlc promote` runs, the engine SHALL atomically claim unique Feature Keys and deterministically promote `ADDED`/`MODIFIED`/`REMOVED` quickfix deltas into `spec.md` without renumbering IDs.
 - `REQ-008` (AC-015): WHEN `sdlc implement` executes an agent runner, the engine SHALL enforce `.sdlc/` immutability via tool permission policy or post-turn git-diff revert, retry failing checks up to 2 times, and guard against recursive nested agent calls via `SDLC_DEPTH`.
 - `REQ-009` (AC-015): WHEN `sdlc review` executes, the engine SHALL run deterministic verification first, invoke an isolated fresh-context agent runner, compute the verdict (`APPROVE`, `COMMENT`, or `REQUEST CHANGES`) deterministically in Python, and write a review report carrying `## Verification Evidence`.
-- `REQ-010` (AC-016): The CLI SHALL emit human text or `--json` output for every command with zero runtime framework dependencies.
+- `REQ-010` (AC-016): The CLI SHALL emit human text or `--json` output for every command, answer `--version` with the package name and version, and run with zero runtime framework dependencies.
 
 ## Non-Functional Requirements
 
@@ -79,6 +79,7 @@ See `.sdlc/requirements/entity-dictionary.md` — Specs, Requirements, Findings,
 | UT-008 | REQ-008 | `case_implement_workflow_reverts_sdlc_edits_retries_and_guards_depth` | mock runner that mutates `.sdlc/` then succeeds on retry | `.sdlc/` reverted, retry succeeds within cap, `SDLC_DEPTH` blocks recursion |
 | UT-009 | REQ-009 | `case_review_workflow_runs_checks_isolates_runner_and_maps_verdict` | mock fresh runner + failing/passing checks | verdict mapped deterministically in Python; report has `## Verification Evidence` |
 | UT-010 | REQ-010 | `case_cli_json_output_runs_with_stdlib_only` | `sdlc check --json` | valid JSON output with zero third-party or framework imports |
+| UT-011 | REQ-010 | `case_cli_reports_its_version` | `sdlc --version`, run from the source tree | exit 0 and a line starting `sdlc-skill ` |
 
 ### Integration Tests
 | ID | Req | Test Name | Setup | Assertion |

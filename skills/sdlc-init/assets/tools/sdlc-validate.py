@@ -69,7 +69,7 @@ FINDINGS (check id — severity)
 """
 
 # SPEC: .sdlc/specs/validator/spec.md
-# IMPLEMENTS: VAL:REQ-001, VAL:REQ-002, VAL:REQ-003, VAL:REQ-004, VAL:REQ-005, VAL:REQ-006, VAL:REQ-007, VAL:REQ-008, VAL:REQ-009, VAL:REQ-010, VAL:REQ-011, VAL:REQ-012, VAL:REQ-013, VAL:REQ-014, VAL:REQ-015, VAL:REQ-016, VAL:REQ-017, VAL:REQ-018, VAL:REQ-019, VAL:REQ-020, VAL:REQ-021, VAL:REQ-022, VAL:REQ-023, VAL:REQ-024, VAL:NFR-001
+# IMPLEMENTS: VAL:REQ-001, VAL:REQ-002, VAL:REQ-003, VAL:REQ-004, VAL:REQ-005, VAL:REQ-006, VAL:REQ-007, VAL:REQ-008, VAL:REQ-009, VAL:REQ-010, VAL:REQ-011, VAL:REQ-012, VAL:REQ-013, VAL:REQ-014, VAL:REQ-015, VAL:REQ-016, VAL:REQ-017, VAL:REQ-018, VAL:REQ-019, VAL:REQ-020, VAL:REQ-021, VAL:REQ-022, VAL:REQ-023, VAL:REQ-024, VAL:REQ-025, VAL:NFR-001
 
 import argparse
 import collections
@@ -94,6 +94,8 @@ SKIPPED_EXTENSIONS = set(
     ".png .jpg .jpeg .gif .pdf .zip .gz .tar .lock .ico .woff .woff2 .ttf .eot"
     " .mp4 .mp3 .bin .so .dll .dylib .class .jar .wasm .pyc".split()
 )
+# `pip install .` leaves these in the tree; a build artifact is never the project's source.
+DEFAULT_GENERATED_GLOBS = ["*.egg-info/*", "*.dist-info/*"]
 MAX_SCANNED_BYTES = 2 * 1024 * 1024
 
 # Never scanned. Documentation shows the tag format rather than claiming it;
@@ -557,7 +559,7 @@ def get_default_config():
             "test_path_fragments": list(DEFAULT_TEST_PATH_FRAGMENTS),
             "source_overrides": [],
             "test_overrides": [],
-            "generated_globs": [],
+            "generated_globs": list(DEFAULT_GENERATED_GLOBS),
             "vendored_globs": [],
         },
         "headings": {

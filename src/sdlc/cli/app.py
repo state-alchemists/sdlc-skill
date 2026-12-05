@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.metadata
 import sys
 from pathlib import Path
 from typing import List, Optional
@@ -39,6 +40,7 @@ def create_argument_parser() -> argparse.ArgumentParser:
         prog="sdlc",
         description="Deterministic SDLC engine for humans, AI coding agents, and CI.",
     )
+    parser.add_argument("--version", action="version", version=_get_cli_version())
     sub = parser.add_subparsers(dest="command")
     _add_check_parser(sub)
     _add_init_parser(sub)
@@ -231,3 +233,10 @@ def _handle_review(args: argparse.Namespace) -> int:
             % (result.slug, result.verdict, result.provenance, result.report_path or "none")
         )
     return result.exit_code
+
+
+def _get_cli_version() -> str:
+    try:
+        return "sdlc-skill %s" % importlib.metadata.version("sdlc-skill")
+    except importlib.metadata.PackageNotFoundError:
+        return "sdlc-skill (uninstalled source checkout)"
