@@ -33,6 +33,13 @@ LANGUAGE_TOOLING: Tuple[Dict[str, Any], ...] = (
         "install": "brew install golangci-lint, or: go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest",
     },
     {
+        "manifests": ("Cargo.toml",),
+        "language": "rust",
+        "linter": "clippy (clippy::too_many_lines, clippy::cognitive_complexity)",
+        "program": "cargo",
+        "install": "rustup component add clippy",
+    },
+    {
         "manifests": ("pom.xml", "build.gradle", "build.gradle.kts"),
         "language": "java",
         "linter": "checkstyle (DeclarationOrder / Sevntu) + ArchUnit",

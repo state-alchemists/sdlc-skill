@@ -37,18 +37,22 @@ def case_a_missing_tool_is_named_with_its_install_line():
 
 
 def case_a_detected_stack_without_a_lint_command_is_told_what_to_wire():
-    """A Go project with no lint command is told which linter to wire and how to install it."""
-    with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp)
-        _seed_minimal_project(root)
-        (root / "go.mod").write_text("module demo\n", encoding="utf-8")
-        report = run_checks(root, with_map_checkers=False, with_tests=True)
-        advice = [f for f in report.findings if f.check == "tooling"]
-        assert advice, report.findings
-        message = advice[0].message
-        assert "golangci-lint" in message, message
-        assert "go install" in message, message
-        assert report.get_exit_code(strict=True) == EXIT_CLEAN
+    """A Go or Rust project with no lint command is told which linter to wire and how to install it."""
+    for manifest, linter, install_line in (
+        ("go.mod", "golangci-lint", "go install"),
+        ("Cargo.toml", "clippy", "rustup component add clippy"),
+    ):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _seed_minimal_project(root)
+            (root / manifest).write_text("", encoding="utf-8")
+            report = run_checks(root, with_map_checkers=False, with_tests=True)
+            advice = [f for f in report.findings if f.check == "tooling"]
+            assert advice, (manifest, report.findings)
+            message = advice[0].message
+            assert linter in message, message
+            assert install_line in message, message
+            assert report.get_exit_code(strict=True) == EXIT_CLEAN
 
 
 if __name__ == "__main__":

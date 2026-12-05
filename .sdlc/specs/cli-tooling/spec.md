@@ -52,7 +52,7 @@ None — programs, hints and languages are strings, not domain entities.
 | ID | Req | Test Name | Input | Expected |
 |----|-----|-----------|-------|----------|
 | UT-001 | REQ-001 | `case_a_missing_tool_is_named_with_its_install_line` | `commands.lint` naming a program that is not installed | one `tool-missing` error names the program and the install line |
-| UT-002 | REQ-001 | `case_a_detected_stack_without_a_lint_command_is_told_what_to_wire` | `go.mod` present, no `commands.lint` | INFO recommends golangci-lint and its install line |
+| UT-002 | REQ-001 | `case_a_detected_stack_without_a_lint_command_is_told_what_to_wire` | `go.mod`, then `Cargo.toml`, and no `commands.lint` | INFO names golangci-lint or clippy with its install line |
 
 ### Integration Tests
 N/A — the CLI surface is covered by `tests/test_sdlc_cli.py`.
