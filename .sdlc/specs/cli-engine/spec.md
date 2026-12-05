@@ -82,6 +82,7 @@ See `.sdlc/requirements/entity-dictionary.md` — Specs, Requirements, Findings,
 | UT-009 | REQ-009 | `case_review_workflow_runs_checks_isolates_runner_and_maps_verdict` | mock fresh runner + failing/passing checks | verdict mapped deterministically in Python; report has `## Verification Evidence` |
 | UT-010 | REQ-010 | `case_cli_json_output_runs_with_stdlib_only` | `sdlc check --json` | valid JSON output with zero third-party or framework imports |
 | UT-011 | REQ-010 | `case_cli_reports_its_version` | `sdlc --version`, run from the source tree | exit 0 and a line starting `sdlc-skill ` |
+| UT-012 | REQ-001 | `case_a_file_with_a_nul_byte_is_skipped_not_fatal` | Python source holding a NUL byte with shape checks on | the gate returns its documented exit code instead of a traceback |
 
 ### Integration Tests
 | ID | Req | Test Name | Setup | Assertion |
