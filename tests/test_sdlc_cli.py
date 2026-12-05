@@ -22,6 +22,7 @@ sys.path.insert(0, str(REPO_ROOT / "tests"))
 
 from harness import run_cases
 from sdlc.checks.finding import CheckReport
+from sdlc.cli.app import main
 from sdlc.cli.formatters import format_check_report_text
 from sdlc.traceability.base import Report as TraceabilityReport
 from sdlc.traceability.base import emit_text_report
@@ -139,6 +140,25 @@ def case_validate_text_groups_info_findings_until_verbose():
     with contextlib.redirect_stdout(verbose):
         emit_text_report(report, verbose=True)
     assert "first" in verbose.getvalue() and "second" in verbose.getvalue()
+
+
+def case_ratchet_refuses_when_errors_remain():
+    """A baseline is for inherited warnings, not for an untraced requirement."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        spec = root / ".sdlc" / "specs" / "demo" / "spec.md"
+        spec.parent.mkdir(parents=True)
+        spec.write_text(
+            "# Feature Spec: Demo\n\n**Feature Key:** DEMO\n\n## Requirements\n"
+            "- `REQ-001`: The system SHALL respond cleanly.\n\n## Test Plan\n"
+            "### Unit Tests\n| ID | Req | Test Name | Input | Expected |\n"
+            "|----|-----|-----------|-------|----------|\n"
+            "| UT-001 | REQ-001 | test_demo | x | ok |\n",
+            encoding="utf-8",
+        )
+        code = main(["ratchet", "update", "--root", str(root)])
+        assert code == 2
+        assert not (root / ".sdlc" / "ratchet.json").exists()
 
 
 def _simulate_installed_package(tmp):

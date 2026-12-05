@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — comments that excuse, and a ratchet that refuses
+
+### Changed
+- `comment-excuse` scans C-style block comments (`/* ... */`, including multi-line) as well as `#` and `//` lines; the same phrase in a `constraint` block is still silent.
+- `sdlc ratchet update` refuses to write `.sdlc/ratchet.json` while the run has errors, so an untraced requirement is never frozen into a baseline. A warning-only run still writes.
+
 ## Unreleased — quieter gate output
 
 A clean run on this repository printed 33 INFO lines, mostly one per exempted requirement and one per suppressed legacy file — the noise the product doc warns gets a gate switched off.

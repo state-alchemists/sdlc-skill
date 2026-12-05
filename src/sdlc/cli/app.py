@@ -241,6 +241,11 @@ def _handle_promote(args: argparse.Namespace) -> int:
 def _handle_ratchet_update(args: argparse.Namespace) -> int:
     root = Path(args.root).resolve()
     report = run_checks(root, apply_ratchet_baseline=False, with_map_checkers=False)
+    counts = report.get_counts()
+    if counts["errors"]:
+        message = "Refusing to record a baseline: %d error(s) remain; fix them first."
+        print(message % counts["errors"], file=sys.stderr)
+        return EXIT_ERRORS
     counts = write_ratchet_baseline(root, report)
     if args.as_json:
         print(format_json_payload({"counts": counts}))

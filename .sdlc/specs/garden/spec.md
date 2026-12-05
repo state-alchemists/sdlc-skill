@@ -11,7 +11,7 @@ A recorded correction becomes a check. A weed is one anti-pattern that a reviewe
 - `REQ-003` (AC-014): WHEN `sdlc weed close <id>` runs, the CLI SHALL mark that weed `pruned`, record the closing date, and keep the record.
 - `REQ-004` (AC-014): WHEN `sdlc weed list` runs, the CLI SHALL print each weed's id, status, gate, and evidence, filterable by status, as text or `--json`.
 - `REQ-005` (AC-014): WHEN `sdlc check` runs over the whole project and `.sdlc/weeds.json` exists, the engine SHALL report `garden-debt` INFO with the number of open weeds.
-- `REQ-006` (AC-014): WHERE `shape.check_excuse_comments` is enabled, IF a non-tag comment contains an excuse phrase (`for now`, `temporary`, `workaround`, `should be fine`, `probably`, `in theory`), THEN the engine SHALL report `comment-excuse` at the configured severity.
+- `REQ-006` (AC-014): WHERE `shape.check_excuse_comments` is enabled, IF a non-tag comment (line or block) contains an excuse phrase (`for now`, `temporary`, `workaround`, `should be fine`, `probably`, `in theory`), THEN the engine SHALL report `comment-excuse` at the configured severity.
 
 ## Code Layout
 

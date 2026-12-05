@@ -121,6 +121,25 @@ def case_comment_excuse_is_flagged_and_a_constraint_is_not():
         assert not any(item.check == "comment-excuse" for item in safe_report.findings)
 
 
+def case_block_comment_excuse_is_flagged_and_a_constraint_is_not():
+    """A C-style block comment is still a comment; an excuse in it counts."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _write(root, "src/app.js", "/* for now, patch the queue */\nconst value = 1;\n")
+        config, errors = parse_engine_config(
+            {"shape": {"enabled": True, "check_excuse_comments": True}}
+        )
+        assert not errors
+        report = CheckReport()
+        check_excuse_comments(root, config, ["src/app.js"], report)
+        assert any(item.check == "comment-excuse" for item in report.findings)
+
+        _write(root, "src/safe.js", "/* Retry cap is two; the loop cannot spin. */\n")
+        safe = CheckReport()
+        check_excuse_comments(root, config, ["src/safe.js"], safe)
+        assert not any(item.check == "comment-excuse" for item in safe.findings)
+
+
 def _write(root, relative_path, content):
     """Write one file under `root`, creating its parent directories."""
     path = Path(root) / relative_path
