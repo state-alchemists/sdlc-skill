@@ -28,8 +28,9 @@ def case_check_combines_traceability_shape_order_and_map_checkers():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         _seed_minimal_project(root)
-        (root / "map.json").write_text('{"checkers": []}\n', encoding="utf-8")
-        scripts_dir = root / "scripts"
+        (root / ".sdlc" / "map").mkdir(parents=True)
+        (root / ".sdlc" / "map" / "map.json").write_text('{"checkers": []}\n', encoding="utf-8")
+        scripts_dir = root / ".sdlc" / "map" / "scripts"
         scripts_dir.mkdir()
         (scripts_dir / "run_checkers.py").write_text(
             "import sys\nprint('ok')\nsys.exit(0)\n", encoding="utf-8"

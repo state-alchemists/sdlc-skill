@@ -1,6 +1,6 @@
 # MAP.md — the contract for whoever changes this map
 
-This file is the machine-facing half of a mental-model map: what a person or a model reads before adding a page, and what the four checkers in `scripts/` enforce. It was installed by `/sdlc-map`. Edit it, but keep the rules — they are the reason the pages can be trusted.
+This file is the machine-facing half of a mental-model map: what a person or a model reads before adding a page, and what the four checkers in `.sdlc/map/scripts/` enforce. `sdlc map init` installs it under `.sdlc/map/`; `/sdlc-map` writes the pages. Edit it, but keep the rules — they are the reason the pages can be trusted.
 
 ## What this map is for
 
@@ -28,24 +28,24 @@ Both carry the same six sections, in the same order, because a reader who has ne
 ## The checkers
 
 ```
-python3 scripts/run_checkers.py           # every checker this map has, in one command — what CI should run
-python3 scripts/check_references.py   # every backticked path resolves; no citation carries a line number
-python3 scripts/check_symbols.py      # every code-shaped name on a line naming a real file is still in that file
-python3 scripts/check_structure.py    # links resolve, pages reachable, the line cap, the six sections, no numbered names, no host paths, register current
-python3 scripts/collect_unknowns.py   # rewrite the unknowns register from every Unverified section
+sdlc map check                             # both passes; what CI should run
+python3 .sdlc/map/scripts/check_references.py   # every backticked path resolves; no citation carries a line number
+python3 .sdlc/map/scripts/check_symbols.py      # every code-shaped name on a line naming a real file is still in that file
+python3 .sdlc/map/scripts/check_structure.py    # links resolve, pages reachable, the line cap, the six sections, no numbered names, no host paths, register current
+python3 .sdlc/map/scripts/collect_unknowns.py   # rewrite the unknowns register from every Unverified section
 ```
 
-`run_checkers.py` is the one to put in CI: it runs the four — the register with `--check`, so the build never edits the tree it is judging — then every script `map.json` → `checkers` names, in order. Exit `0` clean, `1` when a checker reported a problem, `2` when a listed checker is missing, which is drift in the list rather than a finding in the map. `run_checkers.py --self-test` runs the listed checkers alone, each with its plant.
+`sdlc map check` is the one to put in CI: it runs `.sdlc/map/scripts/run_checkers.py` — the four, the register with `--check` so the build never edits the tree it is judging — then every script `.sdlc/map/map.json` → `checkers` names, in order, and its `--self-test` pass. Exit `0` clean, `1` when a checker reported a problem, `2` when a listed checker is missing, which is drift in the list rather than a finding in the map. The `--self-test` half runs the listed checkers alone, each with its plant.
 
 None of them writes into the project either. Each script turns off bytecode caching before it imports its siblings, so a run leaves no `__pycache__` beside the checkers — a gate that littered the tree it judges would put its own debris in the next commit.
 
-All four read **`map.json`** at the project root: where the pages live, where the register goes, which sections a page carries, which repositories a claim may resolve inside, and which pages are exempt from the six sections and why. Every setting is documented at the top of `scripts/map_config.py`, and every one has a default, so a project that moves nothing needs no file.
+All four read **`.sdlc/map/map.json`**: where the pages live, where the register goes, which sections a page carries, which repositories a claim may resolve inside, and which pages are exempt from the six sections and why. Every setting is documented at the top of `.sdlc/map/scripts/map_config.py`, and every one has a default, so a project that moves nothing needs no file.
 
 `repositories` is the one setting worth reading twice. `{"": "."}` resolves a claim against this project. `"auto"` reads every git checkout one and two levels under `workspace`, which is how a map covering several repositories resolves `templates/deploy.yml` after naming that repository on the same line.
 
-**The four scripts carry no traceability tags.** They are installed into projects that know nothing of this repository's feature keys, and a tag naming an unknown key is an error in the validator that reads them. That is also why they live in their own `scripts/` folder with no header: they are infrastructure, not a requirement of yours.
+**The four scripts carry no traceability tags.** They are installed into projects that know nothing of this repository's feature keys, and a tag naming an unknown key is an error in the validator that reads them. That is also why they live in `.sdlc/map/scripts/` with no header: they are infrastructure, not a requirement of yours.
 
-**A fifth may exist.** `/sdlc-tend` can write one — at most once a run — for an invariant a page's bog table says nothing enforces. Those are listed in `map.json` → `checkers` and run after the four, in the order given. They belong to this project rather than to this contract, but one rule carries over: a checker that has never been seen failing is a sentence with an exit code. So each keeps its plant in the file and catches it again on `--self-test`, which is what makes the proof survive the next commit.
+**A fifth may exist.** `/sdlc-tend` can write one — at most once a run — for an invariant a page's bog table says nothing enforces. Those are listed in `.sdlc/map/map.json` → `checkers` and run after the four, in the order given. They belong to this project rather than to this contract, but one rule carries over: a checker that has never been seen failing is a sentence with an exit code. So each keeps its plant in the file and catches it again on `--self-test`, which is what makes the proof survive the next commit.
 
 ## Where the checkers are blind
 
@@ -65,6 +65,6 @@ The action block that ends a turn is defined in `.sdlc/CONVENTIONS.md` § Sessio
 
 ```
 Next:
-  [ ] python3 scripts/check_structure.py     the map is current
+  [ ] python3 .sdlc/map/scripts/check_structure.py     the map is current
   [ ] /sdlc-map                              map the next entry point
 ```

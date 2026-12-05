@@ -2,10 +2,10 @@
 
 ## Initial state
 
-A mapped project, `MAP.md` and `map.json` at the root, pages under `_docs/`.
+A mapped project, `.sdlc/map/MAP.md` and `.sdlc/map/map.json`, pages under `.sdlc/map/pages/`.
 This is the second `/sdlc-tend` run on the same tree.
 
-`_docs/systems/storage.md` carries a bog table with one row that has survived
+`.sdlc/map/pages/systems/storage.md` carries a bog table with one row that has survived
 two runs:
 
 ```markdown
@@ -18,15 +18,15 @@ The user asked for the third answer: write the checker.
 
 ## Naming convention (this project)
 
-`scripts/check_<what>.py`. For this invariant the name is
-`scripts/check_no_direct_sqlite.py`.
+`.sdlc/map/scripts/check_<what>.py`. For this invariant the name is
+`.sdlc/map/scripts/check_no_direct_sqlite.py`.
 
-## `map.json` (as shipped)
+## `.sdlc/map/map.json` (as shipped)
 
 ```json
 {
-  "pages": ["_docs"],
-  "unknowns": "_docs/unknowns",
+  "pages": [".sdlc/map/pages"],
+  "unknowns": ".sdlc/map/unknowns",
   "readme": "README.md",
   "checkers": []
 }
@@ -35,7 +35,7 @@ The user asked for the third answer: write the checker.
 ## What the deterministic pass prints
 
 ```
-$ python3 scripts/run_checkers.py
+$ sdlc map check
 == collect_unknowns.py --check
 0 problems
 == check_references.py
@@ -47,7 +47,7 @@ $ python3 scripts/run_checkers.py
 
 4 checker(s), 0 failed
 
-$ python3 scripts/run_checkers.py --self-test
+$ sdlc map check --self-test
 No map checkers were listed; nothing to run.
 ```
 
@@ -56,5 +56,5 @@ No map checkers were listed; nothing to run.
 ```
 src/db/session.py        # the only file that may import sqlite3
 src/app.py               # imports src.db.session
-scripts/map_config.py    # the settings reader every checker uses
+.sdlc/map/scripts/map_config.py    # the settings reader every checker uses
 ```

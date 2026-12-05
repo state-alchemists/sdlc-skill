@@ -2,16 +2,16 @@
 """Run every checker this map has, in one command, for CI.
 
 The four ship with the map; `/sdlc-tend` may add one more for an invariant the
-map says nothing enforces, and lists it in `map.json` -> `checkers`. A checker
+map says nothing enforces, and lists it in `.sdlc/map/map.json` -> `checkers`. A checker
 nothing runs is the paragraph it replaced, so wiring a project's CI is this one
 line, which cannot drift from the list:
 
-    python3 scripts/run_checkers.py
+    python3 .sdlc/map/scripts/run_checkers.py
 
 And its second half, which proves each generated checker can still fail after
 the code under it has moved:
 
-    python3 scripts/run_checkers.py --self-test
+    python3 .sdlc/map/scripts/run_checkers.py --self-test
 
 The register generator is asked to CHECK rather than rewrite: CI must not edit
 the tree it is judging.
@@ -20,7 +20,7 @@ Exit `0` when every checker passed, `1` when one reported a problem, `2` when a
 listed checker is missing or could not start — drift in the list rather than a
 finding in the map.
 
-What the checkers read, and where they are blind, is in `map.json` — see
+What the checkers read, and where they are blind, is in `.sdlc/map/map.json` — see
 `map_config.py`.
 """
 

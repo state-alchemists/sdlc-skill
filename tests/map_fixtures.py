@@ -14,13 +14,13 @@ import tempfile
 from pathlib import Path
 
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
-SCRIPTS = REPOSITORY_ROOT / "skills" / "sdlc-map" / "assets" / "scripts"
+SCRIPTS = REPOSITORY_ROOT / "src" / "sdlc" / "assets" / "map" / "scripts"
 CHECKERS = ("check_references.py", "check_symbols.py", "check_structure.py", "collect_unknowns.py")
 GENERATOR = "collect_unknowns.py"
 
 FRONT = """# Demo
 
-A project nobody has mapped. The map starts at [_docs/systems/thing.md](_docs/systems/thing.md).
+A project nobody has mapped. The map starts at [.sdlc/map/pages/systems/thing.md](.sdlc/map/pages/systems/thing.md).
 """
 
 SOURCE = """def load_config(path):
@@ -77,15 +77,15 @@ def build_project(settings=None) -> Path:
     project = Path(tempfile.mkdtemp(prefix="sdlc-map-"))
     shutil.copytree(
         str(SCRIPTS),
-        str(project / "scripts"),
+        str(project / ".sdlc" / "map" / "scripts"),
         ignore=shutil.ignore_patterns("__pycache__"),
     )
     if settings is not None:
-        (project / "map.json").write_text(json.dumps(settings), encoding="utf-8")
+        (project / ".sdlc" / "map" / "map.json").write_text(json.dumps(settings), encoding="utf-8")
     (project / "README.md").write_text(FRONT, encoding="utf-8")
     (project / "src").mkdir()
     (project / "src" / "app.py").write_text(SOURCE, encoding="utf-8")
-    page = project / "_docs" / "systems" / "thing.md"
+    page = project / ".sdlc" / "map" / "pages" / "systems" / "thing.md"
     page.parent.mkdir(parents=True)
     page.write_text(PAGE, encoding="utf-8")
     return project
@@ -94,7 +94,7 @@ def build_project(settings=None) -> Path:
 def run(project: Path, script: str, *arguments: str):
     """Run one checker inside the project, and return (exit code, its output)."""
     result = subprocess.run(
-        [sys.executable, str(project / "scripts" / script)] + list(arguments),
+        [sys.executable, str(project / ".sdlc" / "map" / "scripts" / script)] + list(arguments),
         cwd=str(project),
         capture_output=True,
         text=True,

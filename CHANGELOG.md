@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased — the map lives under `.sdlc/`
+
+The map was the last artifact tree outside `.sdlc/`: `MAP.md`, `map.json`, `_docs/` and `scripts/` sat at the project root, and the bundle that installed them lived outside the package. This finishes the move.
+
+### Added
+- `sdlc map init [--root] [--dry-run] [--json]` installs `.sdlc/map/{MAP.md,map.json,templates/,scripts/}` from the package and never overwrites.
+- `sdlc map check [--json]` runs `.sdlc/map/scripts/run_checkers.py` and its `--self-test` pass, returning the worst exit.
+- `sdlc check` picks the map gates up from `.sdlc/map/`.
+- A `MAP` feature spec with five requirements and five regression cases.
+
+### Changed
+- The map bundle ships as package data under `src/sdlc/assets/map/`; the skills call `sdlc map init` and `sdlc map check` instead of copying files.
+- `map.json`, the pages root, and the unknowns register default to `.sdlc/map/`.
+- `CONVENTIONS.md` § Map pages, `MAP.md`, the `sdlc-map` / `sdlc-tend` skills, the map fixtures, and the golden evals all name the new paths.
+
+### Migration
+- In a mapped project, move the old tree once: `mkdir -p .sdlc/map && git mv MAP.md map.json scripts _docs .sdlc/map/`, then move the pages to `.sdlc/map/pages/` and set `"pages": [".sdlc/map/pages"]` and `"unknowns": ".sdlc/map/unknowns"` in `.sdlc/map/map.json`.
+
 ## Unreleased — the garden register
 
 A comment is where an agent justifies not fixing the code. This adds the two deterministic halves of the gardening loop: a place to record a correction that must become a check, and a gate that refuses the excuse.

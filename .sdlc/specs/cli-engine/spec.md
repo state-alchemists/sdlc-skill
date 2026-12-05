@@ -6,7 +6,7 @@ Modular stdlib Python CLI (`src/sdlc/`) and pluggable headless agent harness wit
 
 ## Requirements
 
-- `REQ-001` (AC-014): WHEN `sdlc check` runs, the engine SHALL execute traceability validation, shape checks, Python declaration-order checks, `Code Layout` checks, prose-rule audit, and any configured map checkers (`scripts/run_checkers.py`), returning exit code 0 when clean, 1 on warnings under `--strict`, and 2 on errors.
+- `REQ-001` (AC-014): WHEN `sdlc check` runs, the engine SHALL execute traceability validation, shape checks, Python declaration-order checks, `Code Layout` checks, prose-rule audit, and any configured map checkers (`.sdlc/map/scripts/run_checkers.py`), returning exit code 0 when clean, 1 on warnings under `--strict`, and 2 on errors.
 - `REQ-002` (AC-014): WHERE `shape` limits are configured, IF a scanned file exceeds `max_file_lines`, a directory exceeds `max_files_per_directory`, a file implements more than `max_requirements_per_file` requirements, a spec exceeds `max_requirements_per_spec`, or an SDLC document exceeds `max_document_lines`, THEN the engine SHALL report the matching shape warning unless matched by `shape.allow` with a non-empty reason.
 - `REQ-003` (AC-014): WHERE `shape.public_above_private` or `naming` rules are enabled, IF a Python, Go, JS/TS, Rust, or Java/C# source file violates declaration ordering or configurable S-I-D and A/HC/LC naming rules, THEN the engine SHALL report the matching `decl-order` or `naming-*` finding at the configured severity.
 - `REQ-004` (AC-014): WHERE a spec declares a `## Code Layout` table, IF a declared path is missing or a tagged source file for that feature sits outside every declared path, THEN the engine SHALL report a `layout-missing` or `layout-undeclared` warning.
@@ -29,14 +29,14 @@ Modular stdlib Python CLI (`src/sdlc/`) and pluggable headless agent harness wit
 |------|------|------------|
 | `src/sdlc/__init__.py` | Package facade and version | stdlib |
 | `src/sdlc/__main__.py` | `python -m sdlc` entry point | `cli/` |
-| `src/sdlc/assets/` | The one copy of everything `sdlc init` installs: templates, `CONVENTIONS.md`, `ANNOTATION.md`, `config.json` | stdlib |
+| `src/sdlc/assets/` | The one copy of everything `sdlc init` and `sdlc map init` install: templates, `CONVENTIONS.md`, `ANNOTATION.md`, `config.json`, and the map bundle | stdlib |
 | `src/sdlc/traceability/` | Traceability, EARS, ID-hygiene and coverage engine behind `sdlc validate` | stdlib |
 | `src/sdlc/config/` | Config schema, defaults, stack/linter discovery | stdlib |
 | `src/sdlc/artifacts/` | Spec layout, Feature Key claims, rules parsing, delta promotion | `config/` |
 | `src/sdlc/checks/` | Deterministic gates: shape, multi-language declaration order and naming, rules audit, ratchet, traceability adapter, unified runner | `config/`, `artifacts/`, `traceability/` |
 | `src/sdlc/agents/` | `AnyAgentRunner` contract and headless CLI subprocess runner (`zrb`, `claude`, `codex`, `agy`) | `config/` |
 | `src/sdlc/workflow/` | Deterministic `init`, `implement`, and `review` orchestrators | `config/`, `checks/`, `artifacts/`, `agents/`, `traceability/` |
-| `src/sdlc/cli/` | Argument parsing, text/JSON formatting, exit-code dispatch | `config/`, `checks/`, `artifacts/`, `workflow/`, `traceability/`, `garden/` |
+| `src/sdlc/cli/` | Argument parsing, text/JSON formatting, exit-code dispatch | `config/`, `checks/`, `artifacts/`, `workflow/`, `traceability/`, `garden/`, `map/` |
 
 ## API Surface
 

@@ -74,7 +74,7 @@ Nine thin routers. They keep the interviews, approvals and judgement calls; ever
 | `sdlc-review` | Deterministic pass, then an isolated reviewer; verdict mapped in Python ([ADR-008](adr/ADR-008-rule-mapped-verdicts-and-review-independence.md)) | `spec.md`, rules, ADRs, `sdlc review` |
 | `sdlc-quickfix` | `ADDED/MODIFIED/REMOVED` delta, implemented and promoted into `spec.md` | `spec.md`, `sdlc promote` |
 | `sdlc-adopt` | Relocates legacy artifacts, reverse-engineers specs, annotates code ([ADR-010](adr/ADR-010-legacy-detection-by-content.md)) | Asset bundle, `sdlc-init` phases |
-| `sdlc-map` | Maps unfamiliar code, one page per system; installs drift checkers | `MAP.md`, `map.json` |
+| `sdlc-map` | Maps unfamiliar code, one page per system; installs drift checkers | `sdlc map init`, `.sdlc/map/` |
 | `sdlc-tend` | Re-runs the map checkers, triages drift, writes at most one `PLANT`-tested checker | `sdlc-map` outputs |
 
 ### Package
@@ -88,6 +88,7 @@ Nine thin routers. They keep the interviews, approvals and judgement calls; ever
 | Artifacts | `artifacts/` | Spec layout, Feature Key claims, rules parsing, quickfix promotion, symbol parsing |
 | Workflows | `workflow/` | Deterministic `init`, `implement` and `review` orchestrators |
 | Garden | `garden/` | Weed register, open-debt summary, and the `sdlc weed` store |
+| Map | `map/` | Installing the map bundle under `.sdlc/map/` |
 | Agents | `agents/` | `AnyAgentRunner` contract and the headless subprocess runner |
 | Assets | `assets/` | The one copy of templates, `CONVENTIONS.md`, `ANNOTATION.md`, `config.json` |
 

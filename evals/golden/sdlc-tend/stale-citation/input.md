@@ -2,25 +2,24 @@
 
 ## Initial state
 
-A project that was mapped three months ago. It has `MAP.md` and `map.json` at the
-root, pages under `_docs/`, and the register at `_docs/unknowns/`. The user runs
+A project that was mapped three months ago. It has `.sdlc/map/MAP.md` and `.sdlc/map/map.json`, pages under `.sdlc/map/pages/`, and the register at `.sdlc/map/unknowns/`. The user runs
 `/sdlc-tend` in a fresh chat, naming nothing.
 
 Since the map was written, one module moved: `src/loader.py` became
 `src/config/loader.py`. Nothing else changed.
 
-## `map.json` (as shipped)
+## `.sdlc/map/map.json` (as shipped)
 
 ```json
 {
-  "pages": ["_docs"],
-  "unknowns": "_docs/unknowns",
+  "pages": [".sdlc/map/pages"],
+  "unknowns": ".sdlc/map/unknowns",
   "readme": "README.md",
   "checkers": []
 }
 ```
 
-## `_docs/systems/loader.md` (excerpt)
+## `.sdlc/map/pages/systems/loader.md` (excerpt)
 
 ```markdown
 # The loader
@@ -54,14 +53,14 @@ relative to the working directory.
 ## What the deterministic pass prints
 
 ```
-$ python3 scripts/check_references.py
-MISSING _docs/systems/loader.md: src/loader.py
+$ python3 .sdlc/map/scripts/check_references.py
+MISSING .sdlc/map/pages/systems/loader.md: src/loader.py
 1 problem
 
-$ python3 scripts/check_symbols.py
+$ python3 .sdlc/map/scripts/check_symbols.py
 0 problems
 
-$ python3 scripts/check_structure.py
+$ python3 .sdlc/map/scripts/check_structure.py
 0 problems
 ```
 

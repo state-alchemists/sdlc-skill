@@ -16,4 +16,12 @@ sdlc = "sdlc.cli.app:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 [tool.setuptools.package-data]
-sdlc = ["assets/*.md", "assets/*.json", "assets/templates/*.md"]
+sdlc = [
+    "assets/*.md",
+    "assets/*.json",
+    "assets/templates/*.md",
+    "assets/map/*.md",
+    "assets/map/*.json",
+    "assets/map/templates/*.md",
+    "assets/map/scripts/*.py",
+]

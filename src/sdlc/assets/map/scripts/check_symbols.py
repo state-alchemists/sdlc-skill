@@ -17,7 +17,7 @@ A miss is not always a defect: an environment variable set by a template, or a
 name the page is quoting from a decision record, will not be in the file. Read
 each one before changing a page.
 
-Which files a claim resolves inside is in `map.json` — see `map_config.py`.
+Which files a claim resolves inside is in `.sdlc/map/map.json` — see `map_config.py`.
 """
 
 from __future__ import annotations
