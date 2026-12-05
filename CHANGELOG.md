@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — split the traceability regression suite
+
+`tests/test_sdlc_validate.py` was 1,812 lines and exempted from the file-length gate. It is now a 54-line runner over `tests/traceability_cases/`: nine subject files of 87-253 lines plus shared fixtures, so a failing area is one file to open instead of a scroll.
+
+### Changed
+- Cases are grouped by subject: skipped/retired, keys and scope, layouts/ACs/exit codes, file roles and comments, config and EARS, spec parsing and headings, comment detection and the ramp, fences and IaC, functional exemptions.
+- `tests/traceability_cases/helpers.py` holds the fixtures the cases share; `tests/test_sdlc_validate.py` keeps the single `COVERS:` header and runs every case in order.
+- `bin/test.sh` still has one line and one entry point.
+
+### Removed
+- The `tests/test_sdlc_validate.py` exemption from `.sdlc/config.json`. The gate reports 0 warnings with no engine or test-file exemption.
+
 ## Unreleased — split the traceability engine
 
 `src/sdlc/validate.py` was 1,929 lines: the shape gate flagged it, and the only way to pass was a file-name exemption. It is now a package of ten modules, each under 300 lines and one concern each.
