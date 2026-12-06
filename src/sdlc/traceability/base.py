@@ -21,8 +21,9 @@ TraceabilityTag = collections.namedtuple(
 
 
 SKIPPED_DIRECTORIES = set(
-    ".git .sdlc node_modules dist build __pycache__ .venv venv .mypy_cache"
-    " .pytest_cache target .next coverage .tox".split()
+    ".git .sdlc node_modules vendor third_party dist build __pycache__ .venv venv"
+    " .mypy_cache .pytest_cache target .next .nuxt .svelte-kit .turbo coverage"
+    " htmlcov .tox .terraform .gradle .cache .idea .vscode Pods DerivedData".split()
 )
 
 

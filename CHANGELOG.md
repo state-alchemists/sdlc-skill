@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — skip vendored and brownfield tool directories by default
+
+`ANNOTATION.md` documented `vendor/` and `third_party/` as skipped, but `SKIPPED_DIRECTORIES` in `sdlc.traceability.base` omitted them alongside common build/IDE caches (`.terraform`, `.gradle`, `.idea`, `.vscode`, `.cache`, `Pods`, `DerivedData`, `.nuxt`, `.svelte-kit`, `.turbo`, `htmlcov`).
+
+### Fixed
+- Added those directories to `SKIPPED_DIRECTORIES` (still overridable via `scan.scan_directories`).
+
 ## Unreleased — the skills ship inside the package, and `sdlc install` puts them there
 
 `pip install sdlc-skill` now carries the nine skills, so installing them no longer needs a checkout of this repository. `sdlc install --harness claude` copies them into a harness's skills directory, with the same flags the shell script had.
