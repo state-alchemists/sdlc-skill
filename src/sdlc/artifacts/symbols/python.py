@@ -17,7 +17,7 @@ def parse_symbols(source: str, filename: str = "") -> ParsedFileSymbols:
         tree = ast.parse(source, filename=filename)
     except (SyntaxError, ValueError):
         # `ast.parse` raises ValueError, not SyntaxError, when the text holds a NUL byte.
-        return ParsedFileSymbols(language="python")
+        return ParsedFileSymbols(language="python", parser_backend="ast")
     exported = _get_module_all(tree)
     functions: List[FunctionSymbol] = []
     for node in tree.body:
@@ -31,6 +31,7 @@ def parse_symbols(source: str, filename: str = "") -> ParsedFileSymbols:
         names=_get_name_symbols(tree),
         imports=_get_imports(tree),
         exported_names=exported,
+        parser_backend="ast",
     )
 
 

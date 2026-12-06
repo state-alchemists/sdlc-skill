@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — optional Tree-sitter AST backend (`sdlc-skill[ast]`)
+
+Non-Python symbol extraction previously relied solely on single-line regex and brace-counting heuristics, missing multi-line signatures and tripping on braces inside template literals or block comments.
+
+### Added
+- Optional `[ast]` extra in `pyproject.toml` (`tree-sitter`, `tree-sitter-language-pack`) while keeping core `dependencies = []` (RULE-001).
+- Lazy Tree-sitter CST/AST loader and symbol extractor (`src/sdlc/artifacts/symbols/treesitter/`) for JS/TS, Go, Rust, Java, C#, and Kotlin, with automatic fallback to built-in heuristic parsers when uninstalled.
+- Whole-project `sdlc check` emits one `ast-backend` INFO finding recommending `sdlc-skill[ast]` whenever non-Python files fall back to regex heuristics.
+
 ## Unreleased — the skills ship inside the package, and `sdlc install` puts them there
 
 `pip install sdlc-skill` now carries the nine skills, so installing them no longer needs a checkout of this repository. `sdlc install --harness claude` copies them into a harness's skills directory, with the same flags the shell script had.

@@ -1,7 +1,7 @@
 """What each recommended external tool is called, and how a machine installs it."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: TOOL:REQ-001, TOOL:NFR-001
+# IMPLEMENTS: TOOL:REQ-001, TOOL:NFR-001, AST:REQ-004
 
 from __future__ import annotations
 
@@ -141,6 +141,15 @@ def describe_lint_advice(recommendation: Dict[str, str]) -> str:
         recommendation["language"],
         recommendation["linter"],
         recommendation["install"],
+    )
+
+
+def describe_ast_backend_advice(languages: List[str]) -> str:
+    """Return the sentence recommending optional `sdlc-skill[ast]` for non-Python files."""
+    return (
+        "Non-Python files (%s) parsed with regex heuristics; install optional AST "
+        "support with: pip install 'sdlc-skill[ast]' (or pipx inject sdlc-skill "
+        "tree-sitter tree-sitter-language-pack)" % ", ".join(sorted(set(languages)))
     )
 
 
