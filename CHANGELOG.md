@@ -9,6 +9,10 @@ Non-Python symbol extraction previously relied solely on single-line regex and b
 - Lazy Tree-sitter CST/AST loader and symbol extractor (`src/sdlc/artifacts/symbols/treesitter/`) for JS/TS, Go, Rust, Java, C#, and Kotlin, with automatic fallback to built-in heuristic parsers when uninstalled.
 - Whole-project `sdlc check` emits one `ast-backend` INFO finding recommending `sdlc-skill[ast]` whenever non-Python files fall back to regex heuristics.
 
+### Fixed
+- A C# file no longer crashes the gate when the extra is installed: `.cs` asks the language pack for `csharp` (not `c_sharp`), both provider spellings are tried, and any provider exception is treated as "unavailable" instead of escaping as a traceback.
+- Kotlin `Boolean` returns are recognised through a case-insensitive type match plus a direct-child fallback for grammars that expose no return-type field, and Kotlin `import` headers are collected.
+
 ## Unreleased — the skills ship inside the package, and `sdlc install` puts them there
 
 `pip install sdlc-skill` now carries the nine skills, so installing them no longer needs a checkout of this repository. `sdlc install --harness claude` copies them into a harness's skills directory, with the same flags the shell script had.

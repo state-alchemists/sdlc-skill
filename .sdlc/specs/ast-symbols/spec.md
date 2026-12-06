@@ -62,6 +62,9 @@ None — symbol records and backend labels are internal analysis structures.
 | UT-002 | REQ-002 | `case_dispatch_prefers_treesitter_and_falls_back_when_absent` | TypeScript file with injected Tree-sitter loader vs unavailable loader | uses `treesitter` backend when available and falls back to `heuristic` cleanly when absent |
 | UT-003 | REQ-003 | `case_treesitter_extractor_handles_multiline_ts_go_rust_and_java_nodes` | synthetic Tree-sitter CST nodes for multi-line TS, Go, Rust, and Java/C#/Kotlin | extracts functions, exact line spans, visibility, bool returns, owners, calls, names, and imports |
 | UT-004 | REQ-004 | `case_check_emits_ast_backend_info_only_when_heuristics_run` | project with `.ts` file without Tree-sitter vs Python-only project | one `ast-backend` INFO naming `sdlc-skill[ast]` for `.ts`; none for Python-only |
+| UT-005 | REQ-002 | `case_a_csharp_file_uses_the_language_pack_grammar_name` | `.cs` extension; `csharp` and `c_sharp` provider spellings | `.cs` maps to `csharp`, both spellings are tried, other grammars keep one name |
+| UT-006 | REQ-002 | `case_a_provider_that_raises_is_treated_as_unavailable` | provider raising `DownloadError` for a grammar it lacks | loader returns `None`, dispatcher falls back to heuristics, nothing escapes |
+| UT-007 | REQ-003 | `case_a_bool_return_is_read_when_the_grammar_names_no_field` | C#/Kotlin nodes with no return-type field, one `bool` and one `boolean` parameter | `bool` return read from the type child; a `boolean` parameter is not a bool return |
 
 ### Integration Tests
 N/A — Tree-sitter wheels are optional and not installed in the stdlib-only CI job.

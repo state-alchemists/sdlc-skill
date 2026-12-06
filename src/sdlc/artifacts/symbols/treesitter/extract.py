@@ -49,7 +49,14 @@ FUNCTION_TYPES = frozenset(
     }
 )
 IMPORT_TYPES = frozenset(
-    {"import_statement", "import_spec", "use_declaration", "import_declaration", "using_directive"}
+    {
+        "import_statement",
+        "import_spec",
+        "use_declaration",
+        "import_declaration",
+        "using_directive",
+        "import_header",
+    }
 )
 VARIABLE_TYPES = frozenset({"variable_declarator", "var_spec", "let_declaration", "property_declaration"})
 
@@ -65,7 +72,11 @@ def parse_treesitter_symbols(
         return None
     language, grammar = language_info
     loader = parser_loader or load_treesitter_parser
-    parser = loader(grammar)
+    try:
+        parser = loader(grammar)
+    except Exception:
+        # An optional backend must never break the gate: a raising loader falls back.
+        return None
     if parser is None:
         return None
     source_bytes = source.encode("utf-8", errors="replace")

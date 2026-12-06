@@ -10,7 +10,7 @@ from typing import Any, List, Optional, Tuple
 
 from sdlc.artifacts.symbols.types import NameSymbol
 
-BOOL_TYPE_PATTERN = re.compile(r"\b(?:bool|boolean)\b")
+BOOL_TYPE_PATTERN = re.compile(r"\b(?:bool|boolean)\b", re.IGNORECASE)
 CALL_NODE_TYPES = frozenset(
     {"call_expression", "method_invocation", "invocation_expression"}
 )
@@ -104,7 +104,7 @@ def is_bool_return_node(node: Any, source_bytes: bytes) -> bool:
             get_node_text(field_child, source_bytes)
         ):
             return True
-    return False
+    return _has_bool_type_child(node, source_bytes)
 
 
 def collect_called_names(node: Any, source_bytes: bytes) -> Tuple[str, ...]:
@@ -172,3 +172,16 @@ def _get_parameter_identifier(parameter_node: Any, source_bytes: bytes) -> str:
         if getattr(child, "type", "") in IDENTIFIER_NODE_TYPES:
             return get_node_text(child, source_bytes).strip()
     return ""
+
+
+def _has_bool_type_child(node: Any, source_bytes: bytes) -> bool:
+    """Match a bool return type from direct children, for grammars that name no field."""
+    for child in getattr(node, "children", ()):
+        child_type = getattr(child, "type", "")
+        if "parameter" in child_type:
+            continue
+        if not child_type.endswith("_type") and child_type not in IDENTIFIER_NODE_TYPES:
+            continue
+        if BOOL_TYPE_PATTERN.search(get_node_text(child, source_bytes)):
+            return True
+    return False

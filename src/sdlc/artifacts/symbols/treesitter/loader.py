@@ -19,7 +19,7 @@ GRAMMAR_BY_EXTENSION: Dict[str, Tuple[str, str]] = {
     ".go": ("go", "go"),
     ".rs": ("rust", "rust"),
     ".java": ("java_cs", "java"),
-    ".cs": ("java_cs", "c_sharp"),
+    ".cs": ("java_cs", "csharp"),
     ".kt": ("java_cs", "kotlin"),
     ".kts": ("java_cs", "kotlin"),
 }
@@ -27,11 +27,21 @@ PROVIDER_MODULES: Tuple[str, ...] = (
     "tree_sitter_language_pack",
     "tree_sitter_languages",
 )
+# Providers disagree on grammar names (`csharp` in tree_sitter_language_pack,
+# `c_sharp` in tree_sitter_languages); try each spelling before giving up.
+GRAMMAR_ALIASES: Dict[str, Tuple[str, ...]] = {
+    "csharp": ("csharp", "c_sharp"),
+}
 
 
 def get_treesitter_language(suffix: str) -> Optional[Tuple[str, str]]:
     """Return `(canonical_language, grammar_name)` for a file extension, or None."""
     return GRAMMAR_BY_EXTENSION.get(suffix.lower())
+
+
+def get_grammar_candidates(grammar_name: str) -> Tuple[str, ...]:
+    """Return the provider grammar names to try for `grammar_name`, preferred first."""
+    return GRAMMAR_ALIASES.get(grammar_name, (grammar_name,))
 
 
 def is_treesitter_available() -> bool:
@@ -47,9 +57,10 @@ def load_treesitter_parser(grammar_name: str) -> Optional[Any]:
     for module_name in PROVIDER_MODULES:
         if importlib.util.find_spec(module_name) is None:
             continue
-        parser = _load_from_provider(module_name, grammar_name)
-        if parser is not None:
-            return parser
+        for candidate in get_grammar_candidates(grammar_name):
+            parser = _load_from_provider(module_name, candidate)
+            if parser is not None:
+                return parser
     return None
 
 
@@ -60,5 +71,8 @@ def _load_from_provider(module_name: str, grammar_name: str) -> Optional[Any]:
         if not callable(factory):
             return None
         return factory(grammar_name)
-    except (ImportError, KeyError, LookupError, ValueError, RuntimeError):
+    except Exception:
+        # A provider raises its own exception types for a grammar it does not carry
+        # (`DownloadError` in tree_sitter_language_pack is not an ImportError), and
+        # this backend is optional: any failure means "not available here".
         return None
