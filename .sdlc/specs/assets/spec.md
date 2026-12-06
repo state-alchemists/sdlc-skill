@@ -14,7 +14,7 @@ A skill often needs a file the package ships — `CONVENTIONS.md` on a first run
 
 | Path | Owns | Depends on |
 |------|------|------------|
-| `src/sdlc/cli/show_commands.py` | `sdlc show` argument handling and path safety | `config/` |
+| `src/sdlc/cli/commands/show.py` | `sdlc show` argument handling and path safety | `config/` |
 | `src/sdlc/assets/` | The shipped files it prints | stdlib |
 
 ## API Surface

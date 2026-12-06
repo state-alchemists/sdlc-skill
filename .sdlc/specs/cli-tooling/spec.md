@@ -23,7 +23,7 @@ What `sdlc check` says when a project's configured tool is missing, or when the 
 | `src/sdlc/config/tooling.py` | Stack detection table, program lookup, install hints, and the sentences the gate and `init` print | stdlib |
 | `src/sdlc/checks/runner.py` | Emits the `tool-missing` error and calls the lint advice from `run_checks` | `config/tooling.py` |
 
-The advice is emitted by `src/sdlc/checks/runner.py` (the gate) and `src/sdlc/cli/app.py` (init), which call into the table rather than holding a second copy of it.
+The advice is emitted by `src/sdlc/checks/runner.py` (the gate) and `src/sdlc/cli/commands/artifacts.py` (init), which call into the table rather than holding a second copy of it.
 
 ## API Surface
 

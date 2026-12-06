@@ -65,7 +65,29 @@ def add_install_parser(sub: argparse._SubParsersAction) -> None:
         help="Print every known harness id.",
     )
     p.add_argument("--root", default=None, help="Checkout to install the CLI from, when there is one.")
-    p.set_defaults(handler=_handle_install)
+    p.set_defaults(handler=handle_install)
+
+
+def handle_install(args: argparse.Namespace) -> int:
+    """Resolve the harnesses, then run the install, uninstall or listing."""
+    if args.list_harnesses:
+        print(" ".join(HARNESS_IDS))
+        return 0
+    try:
+        harnesses = resolve_harnesses(args.harness)
+    except UnknownHarness as error:
+        print(f"[sdlc install] Unknown harness: {error}")
+        return EXIT_USAGE
+    root = Path(args.root) if args.root else None
+    return run_install(
+        harnesses,
+        args.dir,
+        uninstall=args.uninstall,
+        keep_legacy=args.keep_legacy,
+        dry_run=args.dry_run,
+        with_cli=args.install_cli,
+        root=root,
+    )
 
 
 def resolve_harnesses(requests: Sequence[str]) -> Tuple[str, ...]:
@@ -87,25 +109,3 @@ def resolve_harnesses(requests: Sequence[str]) -> Tuple[str, ...]:
                 raise UnknownHarness(harness_id)
             selected.append(harness_id)
     return tuple(dict.fromkeys(selected))
-
-
-def _handle_install(args: argparse.Namespace) -> int:
-    """Resolve the harnesses, then run the install, uninstall or listing."""
-    if args.list_harnesses:
-        print(" ".join(HARNESS_IDS))
-        return 0
-    try:
-        harnesses = resolve_harnesses(args.harness)
-    except UnknownHarness as error:
-        print(f"[sdlc install] Unknown harness: {error}")
-        return EXIT_USAGE
-    root = Path(args.root) if args.root else None
-    return run_install(
-        harnesses,
-        args.dir,
-        uninstall=args.uninstall,
-        keep_legacy=args.keep_legacy,
-        dry_run=args.dry_run,
-        with_cli=args.install_cli,
-        root=root,
-    )
