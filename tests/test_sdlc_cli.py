@@ -2,7 +2,7 @@
 """Unit and integration tests for `sdlc` CLI JSON output and installed-package layout."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# COVERS: CLI:REQ-010, CLI:NFR-001, CLI:UT-010, CLI:UT-011, CLI:IT-001
+# COVERS: CLI:REQ-006, CLI:REQ-010, CLI:NFR-001, CLI:UT-010, CLI:UT-011, CLI:UT-013, CLI:IT-001
 
 from __future__ import annotations
 
@@ -159,6 +159,52 @@ def case_ratchet_refuses_when_errors_remain():
         code = main(["ratchet", "update", "--root", str(root)])
         assert code == 2
         assert not (root / ".sdlc" / "ratchet.json").exists()
+
+
+def case_feature_check_honors_ratchet_baseline_and_catches_regression():
+    """`--feature` applies `.sdlc/ratchet.json` so brownfield warnings stay held and growth fails."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / ".sdlc" / "specs" / "demo").mkdir(parents=True)
+        (root / "app").mkdir()
+        (root / "tests").mkdir()
+        (root / ".sdlc" / "config.json").write_text(
+            json.dumps(
+                {
+                    "gate": {"enforce_tag_roles": True},
+                    "shape": {"max_file_lines": 5, "public_above_private": False},
+                }
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        (root / ".sdlc" / "specs" / "demo" / "spec.md").write_text(
+            "# Feature Spec: Demo\n\n**Feature Key:** DEMO\n\n## Requirements\n"
+            "- `REQ-001`: The system SHALL respond cleanly.\n\n## Test Plan\n"
+            "### Unit Tests\n| ID | Req | Test Name | Input | Expected |\n"
+            "|----|-----|-----------|-------|----------|\n"
+            "| UT-001 | REQ-001 | test_demo | x | ok |\n",
+            encoding="utf-8",
+        )
+        (root / "app" / "core.py").write_text(
+            "# SPEC: .sdlc/specs/demo/spec.md\n# IMPLEMENTS: DEMO:REQ-001\ndef run():\n    return 1\n",
+            encoding="utf-8",
+        )
+        (root / "app" / "legacy.py").write_text(
+            "\n".join("value_%d = %d" % (idx, idx) for idx in range(8)) + "\n",
+            encoding="utf-8",
+        )
+        (root / "tests" / "test_core.py").write_text(
+            "# COVERS: DEMO:REQ-001, DEMO:UT-001\ndef test_demo():\n    assert True\n",
+            encoding="utf-8",
+        )
+        assert main(["ratchet", "update", "--root", str(root)]) == 0
+        assert main(["check", "--root", str(root), "--feature", "demo", "--strict"]) == 0
+        (root / "app" / "added.py").write_text(
+            "\n".join("extra_%d = %d" % (idx, idx) for idx in range(8)) + "\n",
+            encoding="utf-8",
+        )
+        assert main(["check", "--root", str(root), "--feature", "demo", "--strict"]) == 2
 
 
 def _simulate_installed_package(tmp):

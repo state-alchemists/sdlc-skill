@@ -64,8 +64,11 @@ def run_checks(
     if only_feature is None:
         check_rules_enforcement(root, report)
         _report_lint_advice(root, engine_config.commands, report)
-    if apply_ratchet_baseline and only_feature is None:
-        apply_ratchet(root, report)
+    if apply_ratchet_baseline:
+        partial_checks = (
+            frozenset({"spec-size", "doc-length"}) if only_feature is not None else None
+        )
+        apply_ratchet(root, report, partial_checks=partial_checks)
     if with_map_checkers:
         _run_map_checkers_if_present(root, report)
     if with_tests:
