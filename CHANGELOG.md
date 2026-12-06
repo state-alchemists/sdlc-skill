@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Changed — the size and comment gates run by default
+
+A project with no `.sdlc/config.json` used to be reported clean: `ShapeConfig.enabled` and `NamingConfig.enabled` both defaulted to `False`, so `sdlc check` answered `0 errors, 0 warnings` beside a 4,318-line test file. Silence that reads as approval is the worst thing a gate can say, and it said it about two of this tool's own users.
+
+- **Measured without a config:** 300 file lines, 50 function lines, 10 requirements per file and per spec, 10 files per directory, 250 document lines, comment density 0.25, restating and excuse comments.
+- **Left opt-in:** naming, declaration order, layout dependencies and import cycles. They are a house style, not a law: measured on a 121,000-line project they produced 81,000 findings and minutes of parsing, which is a migration, not a gate. `sdlc init` still writes them into a project's config.
+- **Severity stays `warning`**, so nothing goes red on an upgrade. A project ratifies the rules with `"severity": "error"` and runs `sdlc check --strict`; `sdlc ratchet update` still records a baseline over warnings, which is how an existing repo adopts them without fixing everything first.
+- **`no-config` (INFO)** names the situation on every run, with the defaults applied: a repo is now told it is unexamined rather than left to read `exit 0` as a verdict.
+- **Not code, never measured:** `.vrma`, `.glb`, `.gltf`, `.webm` and `.wav` join the skipped extensions, and `.zrb` joins the skipped directories, since a 1,000-line animation is an asset and a nested agent worktree is a copy of the tree.
+
+The traceability engine already worked this way (`load_config`: "Absent config is normal: the defaults cover conventional layouts"). The size and comment gates now agree with it.
+
 ## 1.0.0 — 2026-12-06
 
 The first release, and the first one on PyPI. `zrb-sdlc-skill` is one installable package carrying the engine, the nine skills and the assets they install. The command is `sdlc`, the import is `sdlc`, and nothing is imported out of the project being checked.

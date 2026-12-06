@@ -22,21 +22,21 @@ from sdlc.config.schema.words import (
 
 @dataclass(frozen=True)
 class ShapeConfig:
-    enabled: bool = False
+    enabled: bool = True
     severity: str = "warning"
-    max_file_lines: Optional[int] = None
-    max_function_lines: Optional[int] = None
-    max_requirements_per_file: Optional[int] = None
-    max_files_per_directory: Optional[int] = None
-    max_requirements_per_spec: Optional[int] = None
-    max_document_lines: Optional[int] = None
+    max_file_lines: Optional[int] = 300
+    max_function_lines: Optional[int] = 50
+    max_requirements_per_file: Optional[int] = 10
+    max_files_per_directory: Optional[int] = 10
+    max_requirements_per_spec: Optional[int] = 10
+    max_document_lines: Optional[int] = 250
     public_above_private: bool = False
     caller_above_callee: bool = False
     enforce_layout_dependencies: bool = False
     check_import_cycles: bool = False
-    max_comment_ratio: Optional[float] = None
-    check_restating_comments: bool = False
-    check_excuse_comments: bool = False
+    max_comment_ratio: Optional[float] = 0.25
+    check_restating_comments: bool = True
+    check_excuse_comments: bool = True
     allow: Dict[str, str] = field(default_factory=dict)
 
 
