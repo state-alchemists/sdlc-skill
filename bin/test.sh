@@ -24,6 +24,7 @@ step "SDLC CLI checks, workflow, and installed-layout tests"
 "${PYTHON}" tests/test_sdlc_assets.py
 "${PYTHON}" tests/test_sdlc_ast.py
 "${PYTHON}" tests/test_sdlc_ast_loader.py
+"${PYTHON}" tests/test_sdlc_external_gates.py
 
 step "Eval runner tests"
 "${PYTHON}" tests/test_eval_runner.py

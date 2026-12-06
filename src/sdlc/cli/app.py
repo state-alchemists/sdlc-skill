@@ -70,6 +70,7 @@ def _add_check_parser(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--strict", action="store_true", help="Exit 1 on warnings.")
     p.add_argument("--with-tests", action="store_true", help="Run configured test/lint gates.")
     p.add_argument("--no-map", action="store_true", help="Skip the .sdlc/map checkers.")
+    p.add_argument("--no-external", action="store_true", help="Skip semgrep and lizard gates.")
     p.add_argument("--verbose", action="store_true", help="Print every INFO finding, not a summary.")
     p.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
     p.set_defaults(handler=_handle_check)
@@ -164,6 +165,7 @@ def _handle_check(args: argparse.Namespace) -> int:
         only_feature=args.feature,
         with_tests=args.with_tests,
         with_map_checkers=not args.no_map,
+        with_external_gates=not args.no_external,
     )
     if args.feature is None:
         report_garden_debt(Path(args.root).resolve(), report)
@@ -197,17 +199,11 @@ def _handle_init(args: argparse.Namespace) -> int:
     if args.as_json:
         print(format_json_payload(result.to_dict()))
     else:
-        print(
-            "copied=%d skipped=%d"
-            % (len(result.copied), len(result.skipped))
-        )
+        print("copied=%d skipped=%d" % (len(result.copied), len(result.skipped)))
         if result.stack.get("languages"):
             print("detected stack: %s" % ", ".join(result.stack["languages"]))
         for item in get_tooling_recommendations(root):
-            print(
-                "lint for %s: %s — %s"
-                % (item["language"], item["linter"], item["install"])
-            )
+            print("lint for %s: %s — %s" % (item["language"], item["linter"], item["install"]))
         for err in result.errors:
             print("ERROR: %s" % err, file=sys.stderr)
     return EXIT_ERRORS if result.errors else EXIT_CLEAN

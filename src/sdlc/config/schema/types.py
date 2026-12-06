@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict, Optional, Tuple
 
+from sdlc.config.schema.gates import ExternalGatesConfig
 from sdlc.config.schema.words import (
     DEFAULT_ALLOWED_ACTIONS,
     DEFAULT_ALLOWED_SHORT_NAMES,
@@ -80,4 +81,5 @@ class EngineConfig:
     naming: NamingConfig = field(default_factory=NamingConfig)
     agent: AgentConfig = field(default_factory=AgentConfig)
     commands: CommandsConfig = field(default_factory=CommandsConfig)
+    gates: ExternalGatesConfig = field(default_factory=ExternalGatesConfig)
     raw: Dict[str, Any] = field(default_factory=dict)

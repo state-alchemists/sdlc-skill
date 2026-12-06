@@ -16,6 +16,7 @@ from sdlc.config.schema.coerce import (
     parse_text,
     parse_word_list,
 )
+from sdlc.config.schema.gates import parse_gates_section
 from sdlc.config.schema.types import (
     AgentConfig,
     CommandsConfig,
@@ -47,6 +48,7 @@ def parse_engine_config(raw: Dict[str, Any]) -> Tuple[EngineConfig, List[str]]:
             naming=_parse_naming_section(raw.get("naming"), errors),
             agent=_parse_agent_section(raw.get("agent"), errors),
             commands=_parse_commands_section(raw.get("commands"), errors),
+            gates=parse_gates_section(raw.get("gates"), errors),
             raw=dict(raw),
         ),
         errors,
