@@ -19,7 +19,7 @@ The map's artifacts live with every other project artifact, and the bundle that 
 | `src/sdlc/map/` | Map asset installation and installed paths | `config/` |
 | `src/sdlc/assets/map/` | The one map bundle: contract, config, templates, scripts | stdlib |
 | `src/sdlc/checks/runner.py` | Discovering and running the installed map checkers | stdlib |
-| `src/sdlc/cli/map_commands.py` | `sdlc map init/check` argument handling | `map/`, `checks/runner.py` |
+| `src/sdlc/cli/commands/map.py` | `sdlc map init/check` argument handling | `map/`, `checks/runner.py` |
 
 ## API Surface
 

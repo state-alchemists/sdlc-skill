@@ -18,7 +18,7 @@ A recorded correction becomes a check. A weed is one anti-pattern that a reviewe
 | Path | Owns | Depends on |
 |------|------|------------|
 | `src/sdlc/garden/` | Weed record, JSON store, open-debt summary | stdlib |
-| `src/sdlc/cli/weed_commands.py` | `sdlc weed add/list/close` argument handling | `garden/` |
+| `src/sdlc/cli/commands/weed.py` | `sdlc weed add/list/close` argument handling | `garden/` |
 | `src/sdlc/checks/comments.py` | Restating comments, comment density, and excuse phrases | `config/` |
 
 ## API Surface

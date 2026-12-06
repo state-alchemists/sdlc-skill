@@ -36,7 +36,7 @@ Modular stdlib Python CLI (`src/sdlc/`) and pluggable headless agent harness wit
 | `src/sdlc/checks/` | Deterministic gates: shape, multi-language declaration order and naming, rules audit, ratchet, traceability adapter, unified runner | `config/`, `artifacts/`, `traceability/` |
 | `src/sdlc/agents/` | `AnyAgentRunner` contract and headless CLI subprocess runner (`zrb`, `claude`, `codex`, `agy`) | `config/` |
 | `src/sdlc/workflow/` | Deterministic `init`, `implement`, and `review` orchestrators | `config/`, `checks/`, `artifacts/`, `agents/`, `traceability/` |
-| `src/sdlc/cli/` | Argument parsing, text/JSON formatting, exit-code dispatch | `config/`, `checks/`, `artifacts/`, `workflow/`, `traceability/`, `garden/`, `map/` |
+| `src/sdlc/cli/` | Argument parsing, per-command parsers and handlers, text/JSON formatting, exit-code dispatch | `config/`, `checks/`, `artifacts/`, `workflow/`, `traceability/`, `garden/`, `map/` |
 
 ## API Surface
 

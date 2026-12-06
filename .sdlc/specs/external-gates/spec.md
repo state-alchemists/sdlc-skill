@@ -28,7 +28,7 @@ First-class optional integration for `semgrep` (custom `.sdlc/semgrep/` invarian
 | `src/sdlc/checks/external/` | Subprocess adapters and parsers for `semgrep` and `lizard` gates | `config/schema/gates.py`, `config/tooling.py`, `checks/finding.py`, `traceability/` |
 | `src/sdlc/checks/ratchet.py` | Ratchet support for `lizard-complexity` and warning-level `semgrep` findings | `checks/finding.py` |
 | `src/sdlc/checks/runner.py` | Runs external gates from `run_checks` unless skipped | `checks/external/`, `checks/ratchet.py`, `config/tooling.py` |
-| `src/sdlc/cli/app.py` | `--no-external` flag on `sdlc check` | `checks/runner.py`, `checks/ratchet.py`, `config/tooling.py` |
+| `src/sdlc/cli/commands/checks.py` | `--no-external` flag on `sdlc check` | `checks/runner.py`, `checks/ratchet.py`, `config/tooling.py` |
 
 ## API Surface
 
