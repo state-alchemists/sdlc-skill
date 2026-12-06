@@ -1,6 +1,6 @@
 ---
 name: sdlc-map
-description: Map an unfamiliar codebase (one page per system, one story per entry point) under `.sdlc/map/`, and install four deterministic drift checkers. Never writes a page for an unopened hop.
+description: "Map an unfamiliar codebase (one page per system, one story per entry point) under `.sdlc/map/`, and install four deterministic drift checkers. Never writes a page for an unopened hop."
 disable-model-invocation: true
 user-invocable: true
 ---

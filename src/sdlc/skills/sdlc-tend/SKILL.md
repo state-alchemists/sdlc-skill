@@ -1,6 +1,6 @@
 ---
 name: sdlc-tend
-description: Re-tend an existing map — run `sdlc map check` (both passes), fix only what the code proves, and optionally write at most one `PLANT`-tested invariant checker per run.
+description: "Re-tend an existing map — run `sdlc map check` (both passes), fix only what the code proves, and optionally write at most one `PLANT`-tested invariant checker per run."
 disable-model-invocation: true
 user-invocable: true
 ---

@@ -1,6 +1,6 @@
 ---
 name: sdlc-adopt
-description: Bring an existing project onto the SDLC layout: relocate legacy artifacts preserving git history, reverse-engineer specs from code, annotate source and tests, and complete setup (steering docs and `.sdlc/rules.md`). Presents one change plan before writing anything.
+description: "Bring an existing project onto the SDLC layout: relocate legacy artifacts preserving git history, reverse-engineer specs from code, annotate source and tests, and complete setup (steering docs and `.sdlc/rules.md`). Presents one change plan before writing anything."
 disable-model-invocation: true
 user-invocable: true
 ---
