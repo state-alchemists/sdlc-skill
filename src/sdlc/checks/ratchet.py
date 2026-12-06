@@ -26,6 +26,7 @@ RATCHETABLE_CHECKS = frozenset(
         "import-cycle",
         "comment-restating",
         "comment-density",
+        "comment-excuse",
         "naming-file-stem",
         "naming-denied",
         "naming-length",
