@@ -15,7 +15,7 @@ from sdlc.checks.finding import CheckReport
 
 # Sections the shape/naming/agent gates own; stripped before handing config to
 # the traceability engine, which rejects sections it does not know.
-ENGINE_ONLY_CONFIG_KEYS = frozenset({"shape", "naming", "agent", "commands"})
+ENGINE_ONLY_CONFIG_KEYS = frozenset({"shape", "naming", "agent", "commands", "gates"})
 
 
 @dataclass

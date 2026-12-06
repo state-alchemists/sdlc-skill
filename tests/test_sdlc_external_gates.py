@@ -2,7 +2,7 @@
 """Unit tests for first-class optional `semgrep` and `lizard` external gates."""
 
 # SPEC: .sdlc/specs/external-gates/spec.md
-# COVERS: EXTGATE:REQ-001, EXTGATE:REQ-002, EXTGATE:REQ-003, EXTGATE:REQ-004, EXTGATE:REQ-005, EXTGATE:REQ-006, EXTGATE:NFR-001, EXTGATE:UT-001, EXTGATE:UT-002, EXTGATE:UT-003, EXTGATE:UT-004, EXTGATE:UT-005, EXTGATE:UT-006
+# COVERS: EXTGATE:REQ-001, EXTGATE:REQ-002, EXTGATE:REQ-003, EXTGATE:REQ-004, EXTGATE:REQ-005, EXTGATE:REQ-006, EXTGATE:NFR-001, EXTGATE:UT-001, EXTGATE:UT-002, EXTGATE:UT-003, EXTGATE:UT-004, EXTGATE:UT-005, EXTGATE:UT-006, EXTGATE:UT-007
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ from harness import run_cases
 from sdlc.checks.external import run_external_gates, run_lizard_gate, run_semgrep_gate
 from sdlc.checks.finding import CheckReport, EXIT_CLEAN, EXIT_ERRORS
 from sdlc.checks.ratchet import apply_ratchet, write_ratchet_baseline
+from sdlc.checks.runner import run_checks
 from sdlc.config.schema import parse_engine_config
 
 
@@ -248,6 +249,22 @@ def case_lizard_and_semgrep_warnings_are_ratchetable():
         apply_ratchet(root, regressed)
         assert regressed.get_exit_code(strict=True) == EXIT_ERRORS
         assert any(item.check == "ratchet-regression" for item in regressed.findings)
+
+
+def case_a_configured_gate_is_not_an_unknown_config_section():
+    """`gates` is an engine section, so declaring one never warns `Unknown config section`."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / ".sdlc").mkdir()
+        (root / ".sdlc" / "config.json").write_text(
+            json.dumps({"gates": {"lizard": {"enabled": False}}}), encoding="utf-8"
+        )
+        report = run_checks(root, with_map_checkers=False, with_external_gates=False)
+        unknown = [
+            item for item in report.findings if "Unknown config section" in item.message
+        ]
+        assert not unknown, unknown
+        assert report.get_exit_code(strict=True) == EXIT_CLEAN, report.findings
 
 
 if __name__ == "__main__":

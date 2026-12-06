@@ -9,6 +9,9 @@ Polyglot brownfield repositories can now wire `semgrep` invariant rules and `liz
 - `gates.lizard` (`enabled`, `max_ccn`, `max_nloc`, `max_arguments`, `severity`, `extra_args`): runs `lizard --warnings_only` with skipped-directory excludes and emits `lizard-complexity` findings.
 - Added `semgrep` and `lizard` install hints to `config/tooling.py`, `--no-external` to `sdlc check`, and `lizard-complexity` + warning-level `semgrep` to `RATCHETABLE_CHECKS`.
 
+### Fixed
+- Declaring a `gates` section no longer emits `Unknown config section 'gates'`, which made `sdlc check --strict` fail for every project that configured a gate. `gates` is now listed in `ENGINE_ONLY_CONFIG_KEYS` (`checks/traceability.py`), matching the engine-section list in `traceability/config.py`.
+
 ## Unreleased — the skills ship inside the package, and `sdlc install` puts them there
 
 `pip install sdlc-skill` now carries the nine skills, so installing them no longer needs a checkout of this repository. `sdlc install --harness claude` copies them into a harness's skills directory, with the same flags the shell script had.

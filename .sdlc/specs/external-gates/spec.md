@@ -69,6 +69,7 @@ None — gate configs and parsed findings reuse existing `Finding` and `CommandG
 | UT-004 | REQ-004 | `case_lizard_gate_parses_complexity_warnings_with_excludes` | `gates.lizard.enabled: true` + mocked `lizard --warnings_only` output | passes thresholds and `-x` excludes; emits `lizard-complexity` findings |
 | UT-005 | REQ-005 | `case_missing_semgrep_or_lizard_reports_install_hint` | absent binary under explicit `enabled: true` vs `semgrep` `enabled: "auto"` | `tool-missing` ERROR for explicit, WARNING for auto, both naming install command |
 | UT-006 | REQ-006 | `case_lizard_and_semgrep_warnings_are_ratchetable` | ratcheted `lizard-complexity` and warning `semgrep` counts | held at baseline; +1 triggers `ratchet-regression` ERROR |
+| UT-007 | REQ-001 | `case_a_configured_gate_is_not_an_unknown_config_section` | `.sdlc/config.json` declaring `gates.lizard` | no `Unknown config section` warning; `--strict` stays clean |
 
 ### Integration Tests
 N/A — `semgrep` and `lizard` binaries are optional and not installed in the stdlib-only CI environment.
