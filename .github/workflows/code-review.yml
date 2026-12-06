@@ -1,10 +1,9 @@
 name: "Code Review"
 run-name: "Review PR #${{ github.event.pull_request.number }} by ${{ github.actor }}"
 
-# `pull_request_target`, not `pull_request`: this file and the checkout resolve from
-# the base branch, so a pull request cannot edit the workflow that runs with
-# OPENAI_API_KEY. The head is fetched as git objects and read as a diff, never
-# checked out.
+# `pull_request_target` resolves this file and every checkout from the base branch, so
+# a pull request cannot edit the workflow that runs with OPENAI_API_KEY. The head is
+# fetched as git objects and read as a diff -- never checked out.
 on:
   pull_request_target:
     branches:
@@ -12,10 +11,8 @@ on:
 
 jobs:
   review:
-    # Same-repository branches only, since pushing one takes write access. A
-    # `pull_request_target` run holds the secret whatever the pull request's origin,
-    # so this test is the boundary: a fork's head repo is the fork, and a branch in
-    # this repository cannot exist without write access.
+    # The one guard that matters under `pull_request_target`, which holds the secret
+    # whatever the pull request's origin: a fork's head repo is the fork.
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-26.04
     timeout-minutes: 30
@@ -38,15 +35,11 @@ jobs:
           python-version: "3.13"
           cache: pip
 
-      # Pinned, so the same diff reviewed twice runs the same reviewer rather than
-      # whatever PyPI served that morning. This step holds no secret -- the key is
-      # declared on the step below -- so a compromised package install finds nothing
-      # to read. Transitive dependencies are still whatever PyPI resolves.
+      # Pinned, so the same diff reviewed twice runs the same reviewer. No secret on
+      # this step: a compromised install finds nothing to read.
       - name: Install the reviewer
         run: pip install "zrb==4.6.0" "requests==2.34.2"
 
-      # The command is fixed here rather than an `eval` of a workflow input, so no
-      # event data can reach a shell that holds the key.
       - name: Review and comment
         shell: bash
         env:
@@ -59,8 +52,8 @@ jobs:
           fi
           git fetch --no-tags origin \
             "+refs/pull/${{ github.event.pull_request.number }}/head:refs/remotes/origin/pr-head"
-          # The review prints file contents, and the runner executes log lines that
-          # look like workflow commands; between the markers it reads plain text.
+          # The runner executes log lines shaped like workflow commands; between the
+          # markers it reads plain text.
           stop_token="$(cat /proc/sys/kernel/random/uuid)"
           echo "::stop-commands::$stop_token"
           status=0
