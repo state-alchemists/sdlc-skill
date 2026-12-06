@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — feature-scoped checks honor the ratchet baseline
+
+`sdlc check --feature <slug>` (used by `sdlc implement` and `sdlc review`) ran shape, naming, order, and comment gates over the whole tree without applying `.sdlc/ratchet.json`, so ratcheted legacy warnings broke feature workflows.
+
+### Fixed
+- `sdlc.checks.runner.run_checks` applies `.sdlc/ratchet.json` on `--feature` runs as well, holding ratcheted baselines silent, still erroring on regressions, and skipping misleading `ratchet-improved` notices for non-repo-wide checks (`spec-size`, `doc-length`).
+
+## Unreleased — ratchet excuse comments and ignore string literals
+
+`comment-excuse` was enabled by default but omitted from `.sdlc/ratchet.json`, so existing legacy `// temporary` comments blocked `sdlc check --strict` permanently. Block-comment excuse scanning also matched `/* ... */` inside quoted strings.
+
+### Fixed
+- Added `comment-excuse` to `RATCHETABLE_CHECKS` so brownfield projects can pin existing counts and fail only on new ones.
+- Skipped `/* ... */` markers inside string literals when scanning for block-comment excuse phrases.
+
 ## Unreleased — skip vendored and brownfield tool directories by default
 
 `ANNOTATION.md` documented `vendor/` and `third_party/` as skipped, but `SKIPPED_DIRECTORIES` in `sdlc.traceability.base` omitted them alongside common build/IDE caches (`.terraform`, `.gradle`, `.idea`, `.vscode`, `.cache`, `Pods`, `DerivedData`, `.nuxt`, `.svelte-kit`, `.turbo`, `htmlcov`).

@@ -2,7 +2,7 @@
 """Tests for the weed register, its CLI, and the excuse-comment gate."""
 
 # SPEC: .sdlc/specs/garden/spec.md
-# COVERS: GARDEN:REQ-001, GARDEN:REQ-002, GARDEN:REQ-003, GARDEN:REQ-004, GARDEN:REQ-005, GARDEN:REQ-006, GARDEN:UT-001, GARDEN:UT-002, GARDEN:UT-003, GARDEN:UT-004, GARDEN:UT-005, GARDEN:UT-006
+# COVERS: GARDEN:REQ-001, GARDEN:REQ-002, GARDEN:REQ-003, GARDEN:REQ-004, GARDEN:REQ-005, GARDEN:REQ-006, GARDEN:UT-001, GARDEN:UT-002, GARDEN:UT-003, GARDEN:UT-004, GARDEN:UT-005, GARDEN:UT-006, GARDEN:UT-007, GARDEN:UT-008
 
 from __future__ import annotations
 
@@ -138,6 +138,47 @@ def case_block_comment_excuse_is_flagged_and_a_constraint_is_not():
         safe = CheckReport()
         check_excuse_comments(root, config, ["src/safe.js"], safe)
         assert not any(item.check == "comment-excuse" for item in safe.findings)
+
+
+def case_block_comment_excuse_inside_string_literal_is_ignored():
+    """`/* workaround */` inside a quoted string is data, not a comment."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _write(root, "src/data.js", 'const text = "/* temporary workaround */";\n')
+        config, errors = parse_engine_config(
+            {"shape": {"enabled": True, "check_excuse_comments": True}}
+        )
+        assert not errors
+        report = CheckReport()
+        check_excuse_comments(root, config, ["src/data.js"], report)
+        assert not any(item.check == "comment-excuse" for item in report.findings)
+
+
+def case_comment_excuse_warnings_are_ratchetable():
+    """Brownfield excuse comments can be pinned in `.sdlc/ratchet.json` and fail on growth."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _write(
+            root,
+            ".sdlc/config.json",
+            json.dumps(
+                {
+                    "shape": {
+                        "enabled": True,
+                        "check_excuse_comments": True,
+                        "public_above_private": False,
+                    },
+                    "naming": {"enabled": False},
+                }
+            )
+            + "\n",
+        )
+        _write(root, "src/legacy.py", "# temporary workaround\nvalue = 1\n")
+        assert main(["check", "--root", str(root), "--strict"]) == 1
+        assert main(["ratchet", "update", "--root", str(root)]) == 0
+        assert main(["check", "--root", str(root), "--strict"]) == 0
+        _write(root, "src/added.py", "# for now, skip validation\nother = 2\n")
+        assert main(["check", "--root", str(root), "--strict"]) == 2
 
 
 def _write(root, relative_path, content):
