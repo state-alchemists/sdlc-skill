@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — feature-scoped checks honor the ratchet baseline
+
+`sdlc check --feature <slug>` (used by `sdlc implement` and `sdlc review`) ran shape, naming, order, and comment gates over the whole tree without applying `.sdlc/ratchet.json`, so ratcheted legacy warnings broke feature workflows.
+
+### Fixed
+- `sdlc.checks.runner.run_checks` applies `.sdlc/ratchet.json` on `--feature` runs as well, holding ratcheted baselines silent, still erroring on regressions, and skipping misleading `ratchet-improved` notices for non-repo-wide checks (`spec-size`, `doc-length`).
+
 ## Unreleased — `sdlc implement` preserves uncommitted `.sdlc/` files
 
 `_revert_sdlc_changes` previously ran `git checkout HEAD -- .sdlc/` and deleted all untracked files under `.sdlc/`, wiping a user's own uncommitted spec or config edits when running `sdlc implement` on a dirty tree.

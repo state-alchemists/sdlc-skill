@@ -83,6 +83,7 @@ See `.sdlc/requirements/entity-dictionary.md` — Specs, Requirements, Findings,
 | UT-010 | REQ-010 | `case_cli_json_output_runs_with_stdlib_only` | `sdlc check --json` | valid JSON output with zero third-party or framework imports |
 | UT-011 | REQ-010 | `case_cli_reports_its_version` | `sdlc --version`, run from the source tree | exit 0 and a line starting `sdlc-skill ` |
 | UT-012 | REQ-001 | `case_a_file_with_a_nul_byte_is_skipped_not_fatal` | Python source holding a NUL byte with shape checks on | the gate returns its documented exit code instead of a traceback |
+| UT-013 | REQ-006 | `case_feature_check_honors_ratchet_baseline_and_catches_regression` | ratcheted legacy file-length warning + `--feature demo --strict` | baseline stays clean under `--feature`; adding a second oversized file exits 2 |
 
 ### Integration Tests
 | ID | Req | Test Name | Setup | Assertion |
