@@ -7,6 +7,14 @@
 ### Fixed
 - `sdlc.checks.runner.run_checks` applies `.sdlc/ratchet.json` on `--feature` runs as well, holding ratcheted baselines silent, still erroring on regressions, and skipping misleading `ratchet-improved` notices for non-repo-wide checks (`spec-size`, `doc-length`).
 
+## Unreleased — ratchet excuse comments and ignore string literals
+
+`comment-excuse` was enabled by default but omitted from `.sdlc/ratchet.json`, so existing legacy `// temporary` comments blocked `sdlc check --strict` permanently. Block-comment excuse scanning also matched `/* ... */` inside quoted strings.
+
+### Fixed
+- Added `comment-excuse` to `RATCHETABLE_CHECKS` so brownfield projects can pin existing counts and fail only on new ones.
+- Skipped `/* ... */` markers inside string literals when scanning for block-comment excuse phrases.
+
 ## Unreleased — the skills ship inside the package, and `sdlc install` puts them there
 
 `pip install sdlc-skill` now carries the nine skills, so installing them no longer needs a checkout of this repository. `sdlc install --harness claude` copies them into a harness's skills directory, with the same flags the shell script had.

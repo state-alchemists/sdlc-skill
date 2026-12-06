@@ -13,6 +13,7 @@ from sdlc.checks.finding import CheckReport, ERROR, WARNING
 from sdlc.checks.shape import find_shape_exemption
 from sdlc.checks.shape.report import emit
 from sdlc.config.schema import EngineConfig
+from sdlc.traceability.files import is_inside_string_literal
 
 SINGLE_LINE_COMMENT_RE = re.compile(r"^\s*(?:#|//)\s*(.+?)\s*$")
 EXEMPT_COMMENT_RE = re.compile(
@@ -164,6 +165,12 @@ def _find_block_excuse_comments(lines: List[str]) -> List[Tuple[int, str]]:
         start = text.find("/*", offset)
         if start == -1:
             break
+        line_start = text.rfind("\n", 0, start) + 1
+        line_end = text.find("\n", start)
+        line_text = text[line_start : len(text) if line_end == -1 else line_end]
+        if is_inside_string_literal(line_text, start - line_start):
+            offset = start + 2
+            continue
         end = text.find("*/", start + 2)
         if end == -1:
             break
