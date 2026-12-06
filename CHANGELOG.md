@@ -15,6 +15,13 @@
 - Added `comment-excuse` to `RATCHETABLE_CHECKS` so brownfield projects can pin existing counts and fail only on new ones.
 - Skipped `/* ... */` markers inside string literals when scanning for block-comment excuse phrases.
 
+## Unreleased — skip vendored and brownfield tool directories by default
+
+`ANNOTATION.md` documented `vendor/` and `third_party/` as skipped, but `SKIPPED_DIRECTORIES` in `sdlc.traceability.base` omitted them alongside common build/IDE caches (`.terraform`, `.gradle`, `.idea`, `.vscode`, `.cache`, `Pods`, `DerivedData`, `.nuxt`, `.svelte-kit`, `.turbo`, `htmlcov`).
+
+### Fixed
+- Added those directories to `SKIPPED_DIRECTORIES` (still overridable via `scan.scan_directories`).
+
 ## Unreleased — `sdlc implement` preserves uncommitted `.sdlc/` files
 
 `_revert_sdlc_changes` previously ran `git checkout HEAD -- .sdlc/` and deleted all untracked files under `.sdlc/`, wiping a user's own uncommitted spec or config edits when running `sdlc implement` on a dirty tree.
