@@ -1,6 +1,6 @@
 ---
 name: sdlc-review
-description: Run deterministic verification (`sdlc check --strict`, tests, lint, map checkers) and an isolated fresh-context review with a Python-computed verdict.
+description: "Run deterministic verification (`sdlc check --strict`, tests, lint, map checkers) and an isolated fresh-context review with a Python-computed verdict."
 disable-model-invocation: true
 user-invocable: true
 ---

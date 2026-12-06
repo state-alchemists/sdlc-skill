@@ -1,6 +1,6 @@
 ---
 name: sdlc-init
-description: Set up a project for spec-driven development. Runs `sdlc init` for scaffolding, then interviews or drafts steering documents and `.sdlc/rules.md`.
+description: "Set up a project for spec-driven development. Runs `sdlc init` for scaffolding, then interviews or drafts steering documents and `.sdlc/rules.md`."
 disable-model-invocation: true
 user-invocable: true
 ---

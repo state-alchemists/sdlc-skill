@@ -1,6 +1,6 @@
 ---
 name: sdlc-plan
-description: Elicit requirements and architecture: problem brief (US/AC/NFR), entity dictionary, ADRs, and architecture.md. Single-writer; merges on re-run.
+description: "Elicit requirements and architecture: problem brief (US/AC/NFR), entity dictionary, ADRs, and architecture.md. Single-writer; merges on re-run."
 disable-model-invocation: true
 user-invocable: true
 ---

@@ -139,6 +139,40 @@ def case_shipped_config_is_valid_json():
     assert config["gate"]["enforce_tag_roles"] is True
 
 
+def case_skill_descriptions_are_quoted_yaml_scalars():
+    """Every description is one double-quoted scalar, so `: ` stays text for any YAML loader."""
+    offenders = []
+    for skill_name, path in get_skill_paths():
+        lines = read_text(path).splitlines()
+        if not lines or lines[0].rstrip() != "---":
+            offenders.append("%s: no frontmatter" % skill_name)
+            continue
+        if "---" not in lines[1:]:
+            offenders.append("%s: frontmatter never closes" % skill_name)
+            continue
+        fields = {}
+        for line in lines[1 : lines.index("---", 1)]:
+            key, separator, value = line.partition(": ")
+            if not separator:
+                offenders.append("%s: %r is not `key: value`" % (skill_name, line))
+                continue
+            fields[key] = value
+        if fields.get("name") != skill_name:
+            offenders.append("%s: name is %r" % (skill_name, fields.get("name")))
+        description = fields.get("description", "")
+        try:
+            parsed_description = json.loads(description)
+        except ValueError:
+            parsed_description = None
+        if not isinstance(parsed_description, str) or not parsed_description.strip():
+            offenders.append(
+                "%s: description must be a non-empty double-quoted scalar; an "
+                "unquoted `: ` in prose is YAML mapping syntax and breaks "
+                "SKILL.md loaders" % skill_name
+            )
+    assert not offenders, "; ".join(offenders)
+
+
 def case_annotation_covers_every_hazard_that_broke_a_file():
     """`ANNOTATION.md` documents every placement hazard that broke real files."""
     text = read_text(os.path.join(ASSETS_DIRECTORY, "ANNOTATION.md"))

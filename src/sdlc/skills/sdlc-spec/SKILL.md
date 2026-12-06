@@ -1,6 +1,6 @@
 ---
 name: sdlc-spec
-description: Generate one `.sdlc/specs/<slug>/spec.md` with canonical uppercase EARS requirements, Code Layout, design properties, and Test Plan.
+description: "Generate one `.sdlc/specs/<slug>/spec.md` with canonical uppercase EARS requirements, Code Layout, design properties, and Test Plan."
 disable-model-invocation: true
 user-invocable: true
 ---

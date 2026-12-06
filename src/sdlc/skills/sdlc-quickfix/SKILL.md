@@ -1,6 +1,6 @@
 ---
 name: sdlc-quickfix
-description: Lightweight 1–3 REQ delta workflow: write quickfix delta, apply minimal code/test change, run `sdlc check`, and promote via `sdlc promote`.
+description: "Lightweight 1–3 REQ delta workflow: write quickfix delta, apply minimal code/test change, run `sdlc check`, and promote via `sdlc promote`."
 disable-model-invocation: true
 user-invocable: true
 ---

@@ -1,6 +1,6 @@
 ---
 name: sdlc-implement
-description: Implement a feature spec via `sdlc implement <slug>` (`.sdlc/` write guard, `sdlc check --strict`, retry cap 2) or direct coding under the same rules.
+description: "Implement a feature spec via `sdlc implement <slug>` (`.sdlc/` write guard, `sdlc check --strict`, retry cap 2) or direct coding under the same rules."
 disable-model-invocation: true
 user-invocable: true
 ---
