@@ -60,6 +60,8 @@ See `.sdlc/requirements/entity-dictionary.md` — Weed, Findings, Review Reports
 | UT-004 | REQ-004 | `case_weed_list_filters_by_status_and_emits_json` | two weeds, one pruned; `--status open`; `--json` | only the open weed; valid JSON |
 | UT-005 | REQ-005 | `case_check_reports_open_garden_debt` | project with one open weed, `sdlc check` | `garden-debt` INFO naming 1 open weed |
 | UT-006 | REQ-006 | `case_comment_excuse_is_flagged_and_a_constraint_is_not` | `# for now` vs `# why: retry cap` | `comment-excuse` only on the excuse |
+| UT-007 | REQ-006 | `case_block_comment_excuse_inside_string_literal_is_ignored` | `const text = "/* temporary workaround */";` | no `comment-excuse` finding |
+| UT-008 | REQ-006 | `case_comment_excuse_warnings_are_ratchetable` | legacy `# temporary workaround` pinned via `sdlc ratchet update`, then a second added | baseline stays clean under `--strict`; adding another exits 2 |
 
 ### Integration Tests
 N/A — the CLI handlers are exercised through the same module as the store.

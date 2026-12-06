@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased — feature-scoped checks honor the ratchet baseline
+
+`sdlc check --feature <slug>` (used by `sdlc implement` and `sdlc review`) ran shape, naming, order, and comment gates over the whole tree without applying `.sdlc/ratchet.json`, so ratcheted legacy warnings broke feature workflows.
+
+### Fixed
+- `sdlc.checks.runner.run_checks` applies `.sdlc/ratchet.json` on `--feature` runs as well, holding ratcheted baselines silent, still erroring on regressions, and skipping misleading `ratchet-improved` notices for non-repo-wide checks (`spec-size`, `doc-length`).
+
+## Unreleased — ratchet excuse comments and ignore string literals
+
+`comment-excuse` was enabled by default but omitted from `.sdlc/ratchet.json`, so existing legacy `// temporary` comments blocked `sdlc check --strict` permanently. Block-comment excuse scanning also matched `/* ... */` inside quoted strings.
+
+### Fixed
+- Added `comment-excuse` to `RATCHETABLE_CHECKS` so brownfield projects can pin existing counts and fail only on new ones.
+- Skipped `/* ... */` markers inside string literals when scanning for block-comment excuse phrases.
+
+## Unreleased — skip vendored and brownfield tool directories by default
+
+`ANNOTATION.md` documented `vendor/` and `third_party/` as skipped, but `SKIPPED_DIRECTORIES` in `sdlc.traceability.base` omitted them alongside common build/IDE caches (`.terraform`, `.gradle`, `.idea`, `.vscode`, `.cache`, `Pods`, `DerivedData`, `.nuxt`, `.svelte-kit`, `.turbo`, `htmlcov`).
+
+### Fixed
+- Added those directories to `SKIPPED_DIRECTORIES` (still overridable via `scan.scan_directories`).
+
+## Unreleased — `sdlc implement` preserves uncommitted `.sdlc/` files
+
+`_revert_sdlc_changes` previously ran `git checkout HEAD -- .sdlc/` and deleted all untracked files under `.sdlc/`, wiping a user's own uncommitted spec or config edits when running `sdlc implement` on a dirty tree.
+
+### Fixed
+- `sdlc.workflow.implement` now snapshots `.sdlc/` before running agent attempts and reverts only files modified, created, or deleted by the agent, preserving pre-existing uncommitted `.sdlc/` files and working without `.git`.
+
 ## Unreleased — first-class optional `semgrep` and `lizard` external gates
 
 Polyglot brownfield repositories can now wire `semgrep` invariant rules and `lizard` complexity/length thresholds directly into `sdlc check` under `.sdlc/config.json` → `gates`, while keeping the core package stdlib-only and silent when unused.
