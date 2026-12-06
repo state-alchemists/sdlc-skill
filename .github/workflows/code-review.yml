@@ -11,9 +11,14 @@ on:
 
 jobs:
   review:
-    # The one guard that matters under `pull_request_target`, which holds the secret
-    # whatever the pull request's origin: a fork's head repo is the fork.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Two guards, and under `pull_request_target` both are about the secret: the
+    # association test keeps a drive-by pull request from spending tokens, and the
+    # head-repo test keeps fork runs out entirely.
+    if: >-
+      (github.event.pull_request.author_association == 'OWNER' ||
+       github.event.pull_request.author_association == 'MEMBER' ||
+       github.event.pull_request.author_association == 'COLLABORATOR') &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:

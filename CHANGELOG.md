@@ -5,7 +5,7 @@
 The distribution is renamed from `sdlc-skill` to `zrb-sdlc-skill` so it sits in the same PyPI family as `zrb`, `zrb-avatar` and `zrb-board`. The command is still `sdlc` and the import is still `sdlc`; only the name you install changes.
 
 ### Added
-- `.github/workflows/code-review.yml`: every same-repository pull request gets an LLM review comment, run from the base branch under `pull_request_target` with a pinned `zrb` and `OPENAI_API_KEY`, so a branch cannot edit the workflow that holds the key.
+- `.github/workflows/code-review.yml`: every same-repository pull request from an owner, member or collaborator gets an LLM review comment, run from the base branch under `pull_request_target` with a pinned `zrb` and `OPENAI_API_KEY`, so a branch cannot edit the workflow that holds the key.
 - `.github/workflows/release.yml`: a `[0-9]*` tag runs the suite, refuses a tag that disagrees with `pyproject.toml`, opens the release, and publishes to PyPI by trusted publishing, skipping a version whose files are already there.
 - `.github/workflows/ci.yml` gained `workflow_call`, so the release pipeline cannot ship a version the suite never ran.
 
