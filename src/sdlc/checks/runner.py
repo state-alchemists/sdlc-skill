@@ -27,7 +27,12 @@ from sdlc.checks.shape import (
 from sdlc.artifacts.symbols import ParsedFileSymbols, parse_file_symbols
 from sdlc.checks.traceability import run_traceability_check
 from sdlc.config.loader import CONFIG_RELATIVE_PATH, load_engine_config
-from sdlc.config.tooling import describe_lint_advice, describe_missing_program, get_tooling_recommendations
+from sdlc.config.tooling import (
+    describe_ast_backend_advice,
+    describe_lint_advice,
+    describe_missing_program,
+    get_tooling_recommendations,
+)
 
 
 def run_checks(
@@ -66,6 +71,7 @@ def run_checks(
     if only_feature is None:
         check_rules_enforcement(root, report)
         _report_lint_advice(root, engine_config.commands, report)
+        _report_ast_backend_advice(symbols_by_path, report)
     if with_external_gates:
         run_external_gates(root, engine_config, context, report)
     if apply_ratchet_baseline:
@@ -203,3 +209,22 @@ def _report_lint_advice(root: Path, commands: object, report: CheckReport) -> No
         return
     for recommendation in get_tooling_recommendations(root):
         report.add_info("tooling", describe_lint_advice(recommendation), CONFIG_RELATIVE_PATH)
+
+
+def _report_ast_backend_advice(
+    symbols_by_path: Dict[str, ParsedFileSymbols], report: CheckReport
+) -> None:
+    """Recommend `sdlc-skill[ast]` once when non-Python files fall back to heuristics."""
+    heuristic_languages = sorted(
+        {
+            parsed.language
+            for parsed in symbols_by_path.values()
+            if parsed.parser_backend == "heuristic" and parsed.language not in ("python", "other", "unknown")
+        }
+    )
+    if heuristic_languages:
+        report.add_info(
+            "ast-backend",
+            describe_ast_backend_advice(heuristic_languages),
+            CONFIG_RELATIVE_PATH,
+        )

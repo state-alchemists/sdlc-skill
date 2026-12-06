@@ -29,6 +29,19 @@
 ### Fixed
 - `sdlc.workflow.implement` now snapshots `.sdlc/` before running agent attempts and reverts only files modified, created, or deleted by the agent, preserving pre-existing uncommitted `.sdlc/` files and working without `.git`.
 
+## Unreleased — optional Tree-sitter AST backend (`sdlc-skill[ast]`)
+
+Non-Python symbol extraction previously relied solely on single-line regex and brace-counting heuristics, missing multi-line signatures and tripping on braces inside template literals or block comments.
+
+### Added
+- Optional `[ast]` extra in `pyproject.toml` (`tree-sitter`, `tree-sitter-language-pack`) while keeping core `dependencies = []` (RULE-001).
+- Lazy Tree-sitter CST/AST loader and symbol extractor (`src/sdlc/artifacts/symbols/treesitter/`) for JS/TS, Go, Rust, Java, C#, and Kotlin, with automatic fallback to built-in heuristic parsers when uninstalled.
+- Whole-project `sdlc check` emits one `ast-backend` INFO finding recommending `sdlc-skill[ast]` whenever non-Python files fall back to regex heuristics.
+
+### Fixed
+- A C# file no longer crashes the gate when the extra is installed: `.cs` asks the language pack for `csharp` (not `c_sharp`), both provider spellings are tried, and any provider exception is treated as "unavailable" instead of escaping as a traceback.
+- Kotlin `Boolean` returns are recognised through a case-insensitive type match plus a direct-child fallback for grammars that expose no return-type field, and Kotlin `import` headers are collected.
+
 ## Unreleased — first-class optional `semgrep` and `lizard` external gates
 
 Polyglot brownfield repositories can now wire `semgrep` invariant rules and `lizard` complexity/length thresholds directly into `sdlc check` under `.sdlc/config.json` → `gates`, while keeping the core package stdlib-only and silent when unused.

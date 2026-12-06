@@ -1,7 +1,7 @@
 """Symbol records shared by every language parser, plus the extension sets that route files."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-003
+# IMPLEMENTS: CLI:REQ-003, AST:REQ-002
 
 from __future__ import annotations
 
@@ -44,3 +44,4 @@ class ParsedFileSymbols:
     names: List[NameSymbol] = field(default_factory=list)
     imports: List[str] = field(default_factory=list)
     exported_names: Optional[Set[str]] = None
+    parser_backend: str = "heuristic"
