@@ -7,6 +7,14 @@
 ### Fixed
 - `sdlc.checks.runner.run_checks` applies `.sdlc/ratchet.json` on `--feature` runs as well, holding ratcheted baselines silent, still erroring on regressions, and skipping misleading `ratchet-improved` notices for non-repo-wide checks (`spec-size`, `doc-length`).
 
+## Unreleased — ratchet excuse comments and ignore string literals
+
+`comment-excuse` was enabled by default but omitted from `.sdlc/ratchet.json`, so existing legacy `// temporary` comments blocked `sdlc check --strict` permanently. Block-comment excuse scanning also matched `/* ... */` inside quoted strings.
+
+### Fixed
+- Added `comment-excuse` to `RATCHETABLE_CHECKS` so brownfield projects can pin existing counts and fail only on new ones.
+- Skipped `/* ... */` markers inside string literals when scanning for block-comment excuse phrases.
+
 ## Unreleased — `sdlc implement` preserves uncommitted `.sdlc/` files
 
 `_revert_sdlc_changes` previously ran `git checkout HEAD -- .sdlc/` and deleted all untracked files under `.sdlc/`, wiping a user's own uncommitted spec or config edits when running `sdlc implement` on a dirty tree.
