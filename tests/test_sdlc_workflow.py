@@ -225,6 +225,33 @@ def case_review_fails_when_the_reviewer_edits_the_worktree():
         ), result.judgement_checks
 
 
+def case_implement_preserves_uncommitted_sdlc_files_while_reverting_agent_edits():
+    """Pre-existing uncommitted `.sdlc/` edits survive; only agent mutations are reverted."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _init_git_project(root, with_code=True)
+        draft_note = root / ".sdlc" / "specs" / "demo" / "notes.md"
+        draft_note.write_text("uncommitted user draft\n", encoding="utf-8")
+        spec_path = root / ".sdlc" / "specs" / "demo" / "spec.md"
+        updated_spec = spec_path.read_text(encoding="utf-8") + "\n<!-- uncommitted edit -->\n"
+        spec_path.write_text(updated_spec, encoding="utf-8")
+
+        def _act(req: AgentRequest, attempt: int) -> AgentResult:
+            if attempt == 1:
+                spec_path.write_text("agent tampered\n", encoding="utf-8")
+                (root / ".sdlc" / "rogue.md").write_text("agent file\n", encoding="utf-8")
+            return AgentResult(0, "ok", "mock", "mock")
+
+        result = run_implement_workflow(
+            root, "demo", runner=_ScriptedRunner(_act), with_tests=False
+        )
+        assert result.exit_code == EXIT_CLEAN, result.to_dict()
+        assert result.attempts == 2
+        assert spec_path.read_text(encoding="utf-8") == updated_spec
+        assert draft_note.read_text(encoding="utf-8") == "uncommitted user draft\n"
+        assert not (root / ".sdlc" / "rogue.md").exists()
+
+
 def _init_git_project(root: Path, with_code: bool = False) -> None:
     (root / ".sdlc" / "specs" / "demo").mkdir(parents=True)
     (root / "app").mkdir()
