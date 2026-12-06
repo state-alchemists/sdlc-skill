@@ -10,6 +10,8 @@ A standalone, stdlib-only `sdlc` CLI (`src/sdlc/`) paired with thin chat skills 
 ```bash
 # 1. Install the CLI — the package carries the skills
 pipx install sdlc-skill                       # or: pip install sdlc-skill
+# Optional: Tree-sitter AST parsing for JS/TS, Go, Rust, Java, C#, Kotlin
+pip install 'sdlc-skill[ast]'                 # or: pipx inject sdlc-skill tree-sitter tree-sitter-language-pack
 
 # 2. Install the chat skills into AI coding harnesses
 sdlc install                                  # every harness whose home exists
