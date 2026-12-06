@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — feature-scoped checks honor the ratchet baseline
+
+`sdlc check --feature <slug>` (used by `sdlc implement` and `sdlc review`) ran shape, naming, order, and comment gates over the whole tree without applying `.sdlc/ratchet.json`, so ratcheted legacy warnings broke feature workflows.
+
+### Fixed
+- `sdlc.checks.runner.run_checks` applies `.sdlc/ratchet.json` on `--feature` runs as well, holding ratcheted baselines silent, still erroring on regressions, and skipping misleading `ratchet-improved` notices for non-repo-wide checks (`spec-size`, `doc-length`).
+
 ## Unreleased — the skills ship inside the package, and `sdlc install` puts them there
 
 `pip install sdlc-skill` now carries the nine skills, so installing them no longer needs a checkout of this repository. `sdlc install --harness claude` copies them into a harness's skills directory, with the same flags the shell script had.

@@ -8,7 +8,7 @@ from __future__ import annotations
 import collections
 import json
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import AbstractSet, Dict, List, Optional, Tuple
 
 from sdlc.checks.finding import CheckReport, Finding, WARNING
 
@@ -65,7 +65,11 @@ def load_ratchet_baseline(root: Path) -> Tuple[Optional[Dict[str, int]], List[st
     return baseline, errors
 
 
-def apply_ratchet(root: Path, report: CheckReport) -> None:
+def apply_ratchet(
+    root: Path,
+    report: CheckReport,
+    partial_checks: Optional[AbstractSet[str]] = None,
+) -> None:
     """Suppress ratcheted warnings at/below baseline; error on any regression."""
     baseline, errors = load_ratchet_baseline(root)
     for error in errors:
@@ -73,44 +77,22 @@ def apply_ratchet(root: Path, report: CheckReport) -> None:
     if baseline is None:
         return
     counts = get_ratchetable_counts(report)
-    kept: List[Finding] = []
     suppressed_checks = set()
+    skipped_improvements = partial_checks or frozenset()
     for check_name in sorted(set(counts) | set(baseline)):
-        current = counts.get(check_name, 0)
-        allowed = baseline.get(check_name, 0)
-        if current > allowed:
-            report.add_error(
-                "ratchet-regression",
-                "%s regressed from baseline %d to %d (+%d)."
-                % (check_name, allowed, current, current - allowed),
-                RATCHET_RELATIVE_PATH,
-            )
-        elif current > 0:
+        if _should_suppress_check(
+            check_name,
+            counts.get(check_name, 0),
+            baseline.get(check_name, 0),
+            check_name in skipped_improvements,
+            report,
+        ):
             suppressed_checks.add(check_name)
-            report.add_info(
-                "ratchet-baseline",
-                "%s held at %d/%d baseline." % (check_name, current, allowed),
-                RATCHET_RELATIVE_PATH,
-            )
-            if current < allowed:
-                report.add_info(
-                    "ratchet-improved",
-                    "%s dropped from %d to %d — run `sdlc ratchet update` to lock it in."
-                    % (check_name, allowed, current),
-                    RATCHET_RELATIVE_PATH,
-                )
-        elif allowed > 0:
-            report.add_info(
-                "ratchet-improved",
-                "%s dropped from %d to 0 — run `sdlc ratchet update` to lock it in."
-                % (check_name, allowed),
-                RATCHET_RELATIVE_PATH,
-            )
-    for finding in report.findings:
-        if finding.severity == WARNING and finding.check in suppressed_checks:
-            continue
-        kept.append(finding)
-    report.findings = kept
+    report.findings = [
+        finding
+        for finding in report.findings
+        if not (finding.severity == WARNING and finding.check in suppressed_checks)
+    ]
 
 
 def write_ratchet_baseline(root: Path, report: CheckReport) -> Dict[str, int]:
@@ -134,3 +116,43 @@ def get_ratchetable_counts(report: CheckReport) -> Dict[str, int]:
         if finding.severity == WARNING and finding.check in RATCHETABLE_CHECKS:
             counts[finding.check] += 1
     return dict(counts)
+
+
+def _should_suppress_check(
+    check_name: str,
+    current: int,
+    allowed: int,
+    is_partial: bool,
+    report: CheckReport,
+) -> bool:
+    """Record regression or baseline status for one check; return True to suppress warnings."""
+    if current > allowed:
+        report.add_error(
+            "ratchet-regression",
+            "%s regressed from baseline %d to %d (+%d)."
+            % (check_name, allowed, current, current - allowed),
+            RATCHET_RELATIVE_PATH,
+        )
+        return False
+    if current > 0:
+        report.add_info(
+            "ratchet-baseline",
+            "%s held at %d/%d baseline." % (check_name, current, allowed),
+            RATCHET_RELATIVE_PATH,
+        )
+        if current < allowed and not is_partial:
+            report.add_info(
+                "ratchet-improved",
+                "%s dropped from %d to %d — run `sdlc ratchet update` to lock it in."
+                % (check_name, allowed, current),
+                RATCHET_RELATIVE_PATH,
+            )
+        return True
+    if allowed > 0 and not is_partial:
+        report.add_info(
+            "ratchet-improved",
+            "%s dropped from %d to 0 — run `sdlc ratchet update` to lock it in."
+            % (check_name, allowed),
+            RATCHET_RELATIVE_PATH,
+        )
+    return False
