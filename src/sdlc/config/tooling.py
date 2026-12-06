@@ -1,7 +1,7 @@
 """What each recommended external tool is called, and how a machine installs it."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: TOOL:REQ-001, TOOL:NFR-001
+# IMPLEMENTS: TOOL:REQ-001, TOOL:NFR-001, EXTGATE:REQ-005
 
 from __future__ import annotations
 
@@ -89,6 +89,8 @@ PROGRAM_INSTALL_HINTS: Dict[str, str] = {
     "gradle": "ships with Gradle",
     "cargo": "ships with Rust (rustup.rs)",
     "clippy-driver": "rustup component add clippy",
+    "semgrep": "pipx install semgrep, or: brew install semgrep",
+    "lizard": "pipx install lizard",
 }
 
 

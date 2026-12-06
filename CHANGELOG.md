@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — first-class optional `semgrep` and `lizard` external gates
+
+Polyglot brownfield repositories can now wire `semgrep` invariant rules and `lizard` complexity/length thresholds directly into `sdlc check` under `.sdlc/config.json` → `gates`, while keeping the core package stdlib-only and silent when unused.
+
+### Added
+- `gates.semgrep` (`enabled: "auto"|true|false`, `config`, `run_tests`, `severity`, `extra_args`): auto-activates when YAML rules exist under `.sdlc/semgrep/`, runs `semgrep --metrics=off --json`, and runs `semgrep --test --metrics=off` when test fixtures sit beside the rules.
+- `gates.lizard` (`enabled`, `max_ccn`, `max_nloc`, `max_arguments`, `severity`, `extra_args`): runs `lizard --warnings_only` with skipped-directory excludes and emits `lizard-complexity` findings.
+- Added `semgrep` and `lizard` install hints to `config/tooling.py`, `--no-external` to `sdlc check`, and `lizard-complexity` + warning-level `semgrep` to `RATCHETABLE_CHECKS`.
+
 ## Unreleased — the skills ship inside the package, and `sdlc install` puts them there
 
 `pip install sdlc-skill` now carries the nine skills, so installing them no longer needs a checkout of this repository. `sdlc install --harness claude` copies them into a harness's skills directory, with the same flags the shell script had.

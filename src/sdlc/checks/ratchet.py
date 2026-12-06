@@ -1,7 +1,7 @@
 """Ratchet baseline enforcement (`.sdlc/ratchet.json`): counts may only shrink."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-006, CLI:NFR-001, GLOSS:REQ-005
+# IMPLEMENTS: CLI:REQ-006, CLI:NFR-001, GLOSS:REQ-005, EXTGATE:REQ-006
 
 from __future__ import annotations
 
@@ -34,6 +34,8 @@ RATCHETABLE_CHECKS = frozenset(
         "naming-action-prefix",
         "naming-context-dup",
         "naming-glossary",
+        "lizard-complexity",
+        "semgrep",
     }
 )
 

@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from sdlc.checks.comments import check_excuse_comments, check_over_commenting
+from sdlc.checks.external import run_external_gates
 from sdlc.checks.finding import CheckReport, CommandGateResult
 from sdlc.checks.glossary import check_glossary_names
 from sdlc.checks.layers import check_architecture_layers
@@ -35,6 +36,7 @@ def run_checks(
     with_tests: bool = False,
     with_map_checkers: bool = True,
     apply_ratchet_baseline: bool = True,
+    with_external_gates: bool = True,
 ) -> CheckReport:
     """Execute all deterministic gates over `root` and return a unified CheckReport."""
     report = CheckReport()
@@ -64,6 +66,8 @@ def run_checks(
     if only_feature is None:
         check_rules_enforcement(root, report)
         _report_lint_advice(root, engine_config.commands, report)
+    if with_external_gates:
+        run_external_gates(root, engine_config, context, report)
     if apply_ratchet_baseline and only_feature is None:
         apply_ratchet(root, report)
     if with_map_checkers:
