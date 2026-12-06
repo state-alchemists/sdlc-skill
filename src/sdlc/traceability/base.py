@@ -23,13 +23,15 @@ TraceabilityTag = collections.namedtuple(
 SKIPPED_DIRECTORIES = set(
     ".git .sdlc node_modules vendor third_party dist build __pycache__ .venv venv"
     " .mypy_cache .pytest_cache target .next .nuxt .svelte-kit .turbo coverage"
-    " htmlcov .tox .terraform .gradle .cache .idea .vscode Pods DerivedData".split()
+    " htmlcov .tox .terraform .gradle .cache .idea .vscode Pods DerivedData"
+    " .zrb".split()
 )
 
 
 SKIPPED_EXTENSIONS = set(
     ".png .jpg .jpeg .gif .pdf .zip .gz .tar .lock .ico .woff .woff2 .ttf .eot"
-    " .mp4 .mp3 .bin .so .dll .dylib .class .jar .wasm .pyc".split()
+    " .mp4 .mp3 .bin .so .dll .dylib .class .jar .wasm .pyc"
+    " .vrma .glb .gltf .webm .wav".split()
 )
 
 

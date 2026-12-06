@@ -48,6 +48,7 @@ def run_checks(
     engine_config, config_errors = load_engine_config(root)
     for message in config_errors:
         report.add_error("config", message, CONFIG_RELATIVE_PATH)
+    _report_missing_config(root, report)
     context = run_traceability_check(
         root, report, only_feature=only_feature, raw_config=engine_config.raw
     )
@@ -145,6 +146,16 @@ def run_map_checkers(root: Path) -> List[CommandGateResult]:
             )
         )
     return gates
+
+
+def _report_missing_config(root: Path, report: CheckReport) -> None:
+    """Say that the defaults ran, so `exit 0` is not mistaken for a verdict on this project."""
+    if not (root / CONFIG_RELATIVE_PATH).exists():
+        report.add_info(
+            "no-config",
+            "No .sdlc/config.json; the shipped defaults applied, so no finding here is ratified by this project.",
+            CONFIG_RELATIVE_PATH,
+        )
 
 
 def _parse_source_symbols(

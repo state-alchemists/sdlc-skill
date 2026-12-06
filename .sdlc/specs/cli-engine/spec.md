@@ -7,8 +7,8 @@ Modular stdlib Python CLI (`src/sdlc/`) and pluggable headless agent harness wit
 ## Requirements
 
 - `REQ-001` (AC-014): WHEN `sdlc check` runs, the engine SHALL execute traceability validation, shape checks, Python declaration-order checks, `Code Layout` checks, prose-rule audit, and any configured map checkers (`.sdlc/map/scripts/run_checkers.py`), returning exit code 0 when clean, 1 on warnings under `--strict`, and 2 on errors.
-- `REQ-002` (AC-014): WHERE `shape` limits are configured, IF a scanned file exceeds `max_file_lines`, a directory exceeds `max_files_per_directory`, a file implements more than `max_requirements_per_file` requirements, a spec exceeds `max_requirements_per_spec`, or an SDLC document exceeds `max_document_lines`, THEN the engine SHALL report the matching shape warning unless matched by `shape.allow` with a non-empty reason.
-- `REQ-003` (AC-014): WHERE `shape.public_above_private` or `naming` rules are enabled, IF a Python, Go, JS/TS, Rust, or Java/C# source file violates declaration ordering or configurable S-I-D and A/HC/LC naming rules, THEN the engine SHALL report the matching `decl-order` or `naming-*` finding at the configured severity.
+- `REQ-002` (AC-014): The engine SHALL apply the shipped shape limits when `.sdlc/config.json` declares none — 300 file lines, 50 function lines, 10 requirements per file and per spec, 10 files per directory and 250 document lines — report `no-config` whenever no config exists, and report the matching shape warning for anything over a limit unless matched by `shape.allow` with a non-empty reason.
+- `REQ-003` (AC-014): WHERE `.sdlc/config.json` enables naming or declaration-order rules — as `sdlc init` writes them — IF a Python, Go, JS/TS, Rust, or Java/C# source file violates one, THEN the engine SHALL report the matching `decl-order` or `naming-*` finding at the configured severity.
 - `REQ-004` (AC-014): WHERE a spec declares a `## Code Layout` table, IF a declared path is missing or a tagged source file for that feature sits outside every declared path, THEN the engine SHALL report a `layout-missing` or `layout-undeclared` warning.
 - `REQ-005` (AC-014): WHEN `sdlc check` runs over the whole project and `.sdlc/rules.md` exists, IF a non-sentinel `RULE-*` specifies review-only enforcement without an automated tool or command, THEN the engine SHALL report a `rule-prose-only` info finding.
 - `REQ-006` (AC-014): WHERE `.sdlc/ratchet.json` exists, the engine SHALL suppress shape or declaration-order warnings at or below baseline while reporting a `ratchet-regression` error on any increase; `sdlc ratchet update` refuses to write a baseline while the run has errors.
@@ -84,6 +84,9 @@ See `.sdlc/requirements/entity-dictionary.md` — Specs, Requirements, Findings,
 | UT-011 | REQ-010 | `case_cli_reports_its_version` | `sdlc --version`, run from the source tree | exit 0 and a line starting `zrb-sdlc-skill ` |
 | UT-012 | REQ-001 | `case_a_file_with_a_nul_byte_is_skipped_not_fatal` | Python source holding a NUL byte with shape checks on | the gate returns its documented exit code instead of a traceback |
 | UT-013 | REQ-006 | `case_feature_check_honors_ratchet_baseline_and_catches_regression` | ratcheted legacy file-length warning + `--feature demo --strict` | baseline stays clean under `--feature`; adding a second oversized file exits 2 |
+| UT-014 | REQ-002 | `case_shape_limits_apply_with_no_config_and_say_so` | project with no `.sdlc/config.json` and one oversized source file | `file-length` warning, `no-config` INFO, exit 1 under `--strict` and 0 without it |
+| UT-015 | REQ-003 | `case_house_style_rules_stay_opt_in` | project with no `.sdlc/config.json` | shape measured; `naming` and `decl-order` silent until a config enables them |
+| UT-016 | REQ-002 | `case_animation_and_model_files_are_not_measured` | `.vrma` and `.glb` files over the limit | no `file-length` finding for either |
 
 ### Integration Tests
 | ID | Req | Test Name | Setup | Assertion |
