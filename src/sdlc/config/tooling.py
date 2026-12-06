@@ -147,10 +147,10 @@ def describe_lint_advice(recommendation: Dict[str, str]) -> str:
 
 
 def describe_ast_backend_advice(languages: List[str]) -> str:
-    """Return the sentence recommending optional `sdlc-skill[ast]` for non-Python files."""
+    """Return the sentence recommending optional `zrb-sdlc-skill[ast]` for non-Python files."""
     return (
         "Non-Python files (%s) parsed with regex heuristics; install optional AST "
-        "support with: pip install 'sdlc-skill[ast]' (or pipx inject sdlc-skill "
+        "support with: pip install 'zrb-sdlc-skill[ast]' (or pipx inject zrb-sdlc-skill "
         "tree-sitter tree-sitter-language-pack)" % ", ".join(sorted(set(languages)))
     )
 

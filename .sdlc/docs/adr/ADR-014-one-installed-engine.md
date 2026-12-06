@@ -20,7 +20,7 @@ The CLI shipped beside a project-owned copy of the validator at `.sdlc/tools/sdl
 - A project's `.sdlc/` holds only its own artifacts; there is no second gate to read beside the installed one.
 
 ### Negative
-- CI needs one install step (`pipx install sdlc-skill`) where a committed copy needed none. `sdlc validate` alone remains cheap to install and run.
+- CI needs one install step (`pipx install zrb-sdlc-skill`) where a committed copy needed none. `sdlc validate` alone remains cheap to install and run.
 - The engine is a `traceability/` package of ten modules, each under 300 lines; the file-name exemption for the old `validate.py` is gone. The 85-case regression suite is still one file and stays exempt until it is split by submodule.
 - An older project may still carry `.sdlc/tools/sdlc-validate.py`; it is inert and should be deleted once.
 

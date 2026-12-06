@@ -81,7 +81,7 @@ See `.sdlc/requirements/entity-dictionary.md` — Specs, Requirements, Findings,
 | UT-008 | REQ-008 | `case_implement_workflow_reverts_sdlc_edits_retries_and_guards_depth`, `case_implement_preserves_uncommitted_sdlc_files_while_reverting_agent_edits` | mock runner that mutates `.sdlc/` alongside pre-existing uncommitted `.sdlc/` files | only agent mutations are reverted, uncommitted user `.sdlc/` files survive, retry succeeds, `SDLC_DEPTH` blocks recursion |
 | UT-009 | REQ-009 | `case_review_workflow_runs_checks_isolates_runner_and_maps_verdict` | mock fresh runner + failing/passing checks | verdict mapped deterministically in Python; report has `## Verification Evidence` |
 | UT-010 | REQ-010 | `case_cli_json_output_runs_with_stdlib_only` | `sdlc check --json` | valid JSON output with zero third-party or framework imports |
-| UT-011 | REQ-010 | `case_cli_reports_its_version` | `sdlc --version`, run from the source tree | exit 0 and a line starting `sdlc-skill ` |
+| UT-011 | REQ-010 | `case_cli_reports_its_version` | `sdlc --version`, run from the source tree | exit 0 and a line starting `zrb-sdlc-skill ` |
 | UT-012 | REQ-001 | `case_a_file_with_a_nul_byte_is_skipped_not_fatal` | Python source holding a NUL byte with shape checks on | the gate returns its documented exit code instead of a traceback |
 | UT-013 | REQ-006 | `case_feature_check_honors_ratchet_baseline_and_catches_regression` | ratcheted legacy file-length warning + `--feature demo --strict` | baseline stays clean under `--feature`; adding a second oversized file exits 2 |
 

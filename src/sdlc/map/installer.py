@@ -42,7 +42,7 @@ def run_map_installation(root: Path, dry_run: bool = False) -> MapInitResult:
     if not assets_root.is_dir():
         result.errors.append(
             "Map bundle missing from the installed package at %s; "
-            "reinstall with `pipx install sdlc-skill`." % assets_root
+            "reinstall with `pipx install zrb-sdlc-skill`." % assets_root
         )
         return result
     for source, relative in _get_asset_files(assets_root):

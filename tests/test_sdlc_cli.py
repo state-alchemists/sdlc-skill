@@ -68,7 +68,7 @@ def case_cli_reports_its_version():
         text=True,
     )
     assert completed.returncode == 0, completed.stdout + completed.stderr
-    assert completed.stdout.startswith("sdlc-skill "), completed.stdout
+    assert completed.stdout.startswith("zrb-sdlc-skill "), completed.stdout
 
 
 def case_installed_layout_scaffolds_with_bundled_assets():

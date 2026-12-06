@@ -2,14 +2,14 @@
 
 **Feature Key:** AST
 
-Optional `sdlc-skill[ast]` Tree-sitter backend behind `src/sdlc/artifacts/symbols/` for accurate multi-language symbol, signature, import, and call extraction, while keeping the core package stdlib-only on Python 3.8+ (RULE-001).
+Optional `zrb-sdlc-skill[ast]` Tree-sitter backend behind `src/sdlc/artifacts/symbols/` for accurate multi-language symbol, signature, import, and call extraction, while keeping the core package stdlib-only on Python 3.8+ (RULE-001).
 
 ## Requirements
 
 - `REQ-001` (AC-014): The package metadata SHALL declare an optional `ast` extra (`tree-sitter` and `tree-sitter-language-pack`) while keeping required core dependencies empty.
 - `REQ-002` (AC-014): WHEN a non-Python source file is parsed, the symbol dispatcher SHALL use Tree-sitter when installed and fall back to the built-in parser without raising an error when unavailable.
 - `REQ-003` (AC-014): WHEN Tree-sitter parses a JS/TS, Go, Rust, or Java/C#/Kotlin syntax tree, the extractor SHALL collect functions and methods with exact line spans, enclosing owner, visibility, boolean return type, intra-file calls, named declarations, and imports.
-- `REQ-004` (AC-014): WHEN whole-project `sdlc check` scans non-Python source files with symbol checks enabled and falls back to regex heuristics, the engine SHALL emit one `ast-backend` INFO finding naming the optional `sdlc-skill[ast]` install line.
+- `REQ-004` (AC-014): WHEN whole-project `sdlc check` scans non-Python source files with symbol checks enabled and falls back to regex heuristics, the engine SHALL emit one `ast-backend` INFO finding naming the optional `zrb-sdlc-skill[ast]` install line.
 
 ## Non-Functional Requirements
 
@@ -24,7 +24,7 @@ Optional `sdlc-skill[ast]` Tree-sitter backend behind `src/sdlc/artifacts/symbol
 | `src/sdlc/artifacts/symbols/types.py` | Shared symbol dataclasses, extension sets, and backend tag | stdlib |
 | `src/sdlc/artifacts/symbols/treesitter/` | Lazy Tree-sitter loader and CST/AST symbol extractor | `artifacts/symbols/types.py` |
 | `src/sdlc/artifacts/symbols/dispatch.py` | Extension routing preferring Tree-sitter with heuristic fallback | `artifacts/symbols/types.py`, `artifacts/symbols/treesitter/` |
-| `src/sdlc/config/tooling.py` | Advice sentence recommending optional `sdlc-skill[ast]` | stdlib |
+| `src/sdlc/config/tooling.py` | Advice sentence recommending optional `zrb-sdlc-skill[ast]` | stdlib |
 | `src/sdlc/checks/runner.py` | Emits one `ast-backend` INFO advice when non-Python files use heuristic parsing | `artifacts/symbols/`, `config/tooling.py` |
 
 ## API Surface
@@ -61,7 +61,7 @@ None — symbol records and backend labels are internal analysis structures.
 | UT-001 | REQ-001, NFR-001 | `case_pyproject_declares_optional_ast_extra_without_core_deps` | `pyproject.toml` and stdlib-only import check | `dependencies = []` and `[project.optional-dependencies]` defines `ast` with `tree-sitter` |
 | UT-002 | REQ-002 | `case_dispatch_prefers_treesitter_and_falls_back_when_absent` | TypeScript file with injected Tree-sitter loader vs unavailable loader | uses `treesitter` backend when available and falls back to `heuristic` cleanly when absent |
 | UT-003 | REQ-003 | `case_treesitter_extractor_handles_multiline_ts_go_rust_and_java_nodes` | synthetic Tree-sitter CST nodes for multi-line TS, Go, Rust, and Java/C#/Kotlin | extracts functions, exact line spans, visibility, bool returns, owners, calls, names, and imports |
-| UT-004 | REQ-004 | `case_check_emits_ast_backend_info_only_when_heuristics_run` | project with `.ts` file without Tree-sitter vs Python-only project | one `ast-backend` INFO naming `sdlc-skill[ast]` for `.ts`; none for Python-only |
+| UT-004 | REQ-004 | `case_check_emits_ast_backend_info_only_when_heuristics_run` | project with `.ts` file without Tree-sitter vs Python-only project | one `ast-backend` INFO naming `zrb-sdlc-skill[ast]` for `.ts`; none for Python-only |
 | UT-005 | REQ-002 | `case_a_csharp_file_uses_the_language_pack_grammar_name` | `.cs` extension; `csharp` and `c_sharp` provider spellings | `.cs` maps to `csharp`, both spellings are tried, other grammars keep one name |
 | UT-006 | REQ-002 | `case_a_provider_that_raises_is_treated_as_unavailable` | provider raising `DownloadError` for a grammar it lacks | loader returns `None`, dispatcher falls back to heuristics, nothing escapes |
 | UT-007 | REQ-003 | `case_a_bool_return_is_read_when_the_grammar_names_no_field` | C#/Kotlin nodes with no return-type field, one `bool` and one `boolean` parameter | `bool` return read from the type child; a `boolean` parameter is not a bool return |

@@ -251,7 +251,7 @@ def resolve_source(root: Optional[Path]) -> str:
     """What to install: the checkout when running from one, the release otherwise."""
     if root is not None:
         return str(root)
-    return "sdlc-skill"
+    return "zrb-sdlc-skill"
 
 
 def build_install_command(root: Optional[Path]) -> List[str]:

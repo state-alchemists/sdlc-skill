@@ -1,4 +1,4 @@
-"""Optional Tree-sitter CST/AST symbol backend (`sdlc-skill[ast]`)."""
+"""Optional Tree-sitter CST/AST symbol backend (`zrb-sdlc-skill[ast]`)."""
 
 # SPEC: .sdlc/specs/ast-symbols/spec.md
 # IMPLEMENTS: AST:REQ-002, AST:REQ-003, AST:NFR-001
