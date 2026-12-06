@@ -291,6 +291,6 @@ def _handle_review(args: argparse.Namespace) -> int:
 
 def _get_cli_version() -> str:
     try:
-        return "sdlc-skill %s" % importlib.metadata.version("sdlc-skill")
+        return "zrb-sdlc-skill %s" % importlib.metadata.version("zrb-sdlc-skill")
     except importlib.metadata.PackageNotFoundError:
-        return "sdlc-skill (uninstalled source checkout)"
+        return "zrb-sdlc-skill (uninstalled source checkout)"

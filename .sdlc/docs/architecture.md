@@ -193,6 +193,6 @@ No servers. Nothing runs outside the developer's machine and their CI.
 
 | Environment | Infrastructure | Strategy |
 |-------------|---------------|----------|
-| Developer machine | `pipx install sdlc-skill` for the engine, `sdlc install` for the skills | Upgrade = `pipx upgrade sdlc-skill && sdlc install`, then `sdlc init` in each project to add any new template |
+| Developer machine | `pipx install zrb-sdlc-skill` for the engine, `sdlc install` for the skills | Upgrade = `pipx upgrade zrb-sdlc-skill && sdlc install`, then `sdlc init` in each project to add any new template |
 | This repo's CI | GitHub Actions, `ubuntu-22.04`, Python 3.8 (the supported floor) | `bin/test.sh` on every push to `main` and every pull request |
-| Target project's CI | Whatever the project uses | `pipx install sdlc-skill` (or the repo), then `sdlc check --strict` as a blocking step |
+| Target project's CI | Whatever the project uses | `pipx install zrb-sdlc-skill` (or the repo), then `sdlc check --strict` as a blocking step |

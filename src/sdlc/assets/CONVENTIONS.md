@@ -4,7 +4,7 @@ Single source of truth for paths, enforcement, code shape, EARS, IDs, and approv
 
 ## Running the CLI
 
-Skills call `sdlc <command>` for everything deterministic; `sdlc show <asset>` prints a shipped file (`CONVENTIONS.md`, `ANNOTATION.md`, `templates/spec.md`, `map/MAP.md`) before the project has a copy. the CLI is the only part of this method that is not a prompt. It is one installable package (`pipx install sdlc-skill`, or `pipx install <this plugin's repository>`) and it ships the asset bundle it scaffolds from.
+Skills call `sdlc <command>` for everything deterministic; `sdlc show <asset>` prints a shipped file (`CONVENTIONS.md`, `ANNOTATION.md`, `templates/spec.md`, `map/MAP.md`) before the project has a copy. the CLI is the only part of this method that is not a prompt. It is one installable package (`pipx install zrb-sdlc-skill`, or `pipx install <this plugin's repository>`) and it ships the asset bundle it scaffolds from.
 
 Install it once. Every command — `init`, `validate`, `check`, `key claim`, `promote`, `ratchet update`, `implement`, `review` — needs it. Nothing is copied into `.sdlc/` except the project-owned files in the table below: there is no per-project engine to refresh, and no second copy to drift.
 

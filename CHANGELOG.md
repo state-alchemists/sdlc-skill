@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — the package is `zrb-sdlc-skill`, and a tag publishes it
+
+The distribution is renamed from `sdlc-skill` to `zrb-sdlc-skill` so it sits in the same PyPI family as `zrb`, `zrb-avatar` and `zrb-board`. The command is still `sdlc` and the import is still `sdlc`; only the name you install changes.
+
+### Added
+- `.github/workflows/code-review.yml`: every same-repository pull request gets an LLM review comment, run from the base branch under `pull_request_target` with a pinned `zrb` and `OPENAI_API_KEY`, so a branch cannot edit the workflow that holds the key.
+- `.github/workflows/release.yml`: a `[0-9]*` tag runs the suite, refuses a tag that disagrees with `pyproject.toml`, opens the release, and publishes to PyPI by trusted publishing, skipping a version whose files are already there.
+- `.github/workflows/ci.yml` gained `workflow_call`, so the release pipeline cannot ship a version the suite never ran.
+
+### Changed
+- `pyproject.toml` name, the `--version` line (`zrb-sdlc-skill 2.0.0`), the install lines in the README, ADR-014, the architecture page and the shipped `CONVENTIONS.md`, and the `pip install 'zrb-sdlc-skill[ast]'` advice users copy.
+
 ## Unreleased — feature-scoped checks honor the ratchet baseline
 
 `sdlc check --feature <slug>` (used by `sdlc implement` and `sdlc review`) ran shape, naming, order, and comment gates over the whole tree without applying `.sdlc/ratchet.json`, so ratcheted legacy warnings broke feature workflows.
@@ -29,14 +41,14 @@
 ### Fixed
 - `sdlc.workflow.implement` now snapshots `.sdlc/` before running agent attempts and reverts only files modified, created, or deleted by the agent, preserving pre-existing uncommitted `.sdlc/` files and working without `.git`.
 
-## Unreleased — optional Tree-sitter AST backend (`sdlc-skill[ast]`)
+## Unreleased — optional Tree-sitter AST backend (`zrb-sdlc-skill[ast]`)
 
 Non-Python symbol extraction previously relied solely on single-line regex and brace-counting heuristics, missing multi-line signatures and tripping on braces inside template literals or block comments.
 
 ### Added
 - Optional `[ast]` extra in `pyproject.toml` (`tree-sitter`, `tree-sitter-language-pack`) while keeping core `dependencies = []` (RULE-001).
 - Lazy Tree-sitter CST/AST loader and symbol extractor (`src/sdlc/artifacts/symbols/treesitter/`) for JS/TS, Go, Rust, Java, C#, and Kotlin, with automatic fallback to built-in heuristic parsers when uninstalled.
-- Whole-project `sdlc check` emits one `ast-backend` INFO finding recommending `sdlc-skill[ast]` whenever non-Python files fall back to regex heuristics.
+- Whole-project `sdlc check` emits one `ast-backend` INFO finding recommending `zrb-sdlc-skill[ast]` whenever non-Python files fall back to regex heuristics.
 
 ### Fixed
 - A C# file no longer crashes the gate when the extra is installed: `.cs` asks the language pack for `csharp` (not `c_sharp`), both provider spellings are tried, and any provider exception is treated as "unavailable" instead of escaping as a traceback.
@@ -56,7 +68,7 @@ Polyglot brownfield repositories can now wire `semgrep` invariant rules and `liz
 
 ## Unreleased — the skills ship inside the package, and `sdlc install` puts them there
 
-`pip install sdlc-skill` now carries the nine skills, so installing them no longer needs a checkout of this repository. `sdlc install --harness claude` copies them into a harness's skills directory, with the same flags the shell script had.
+`pip install zrb-sdlc-skill` now carries the nine skills, so installing them no longer needs a checkout of this repository. `sdlc install --harness claude` copies them into a harness's skills directory, with the same flags the shell script had.
 
 ### Added
 - `sdlc install [--harness ID,...|all] [--dir PATH] [--uninstall] [--keep-legacy] [--dry-run] [--install-cli] [--list]`, in `src/sdlc/installer/` and `src/sdlc/cli/install_commands.py`.

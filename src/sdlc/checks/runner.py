@@ -214,7 +214,7 @@ def _report_lint_advice(root: Path, commands: object, report: CheckReport) -> No
 def _report_ast_backend_advice(
     symbols_by_path: Dict[str, ParsedFileSymbols], report: CheckReport
 ) -> None:
-    """Recommend `sdlc-skill[ast]` once when non-Python files fall back to heuristics."""
+    """Recommend `zrb-sdlc-skill[ast]` once when non-Python files fall back to heuristics."""
     heuristic_languages = sorted(
         {
             parsed.language

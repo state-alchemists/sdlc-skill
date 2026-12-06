@@ -36,7 +36,7 @@ def run_init_scaffolding(root: Path, dry_run: bool = False) -> InitResult:
     if not assets_root.is_dir():
         result.errors.append(
             "Asset bundle missing from the installed package at %s; "
-            "reinstall with `pipx install sdlc-skill`." % assets_root
+            "reinstall with `pipx install zrb-sdlc-skill`." % assets_root
         )
         return result
     _copy_conventions(assets_root, root, dry_run, result)

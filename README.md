@@ -9,9 +9,9 @@ A standalone, stdlib-only `sdlc` CLI (`src/sdlc/`) paired with thin chat skills 
 
 ```bash
 # 1. Install the CLI — the package carries the skills
-pipx install sdlc-skill                       # or: pip install sdlc-skill
+pipx install zrb-sdlc-skill                       # or: pip install zrb-sdlc-skill
 # Optional: Tree-sitter AST parsing for JS/TS, Go, Rust, Java, C#, Kotlin
-pip install 'sdlc-skill[ast]'                 # or: pipx inject sdlc-skill tree-sitter tree-sitter-language-pack
+pip install 'zrb-sdlc-skill[ast]'                 # or: pipx inject zrb-sdlc-skill tree-sitter tree-sitter-language-pack
 
 # 2. Install the chat skills into AI coding harnesses
 sdlc install                                  # every harness whose home exists
@@ -25,7 +25,7 @@ sdlc install --uninstall --harness all        # remove only the skills this pack
 **From a checkout:** `bin/install.sh` runs the same command against `src/`, so a
 machine with no `sdlc` yet can install the skills that will call it.
 
-**Upgrade:** `pipx upgrade sdlc-skill && sdlc install`, then run `sdlc init` (or `/sdlc-init`) in each project. `sdlc init` only adds missing files: your templates and `config.json` stay yours, and the engine was never copied into the project to begin with.
+**Upgrade:** `pipx upgrade zrb-sdlc-skill && sdlc install`, then run `sdlc init` (or `/sdlc-init`) in each project. `sdlc init` only adds missing files: your templates and `config.json` stay yours, and the engine was never copied into the project to begin with.
 
 ## Quick start
 

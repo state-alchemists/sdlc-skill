@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for the optional Tree-sitter AST backend (`sdlc-skill[ast]`)."""
+"""Unit tests for the optional Tree-sitter AST backend (`zrb-sdlc-skill[ast]`)."""
 
 # SPEC: .sdlc/specs/ast-symbols/spec.md
 # COVERS: AST:REQ-001, AST:REQ-002, AST:REQ-003, AST:REQ-004, AST:NFR-001, AST:UT-001, AST:UT-002, AST:UT-003, AST:UT-004
@@ -153,7 +153,7 @@ def case_check_emits_ast_backend_info_only_when_heuristics_run():
         ts_report = run_checks(ts_root, with_map_checkers=False)
         ast_hints = [f for f in ts_report.findings if f.check == "ast-backend"]
         assert len(ast_hints) == 1, ts_report.findings
-        assert "sdlc-skill[ast]" in ast_hints[0].message
+        assert "zrb-sdlc-skill[ast]" in ast_hints[0].message
 
 
 def _make_span(source: str, substring: str, node_type: str, **kwargs) -> _FakeNode:

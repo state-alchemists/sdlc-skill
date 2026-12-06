@@ -1,4 +1,4 @@
-"""Lazy loader for optional Tree-sitter grammars (`sdlc-skill[ast]`)."""
+"""Lazy loader for optional Tree-sitter grammars (`zrb-sdlc-skill[ast]`)."""
 
 # SPEC: .sdlc/specs/ast-symbols/spec.md
 # IMPLEMENTS: AST:REQ-001, AST:REQ-002, AST:NFR-001
