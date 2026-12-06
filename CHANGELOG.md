@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — `sdlc implement` preserves uncommitted `.sdlc/` files
+
+`_revert_sdlc_changes` previously ran `git checkout HEAD -- .sdlc/` and deleted all untracked files under `.sdlc/`, wiping a user's own uncommitted spec or config edits when running `sdlc implement` on a dirty tree.
+
+### Fixed
+- `sdlc.workflow.implement` now snapshots `.sdlc/` before running agent attempts and reverts only files modified, created, or deleted by the agent, preserving pre-existing uncommitted `.sdlc/` files and working without `.git`.
+
 ## Unreleased — the skills ship inside the package, and `sdlc install` puts them there
 
 `pip install sdlc-skill` now carries the nine skills, so installing them no longer needs a checkout of this repository. `sdlc install --harness claude` copies them into a harness's skills directory, with the same flags the shell script had.

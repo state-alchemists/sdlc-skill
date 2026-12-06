@@ -5,10 +5,10 @@
 
 from __future__ import annotations
 
-import subprocess
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from sdlc.agents.any_runner import (
     AgentRequest,
@@ -142,6 +142,7 @@ def _run_implement_attempts(
     feedback = ""
     all_sdlc_violations: List[str] = []
     last_report: Optional[CheckReport] = None
+    sdlc_snapshot = _read_sdlc_snapshot(root)
     for attempt in range(1, max_attempts + 1):
         prompt = _build_attempt_prompt(base_prompt, feedback)
         agent_result = active_runner.run(
@@ -154,7 +155,7 @@ def _run_implement_attempts(
                 session_label="implement-%s" % slug,
             )
         )
-        touched_sdlc = _revert_sdlc_changes(root)
+        touched_sdlc = _revert_sdlc_changes(root, sdlc_snapshot)
         all_sdlc_violations.extend(touched_sdlc)
         last_report = run_checks(root, only_feature=slug, with_tests=with_tests)
         exit_code = last_report.get_exit_code(strict=True)
@@ -186,36 +187,68 @@ def _build_attempt_prompt(base_prompt: str, feedback: str) -> str:
     return base_prompt + "\n\nRETRY FAILURE CONTEXT:\n" + feedback
 
 
-def _revert_sdlc_changes(root: Path) -> List[str]:
-    if not (root / ".git").exists():
-        return []
-    modified = _run_git(root, ["diff", "--name-only", "--", ".sdlc/"])
-    staged = _run_git(root, ["diff", "--cached", "--name-only", "--", ".sdlc/"])
-    untracked = _run_git(
-        root, ["ls-files", "--others", "--exclude-standard", "--", ".sdlc/"]
-    )
-    touched = sorted(set(modified + staged + untracked))
-    if not touched:
-        return []
-    if modified or staged:
-        _run_git(root, ["checkout", "HEAD", "--", ".sdlc/"])
-    for rel in untracked:
-        target = root / rel
-        if target.is_file():
+def _revert_sdlc_changes(
+    root: Path, snapshot: Dict[str, Tuple[bool, bytes]]
+) -> List[str]:
+    """Revert only `.sdlc/` changes introduced since `snapshot` was taken."""
+    current = _read_sdlc_snapshot(root)
+    touched: List[str] = []
+    for relative in sorted(set(current) - set(snapshot)):
+        target = root / relative
+        if target.is_symlink() or target.is_file():
             target.unlink()
-    return touched
+            _clean_empty_parents(target.parent, root / ".sdlc")
+        touched.append(relative)
+    for relative, expected in sorted(snapshot.items()):
+        if current.get(relative) == expected:
+            continue
+        _reset_sdlc_entry(root / relative, expected[0], expected[1])
+        touched.append(relative)
+    return sorted(touched)
 
 
-def _run_git(root: Path, args: List[str]) -> List[str]:
-    completed = subprocess.run(
-        ["git"] + args,
-        cwd=str(root),
-        capture_output=True,
-        text=True,
-    )
-    if completed.returncode != 0:
-        return []
-    return [line.strip() for line in completed.stdout.splitlines() if line.strip()]
+def _read_sdlc_snapshot(root: Path) -> Dict[str, Tuple[bool, bytes]]:
+    """Capture `(is_symlink, payload)` for every file or symlink under `.sdlc/`."""
+    sdlc_dir = root / ".sdlc"
+    if not sdlc_dir.is_dir():
+        return {}
+    snapshot: Dict[str, Tuple[bool, bytes]] = {}
+    for directory, subdirectories, filenames in os.walk(str(sdlc_dir)):
+        dir_path = Path(directory)
+        for name in list(subdirectories):
+            entry = dir_path / name
+            if entry.is_symlink():
+                relative = entry.relative_to(root).as_posix()
+                snapshot[relative] = (True, os.readlink(str(entry)).encode("utf-8"))
+                subdirectories.remove(name)
+        for filename in filenames:
+            entry = dir_path / filename
+            relative = entry.relative_to(root).as_posix()
+            if entry.is_symlink():
+                snapshot[relative] = (True, os.readlink(str(entry)).encode("utf-8"))
+            elif entry.is_file():
+                snapshot[relative] = (False, entry.read_bytes())
+    return snapshot
+
+
+def _reset_sdlc_entry(target: Path, is_symlink: bool, payload: bytes) -> None:
+    if target.is_symlink() or target.is_file():
+        target.unlink()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if is_symlink:
+        os.symlink(payload.decode("utf-8"), str(target))
+    else:
+        target.write_bytes(payload)
+
+
+def _clean_empty_parents(directory: Path, stop_at: Path) -> None:
+    current = directory
+    while current != stop_at and stop_at in current.parents:
+        try:
+            current.rmdir()
+        except OSError:
+            break
+        current = current.parent
 
 
 def _format_retry_feedback(
