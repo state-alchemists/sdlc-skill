@@ -46,5 +46,23 @@ def case_a_file_with_a_nul_byte_is_skipped_not_fatal():
         assert report.get_exit_code(strict=True) == EXIT_CLEAN, report.findings
 
 
+def case_vendored_and_third_party_directories_are_skipped_by_default():
+    """`vendor/`, `third_party/`, and IDE/build caches match ANNOTATION.md and are not scanned."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _seed_minimal_project(root, shape_config={"enabled": True, "max_file_lines": 5})
+        for directory in ("vendor", "third_party", ".terraform", ".vscode"):
+            folder = root / directory
+            folder.mkdir(parents=True)
+            (folder / "lib.py").write_text(
+                "# IMPLEMENTS: GHOST:REQ-001\n"
+                + "\n".join("item_%d = %d" % (idx, idx) for idx in range(10))
+                + "\n",
+                encoding="utf-8",
+            )
+        report = run_checks(root, with_map_checkers=False)
+        assert report.get_exit_code(strict=True) == EXIT_CLEAN, report.findings
+
+
 if __name__ == "__main__":
     sys.exit(run_cases(globals()))
