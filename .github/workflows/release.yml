@@ -1,4 +1,4 @@
-# Push a tag like 2.0.0: runs the suite, opens a GitHub release, publishes the Python
+# Push a tag like 1.0.0: runs the suite, opens a GitHub release, publishes the Python
 # package to PyPI, and attaches the built files to the release.
 #
 # PyPI publishing uses trusted publishing: add this repository, the workflow
