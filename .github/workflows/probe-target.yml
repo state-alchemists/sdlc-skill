@@ -1,0 +1,10 @@
+name: "probe target"
+on:
+  pull_request_target:
+    branches:
+      - probe/review-startup
+jobs:
+  probe:
+    runs-on: ubuntu-26.04
+    steps:
+      - run: echo "target fired"

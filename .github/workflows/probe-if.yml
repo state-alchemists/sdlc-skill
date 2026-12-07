@@ -1,0 +1,13 @@
+name: "probe if"
+run-name: "Review PR #${{ github.event.pull_request.number }} by ${{ github.actor }}"
+on: push
+jobs:
+  probe:
+    if: >-
+      (github.event.pull_request.author_association == 'OWNER' ||
+       github.event.pull_request.author_association == 'MEMBER' ||
+       github.event.pull_request.author_association == 'COLLABORATOR') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-26.04
+    steps:
+      - run: echo "if evaluated"
