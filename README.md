@@ -103,3 +103,5 @@ bin/test.sh
 - **Reviewer isolation is proven, not assumed.** `sdlc review` fingerprints the worktree before and after the reviewer; an edit is a `Reviewer Isolation` FAIL and `REQUEST CHANGES`, and a project without git caps the verdict at `COMMENT`.
 - **Semantic edge cases remain review-level:** configurable `naming.*` and `shape.*` gates catch structural/lexical S-I-D, A/HC/LC, the entity dictionary's avoided words (`naming-glossary`), declaration order, restating comments, layering, and cycles across Python, Go, JS/TS, Rust, and Java/C#/Kotlin; nuanced domain naming and subtle comment accuracy stay in `sdlc review`.
 - **Specs are snapshots** updated explicitly via `/sdlc-quickfix` or `/sdlc-adopt`.
+
+<!-- probe: does the review fire -->
