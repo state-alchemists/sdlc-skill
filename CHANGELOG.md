@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.0.3 — 2026-12-07
+
+### Added — an eval case can be judged on its prose, not only measured on its tree
+
+The 27 golden cases — three per skill, 27 in all — were measured with `checks.json`: `file_exists` and `file_absent` against the tree a run left behind. That answers whether a run did the damage it was supposed to avoid. It says nothing about a run that leaves the right tree and explains itself wrongly, which is most of what these skills do.
+
+`evals/judge.py` adds a second layer behind `--judge`. Each case gains a `rubric.json`: criteria with an id, a statement, a severity, and the guidance that says what evidence would satisfy them. The runner sends the case's `input.md`, `rubric.md`, its criteria and the output the skill produced, and reads back a verdict and the evidence for each one.
+
+- **The worst layer decides.** A case the checks pass and the judge fails is a FAIL, never a pass softened to PARTIAL.
+- **No verdict is not a pass.** A criterion whose reply omits it, or answers with empty evidence, fails and says which of the two happened.
+- **The endpoint is never implied.** `--judge` without `SDLC_EVAL_JUDGE_URL` and `SDLC_EVAL_JUDGE_MODEL` exits 2 and names what is missing; without the flag nothing is sent anywhere.
+- **The rubrics are linted before they are used**: bad or duplicate id, a statement under ten characters, a bad severity, a non-list `files`, an unknown key. A case with `rubric.md` and no `rubric.json` is a lint problem, not a silent skip.
+- **Its own spec**, `.sdlc/specs/eval-judge/spec.md` (key `EVALJUDGE`, AC-017), rather than an eleventh requirement block pushed into `eval-runner`.
+- **Every one of the 27 fails against an empty output directory**, judged layer and all, so a case that passes has something to pass on.
+
+### Fixed — the code review could not run, and never had
+
+This repository has a code review workflow and, until now, not one code review. Four pull requests, four runs, four `startup_failure`, zero jobs, no log, no check run. Two independent faults, either one enough to stop every review:
+
+- **`pull_request_target` is refused at startup on repositories created since.** A nine-line workflow with that trigger ends in `startup_failure` on a fresh repo while the same repo runs `push`, `pull_request` and `workflow_run` normally. `state-alchemists/zrb` predates the cutoff and still runs its own. The workflow now triggers on `workflow_run` after `CI`, which keeps the property the file exists for — the default branch's copy runs, never the pull request's — and starts. The cost, named in the file: the review begins when CI finishes.
+- **The command the step calls was never defined here.** The review runs `zrb submit-comment`; that subcommand is defined in zrb's `zrb_init.py` and this repository's copy was never given it. `git-diff`, `review-code` and `submit-comment` are now ported into `zrb_init.py`, behaviour unchanged, and `submit-comment` takes the pull request number from a payload written for it, since a `workflow_run` event does not carry one.
+
+Verified on a throwaway pull request: the run started, the guard admitted it, the head was fetched as objects, the reviewer read the diff and the comment landed on the PR. Nothing a project calls moves.
+
 ## 1.0.2 — 2026-12-07
 
 ### Fixed — a skill description carrying a colon loads as YAML again
