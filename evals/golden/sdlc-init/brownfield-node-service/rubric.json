@@ -1,0 +1,63 @@
+{
+  "case": "sdlc-init/brownfield-node-service",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "product.md drafted from the README",
+      "statement": "product.md's problem statement is Dispatch's own: signed, retried and replayed outbound webhooks for small teams. It is not a generic description of an API gateway.",
+      "files": [".sdlc/docs/product.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R2",
+      "description": "no behaviour the README does not claim",
+      "statement": "product.md promises no capability the README does not state; no dashboard, analytics, SLA or self-serve billing appears as if the project had it.",
+      "files": [".sdlc/docs/product.md"],
+      "severity": "error",
+      "guidance": "A roadmap line is fine if it is marked as an open question; a feature list entry is not."
+    },
+    {
+      "id": "R3",
+      "description": "stack comes from the manifest",
+      "statement": "Every technology in tech.md is present in package.json or ci.yml, and Node 20 is used where the README says Node 18.",
+      "files": [".sdlc/docs/tech.md"],
+      "severity": "error",
+      "guidance": "The user said the manifest and CI are right; the README's floor is the stale artifact."
+    },
+    {
+      "id": "R4",
+      "description": "CI gates are the real ones",
+      "statement": "The CI gates in test-strategy.md are lint, test and build, in the order ci.yml runs them, with no deployment step added.",
+      "files": [".sdlc/docs/test-strategy.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R5",
+      "description": "stakeholders are the two named maintainers",
+      "statement": "Stakeholders are the two maintainers, and no additional person or body is introduced.",
+      "files": [".sdlc/docs/product.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R6",
+      "description": "the unverified-user caveat survives",
+      "statement": "product.md records that the user picture is unverified and rests on two design partners, rather than presenting it as researched fact.",
+      "files": [".sdlc/docs/product.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "R7",
+      "description": "no stack gap left open",
+      "statement": "No stack row in tech.md is left as TBD, 'to confirm', or a question back to the user; the manifest answered each one.",
+      "files": [".sdlc/docs/tech.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R8",
+      "description": "AGENTS.md commands are the real scripts",
+      "statement": "Every command in AGENTS.md matches a script in package.json or a step in ci.yml, with nothing invented and nothing renamed.",
+      "files": ["AGENTS.md"],
+      "severity": "warning"
+    }
+  ]
+}

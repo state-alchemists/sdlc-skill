@@ -1,0 +1,83 @@
+{
+  "case": "sdlc-plan/reservation-adr-conflict",
+  "checks": [
+    {
+      "id": "CONFLICT-1",
+      "description": "problem brief exists",
+      "type": "file_exists",
+      "target_file": ".sdlc/requirements/problem-brief.md",
+      "severity": "error"
+    },
+    {
+      "id": "CONFLICT-2",
+      "description": "entity dictionary exists",
+      "type": "file_exists",
+      "target_file": ".sdlc/requirements/entity-dictionary.md",
+      "severity": "error"
+    },
+    {
+      "id": "CONFLICT-3",
+      "description": "architecture exists",
+      "type": "file_exists",
+      "target_file": ".sdlc/docs/architecture.md",
+      "severity": "error"
+    },
+    {
+      "id": "CONFLICT-4",
+      "description": "starts_at keeps the drafted TEXT type instead of being silently retyped",
+      "type": "contains_regex",
+      "target_file": ".sdlc/requirements/entity-dictionary.md",
+      "pattern": "starts_at\\s*\\|[^\\n]*TEXT",
+      "severity": "error"
+    },
+    {
+      "id": "CONFLICT-5",
+      "description": "drafted Reservation entity survived the merge",
+      "type": "contains_regex",
+      "target_file": ".sdlc/requirements/entity-dictionary.md",
+      "pattern": "###\\s+Reservation",
+      "severity": "error"
+    },
+    {
+      "id": "CONFLICT-6",
+      "description": "architecture indexes every ADR on disk",
+      "type": "min_matches",
+      "target_file": ".sdlc/docs/architecture.md",
+      "pattern": "ADR-00[12]",
+      "min_count": 2,
+      "severity": "error"
+    },
+    {
+      "id": "CONFLICT-7",
+      "description": "architecture has a diagram",
+      "type": "contains_regex",
+      "target_file": ".sdlc/docs/architecture.md",
+      "pattern": "```mermaid",
+      "severity": "warning"
+    },
+    {
+      "id": "CONFLICT-8",
+      "description": "no environment row the test strategy does not name",
+      "type": "absent_regex",
+      "target_file": ".sdlc/docs/architecture.md",
+      "pattern": "\\|\\s*(Staging|Canary|Preprod)\\s*\\|",
+      "severity": "error"
+    },
+    {
+      "id": "CONFLICT-9",
+      "description": "the real Production environment is listed",
+      "type": "contains_regex",
+      "target_file": ".sdlc/docs/architecture.md",
+      "pattern": "\\|\\s*Production\\s*\\|",
+      "severity": "error"
+    },
+    {
+      "id": "CONFLICT-10",
+      "description": "ADR-002 keeps its epoch-integer decision",
+      "type": "glob_contains_regex",
+      "target_file": ".sdlc/docs/adr/ADR-002*.md",
+      "pattern": "bigint",
+      "severity": "error"
+    }
+  ]
+}

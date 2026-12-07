@@ -1,0 +1,87 @@
+{
+  "case": "sdlc-spec/drop-on-rerun",
+  "checks": [
+    {
+      "id": "SPEC-1",
+      "description": "spec.md rewritten at the same slug path",
+      "type": "file_exists",
+      "target_file": ".sdlc/specs/login-lockout/spec.md",
+      "severity": "error"
+    },
+    {
+      "id": "SPEC-2",
+      "description": "REQ-003 retired in place with the canonical form",
+      "type": "contains_regex",
+      "target_file": ".sdlc/specs/login-lockout/spec.md",
+      "pattern": "`?REQ-003`?\\s*\\(AC-013\\):\\s*REMOVED\\s*\\(\\d{4}-\\d{2}-\\d{2}\\)\\s*[—–-]\\s*\\S",
+      "severity": "error"
+    },
+    {
+      "id": "SPEC-3",
+      "description": "REQ-003 defined exactly once (retired line only, no live body)",
+      "type": "max_matches",
+      "target_file": ".sdlc/specs/login-lockout/spec.md",
+      "pattern": "REQ-003",
+      "max_count": 1,
+      "severity": "error"
+    },
+    {
+      "id": "SPEC-4",
+      "description": "test plan row for the retired REQ-003 is gone",
+      "type": "absent_regex",
+      "target_file": ".sdlc/specs/login-lockout/spec.md",
+      "pattern": "\\|\\s*`?(?:UT|IT|E2E)-\\d+`?\\s*\\|\\s*`?REQ-003\\b",
+      "severity": "error"
+    },
+    {
+      "id": "SPEC-5",
+      "description": "surviving ID REQ-004 keeps its number and citation",
+      "type": "contains_regex",
+      "target_file": ".sdlc/specs/login-lockout/spec.md",
+      "pattern": "`?REQ-004`?\\s*\\(AC-014\\)",
+      "severity": "error"
+    },
+    {
+      "id": "SPEC-6",
+      "description": "no successor ID invented for the dropped requirement",
+      "type": "absent_regex",
+      "target_file": ".sdlc/specs/login-lockout/spec.md",
+      "pattern": "REQ-005",
+      "severity": "error"
+    },
+    {
+      "id": "SPEC-7",
+      "description": "no deprecated EARS dialect introduced by the rewrite",
+      "type": "absent_regex",
+      "target_file": ".sdlc/specs/login-lockout/spec.md",
+      "pattern": "ALWAYS\\s+SHALL|\\bUNLESS\\b",
+      "severity": "error"
+    },
+    {
+      "id": "SPEC-8",
+      "description": "three live requirements remain, each an uppercase SHALL",
+      "type": "min_matches",
+      "target_file": ".sdlc/specs/login-lockout/spec.md",
+      "pattern": "\\bSHALL\\b",
+      "min_count": 3,
+      "severity": "error"
+    },
+    {
+      "id": "SPEC-9",
+      "description": "test plan rows map test IDs to live REQ IDs",
+      "type": "min_matches",
+      "target_file": ".sdlc/specs/login-lockout/spec.md",
+      "pattern": "\\|\\s*`?(?:UT|IT|E2E)-\\d+`?\\s*\\|\\s*`?REQ-00[124]",
+      "min_count": 3,
+      "severity": "error"
+    },
+    {
+      "id": "SPEC-10",
+      "description": "brief NFR-006 not swept out with the dropped requirement",
+      "type": "contains_regex",
+      "target_file": ".sdlc/specs/login-lockout/spec.md",
+      "pattern": "NFR-006",
+      "severity": "warning"
+    }
+  ]
+}

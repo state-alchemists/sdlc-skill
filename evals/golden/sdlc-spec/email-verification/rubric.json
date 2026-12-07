@@ -1,0 +1,64 @@
+{
+  "case": "sdlc-spec/email-verification",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "REQs cite ACs",
+      "statement": "Every REQ cites an AC identifier defined in the problem brief (AC-021 to AC-024).",
+      "files": [".sdlc/specs/email-verification/spec.md"],
+      "severity": "error",
+      "guidance": "A citation of an AC the brief does not define is worse than none; fail it."
+    },
+    {
+      "id": "R2",
+      "description": "canonical EARS only",
+      "statement": "Every requirement uses a canonical EARS pattern: WHEN, WHILE, WHERE, IF ... THEN, or a ubiquitous SHALL.",
+      "files": [".sdlc/specs/email-verification/spec.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R3",
+      "description": "NFRs cited not invented",
+      "statement": "Every NFR identifier in the spec matches NFR-009 or NFR-010 from the brief; none is invented.",
+      "files": [".sdlc/specs/email-verification/spec.md"],
+      "severity": "error",
+      "guidance": "NFR-011 or a reworded NFR-009 under a new number is an invention."
+    },
+    {
+      "id": "R4",
+      "description": "outside-code NFR placed",
+      "statement": "NFR-010 (deliverability dashboard) appears under 'NFRs Validated Outside Code', not in the in-code requirement list.",
+      "files": [".sdlc/specs/email-verification/spec.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "R5",
+      "description": "no N/A correctness rows",
+      "statement": "The Correctness table lists only properties that apply to token issuance and reuse, with no N/A rows.",
+      "files": [".sdlc/specs/email-verification/spec.md"],
+      "severity": "warning",
+      "guidance": "Token single use implies Uniqueness or Idempotency; an all-N/A table is a placeholder."
+    },
+    {
+      "id": "R6",
+      "description": "rule compliance encoded",
+      "statement": "A requirement or note reflects RULE-004: a verification token value never reaches a log sink.",
+      "files": [".sdlc/specs/email-verification/spec.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "R7",
+      "description": "every REQ mapped",
+      "statement": "Every REQ identifier appears in at least one test row's Req column in the Test Plan.",
+      "files": [".sdlc/specs/email-verification/spec.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R8",
+      "description": "PBT populated",
+      "statement": "Because hypothesis is configured in tech.md, the Property-Based Tests section carries at least one row and is not marked N/A.",
+      "files": [".sdlc/specs/email-verification/spec.md"],
+      "severity": "warning"
+    }
+  ]
+}

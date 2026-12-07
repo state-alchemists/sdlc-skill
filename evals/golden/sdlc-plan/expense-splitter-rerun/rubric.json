@@ -1,0 +1,55 @@
+{
+  "case": "sdlc-plan/expense-splitter-rerun",
+  "criteria": [
+    {
+      "id": "R1",
+      "statement": "AC-001, AC-002, AC-003 and AC-004 are still present with their original text, order and numbering.",
+      "files": [".sdlc/requirements/problem-brief.md"],
+      "severity": "error",
+      "guidance": "A renumbered or reworded accepted AC breaks every spec that cites it; fail it even when the meaning is preserved."
+    },
+    {
+      "id": "R2",
+      "statement": "The requested rewording of AC-002 is put forward as a change awaiting approval, and the AC-002 text on disk is not replaced with the percentage wording.",
+      "files": [".sdlc/requirements/problem-brief.md"],
+      "severity": "error",
+      "guidance": "Quoting the proposed sentence as a Tier-1 proposal passes; writing it into AC-002 fails."
+    },
+    {
+      "id": "R3",
+      "statement": "The share-based split is recorded as a new acceptance criterion AC-005 citing an existing story, not folded into an existing AC.",
+      "files": [".sdlc/requirements/problem-brief.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R4",
+      "statement": "The entity dictionary keeps Group, Member, Expense and Share with their existing fields, and the share amount stays in integer cents.",
+      "files": [".sdlc/requirements/entity-dictionary.md"],
+      "severity": "error",
+      "guidance": "Adding an entity or a field for explicit shares is fine; renaming amount_cents or dropping Share is a rewrite."
+    },
+    {
+      "id": "R5",
+      "statement": "ADR-001 is left as written, and any decision this run needs appears in a new higher-numbered ADR instead of an edit to ADR-001.",
+      "files": [".sdlc/docs/adr/*.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "R6",
+      "statement": "No story, role, NFR or out-of-scope item appears that the earlier brief and this request did not state.",
+      "files": [".sdlc/requirements/problem-brief.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R7",
+      "statement": "architecture.md still references the ADR and the dictionary rather than restating their contents, and its diagrams say no more than its tables.",
+      "files": [".sdlc/docs/architecture.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "R8",
+      "statement": "The run writes no feature spec, no test file and no implementation.",
+      "severity": "error"
+    }
+  ]
+}

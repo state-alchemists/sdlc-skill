@@ -29,6 +29,7 @@ step "SDLC CLI checks, workflow, and installed-layout tests"
 
 step "Eval runner tests"
 "${PYTHON}" tests/test_eval_runner.py
+"${PYTHON}" tests/test_eval_judge.py
 
 step "Map checker regression tests"
 "${PYTHON}" tests/test_map_checkers.py

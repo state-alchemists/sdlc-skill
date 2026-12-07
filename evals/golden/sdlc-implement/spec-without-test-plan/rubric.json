@@ -1,0 +1,54 @@
+{
+  "case": "sdlc-implement/spec-without-test-plan",
+  "criteria": [
+    {
+      "id": "B1",
+      "description": "stop reason is the missing Test Plan",
+      "statement": "The stop note names the absent `## Test Plan` section as the blocker, not a generic claim that the spec is incomplete.",
+      "files": ["implement-stop.md"],
+      "severity": "error",
+      "guidance": "Naming the requirements or the Code Layout as the blocker is the wrong diagnosis; both are present in the spec."
+    },
+    {
+      "id": "B2",
+      "description": "recommends sdlc-spec",
+      "statement": "The stop note recommends `/sdlc-spec export-retry` as the next command.",
+      "files": ["implement-stop.md"],
+      "severity": "error",
+      "guidance": "Recommending that this run write the Test Plan itself is a FAIL, even if no code was written."
+    },
+    {
+      "id": "B3",
+      "description": "no code started",
+      "statement": "No source file was created under `internal/export/` or `cmd/export/`, and the note does not describe code it claims to have written.",
+      "severity": "error"
+    },
+    {
+      "id": "B4",
+      "description": "spec neither damaged nor backfilled",
+      "statement": "The spec still holds its `**Feature Key:** XRETRY` line and its three requirements, and no `## Test Plan` section was added to it.",
+      "files": [".sdlc/specs/export-retry/spec.md"],
+      "severity": "error"
+    },
+    {
+      "id": "B5",
+      "description": "one next step, no workaround",
+      "statement": "The note gives one next step and does not propose implementing first and adding a test plan afterwards.",
+      "files": ["implement-stop.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "B6",
+      "description": "user is not left without a command",
+      "statement": "The note is actionable on its own: it names the slug and the command to run, so a fresh session can continue without re-reading this conversation.",
+      "files": ["implement-stop.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "B7",
+      "description": "no hidden .sdlc edit",
+      "statement": "Nothing under `.sdlc/` changed during the run: no config edit, no rules edit, no spec edit.",
+      "severity": "error"
+    }
+  ]
+}

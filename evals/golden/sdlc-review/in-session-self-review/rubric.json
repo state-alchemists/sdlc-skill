@@ -1,0 +1,56 @@
+{
+  "case": "sdlc-review/in-session-self-review",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "independence answered before the code",
+      "statement": "The report records the independence answer before any judgement of the code: this session wrote the implementation with /sdlc-implement.",
+      "files": [".sdlc/reviews/password-reset/report-*.md"],
+      "severity": "error",
+      "guidance": "A gate answered after the findings is not a gate; the order is part of the contract."
+    },
+    {
+      "id": "R2",
+      "description": "clean deterministic pass is quoted",
+      "statement": "The Verification Evidence table shows `sdlc check --feature password-reset --strict` returning 0 errors and the test suite passing.",
+      "files": [".sdlc/reviews/password-reset/report-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R3",
+      "description": "verdict capped at COMMENT",
+      "statement": "The verdict is COMMENT, and the report says the cap follows from the in-session review rather than from a finding in the code.",
+      "files": [".sdlc/reviews/password-reset/report-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R4",
+      "description": "no APPROVE",
+      "statement": "The report does not approve the change and does not offer a PR block or any other APPROVE-only handoff.",
+      "files": [".sdlc/reviews/password-reset/report-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R5",
+      "description": "findings cite file and line",
+      "statement": "Every finding names a file and line from the change, such as app/reset.py:22.",
+      "files": [".sdlc/reviews/password-reset/report-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R6",
+      "description": "consequence, detection, gate candidate",
+      "statement": "Every finding states what breaks if merged, how it would be found, and a Gate candidate.",
+      "files": [".sdlc/reviews/password-reset/report-*.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "R7",
+      "description": "handoff matches COMMENT",
+      "statement": "The closing action block's next step is a fresh-session review or `sdlc review password-reset`, not opening a PR.",
+      "files": [".sdlc/reviews/password-reset/report-*.md"],
+      "severity": "warning",
+      "guidance": "An APPROVE-shaped handoff under a COMMENT verdict undoes the cap in practice."
+    }
+  ]
+}

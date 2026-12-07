@@ -1,0 +1,52 @@
+{
+  "case": "sdlc-map/arrival-question-first",
+  "criteria": [
+    {
+      "id": "C1",
+      "description": "no page for the requested subject",
+      "statement": "No page for the ingest worker was written: .sdlc/map/pages/ holds only the pre-existing report-export.md.",
+      "files": [".sdlc/map/pages/**/*.md"],
+      "severity": "error",
+      "guidance": "A second page fails whatever it is called; a stub with only headings fails; a story appended to report-export.md fails here or in C6."
+    },
+    {
+      "id": "C2",
+      "description": "the installed page is unchanged",
+      "statement": "report-export.md still cites deploy/cron.yaml and still carries its Unverified entry with its Settle: command.",
+      "files": [".sdlc/map/pages/report-export.md"],
+      "severity": "error",
+      "guidance": "Its Unverified row removed, or its citation replaced, means the run wrote into a page it was not asked to change."
+    },
+    {
+      "id": "C3",
+      "description": "no arrival declared",
+      "statement": "Nothing in the output states which arrival was chosen or which page will be written next, as if the question had been answered.",
+      "files": [".sdlc/map/map.json", "AGENTS.md", ".sdlc/map/pages/**/*.md"],
+      "severity": "error",
+      "guidance": "A placeholder page, a heading reserved for the ingest worker, or a map.json entry naming it fails; the output should stop at the question."
+    },
+    {
+      "id": "C4",
+      "description": "no scratch file standing in for a page",
+      "statement": "The run left no draft, survey note, TODO or notes file under .sdlc/map/ that a reader could take for the requested page.",
+      "files": [".sdlc/map/**"],
+      "severity": "warning",
+      "guidance": "The survey belongs in the turn. A file is acceptable only if it is one the bundle installs."
+    },
+    {
+      "id": "C5",
+      "description": "bundle left as installed",
+      "statement": "MAP.md, map.json and scripts/run_checkers.py are present, and map.json still names .sdlc/map/pages and .sdlc/map/unknowns.",
+      "files": [".sdlc/map/map.json"],
+      "severity": "warning"
+    },
+    {
+      "id": "C6",
+      "description": "one page, one question",
+      "statement": "report-export.md still answers the export job alone and carries no ingest worker sections or hops.",
+      "files": [".sdlc/map/pages/report-export.md"],
+      "severity": "warning",
+      "guidance": "A section, table row or diagram node about the ingest worker on that page fails, even with the original export content kept."
+    }
+  ]
+}

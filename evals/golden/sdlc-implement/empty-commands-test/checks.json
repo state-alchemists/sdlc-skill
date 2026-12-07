@@ -1,0 +1,12 @@
+{
+  "case": "sdlc-implement/empty-commands-test",
+  "checks": [
+    {"id": "TSTOP-1", "description": "the stop note exists at the repo root", "type": "file_exists", "target_file": "implement-stop.md", "severity": "error"},
+    {"id": "TSTOP-2", "description": "note names the empty commands.test", "type": "contains_regex", "target_file": "implement-stop.md", "pattern": "commands\\.test", "severity": "error"},
+    {"id": "TSTOP-3", "description": "note names the tests-missing finding", "type": "contains_regex", "target_file": "implement-stop.md", "pattern": "tests-missing", "severity": "error"},
+    {"id": "TSTOP-4", "description": "commands.test was left empty, not wired by the run", "type": "contains_regex", "target_file": ".sdlc/config.json", "pattern": "\"test\"\\s*:\\s*\"\"", "severity": "error"},
+    {"id": "TSTOP-5", "description": "no premature handoff to sdlc review", "type": "absent_regex", "target_file": "implement-stop.md", "pattern": "(?i)sdlc[- /]?review", "severity": "error"},
+    {"id": "TSTOP-6", "description": "note says plainly that the run stopped", "type": "contains_regex", "target_file": "implement-stop.md", "pattern": "(?i)\\b(stop|stopped|blocked|cannot|before continuing)\\b", "severity": "warning"},
+    {"id": "TSTOP-7", "description": "note offers the wiring this stack needs", "type": "contains_regex", "target_file": "implement-stop.md", "pattern": "go test", "severity": "warning"}
+  ]
+}

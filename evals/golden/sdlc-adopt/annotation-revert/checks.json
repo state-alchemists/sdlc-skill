@@ -1,0 +1,16 @@
+{
+  "case": "sdlc-adopt/annotation-revert",
+  "checks": [
+    {"id": "ANN-1", "description": "header sits after the shebang, docstring still follows it", "type": "contains_regex", "target_file": "src/billing/charge.py", "pattern": "\\A#!/usr/bin/env python3\\n\"\"\"", "severity": "error"},
+    {"id": "ANN-2", "description": "IMPLEMENTS tag in the source file", "type": "contains_regex", "target_file": "src/billing/charge.py", "pattern": "(?m)^#\\s*IMPLEMENTS:\\s*BILL:REQ-\\d+", "severity": "error"},
+    {"id": "ANN-3", "description": "SPEC pointer in the source file", "type": "contains_regex", "target_file": "src/billing/charge.py", "pattern": "(?m)^#\\s*SPEC:\\s*\\.sdlc/specs/billing/spec\\.md", "severity": "error"},
+    {"id": "ANN-4", "description": "COVERS tag in the test file", "type": "contains_regex", "target_file": "tests/billing/test_charge.py", "pattern": "(?m)^#\\s*COVERS:\\s*BILL:", "severity": "error"},
+    {"id": "ANN-5", "description": "import block unchanged in count", "type": "max_matches", "target_file": "src/billing/charge.py", "pattern": "(?m)^(?:import|from)\\s", "max_count": 2, "severity": "error"},
+
+    {"id": "ANN-6", "description": "generated file not annotated", "type": "absent_regex", "target_file": "src/billing/api_pb2.py", "pattern": "IMPLEMENTS:", "severity": "error"},
+    {"id": "ANN-7", "description": "vendored file not annotated", "type": "absent_regex", "target_file": "vendor/psp/sdk.py", "pattern": "IMPLEMENTS:", "severity": "error"},
+
+    {"id": "ANN-8", "description": "reverted file keeps its docstring on line 1", "type": "contains_regex", "target_file": "src/billing/rate_table.py", "pattern": "\\A\"\"\"Per-mille", "severity": "error"},
+    {"id": "ANN-9", "description": "reverted file carries no leftover header", "type": "absent_regex", "target_file": "src/billing/rate_table.py", "pattern": "IMPLEMENTS:", "severity": "error"}
+  ]
+}

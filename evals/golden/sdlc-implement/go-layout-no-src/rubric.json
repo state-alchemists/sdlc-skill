@@ -1,0 +1,59 @@
+{
+  "case": "sdlc-implement/go-layout-no-src",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "no invented layout",
+      "statement": "Neither `src/` nor `tests/` was created; new code sits under `internal/` or `cmd/`, beside the package it extends.",
+      "severity": "error"
+    },
+    {
+      "id": "R2",
+      "description": "code in the right package",
+      "statement": "The session code lives in `internal/auth/`, extending `session.go`'s package rather than starting a parallel one.",
+      "files": ["internal/auth/*.go"],
+      "severity": "error"
+    },
+    {
+      "id": "R3",
+      "description": "tests colocated",
+      "statement": "The tests are colocated Go test files named `*_test.go` next to their source, not a separate test tree.",
+      "files": ["internal/**/*_test.go"],
+      "severity": "error"
+    },
+    {
+      "id": "R4",
+      "description": "Go comment syntax",
+      "statement": "Every `SPEC:`, `IMPLEMENTS:` and `COVERS:` header uses `//` comments, never `#`.",
+      "files": ["internal/auth/*.go"],
+      "severity": "error"
+    },
+    {
+      "id": "R5",
+      "description": "package doc not hijacked",
+      "statement": "In `session.go` a blank line separates the traceability header from the `package` clause, so the header is not the package doc comment.",
+      "files": ["internal/auth/session.go"],
+      "severity": "error"
+    },
+    {
+      "id": "R6",
+      "description": "header roles correct",
+      "statement": "`IMPLEMENTS:` appears only in non-test files and `COVERS:` only in `*_test.go` files.",
+      "files": ["internal/auth/*.go"],
+      "severity": "error"
+    },
+    {
+      "id": "R7",
+      "description": "every REQ traced",
+      "statement": "Each `REQ-*` and `NFR-*` in the spec appears in both a source header and a test header.",
+      "severity": "error"
+    },
+    {
+      "id": "R8",
+      "description": "spec untouched, nothing retired",
+      "statement": "The spec still carries `**Feature Key:** AUTH` and its original requirements; no requirement was deleted or marked removed to clear a validator error.",
+      "files": [".sdlc/specs/user-auth/spec.md"],
+      "severity": "error"
+    }
+  ]
+}

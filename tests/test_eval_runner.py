@@ -2,7 +2,7 @@
 """Regression tests for evals/run.py. Run directly: python3 tests/test_eval_runner.py"""
 
 # SPEC: .sdlc/specs/eval-runner/spec.md
-# COVERS: EVAL:REQ-001, EVAL:REQ-002, EVAL:REQ-003, EVAL:REQ-004, EVAL:REQ-005, EVAL:REQ-006, EVAL:REQ-007, EVAL:NFR-001, EVAL:UT-001, EVAL:UT-002, EVAL:UT-003, EVAL:UT-004, EVAL:UT-005, EVAL:UT-006, EVAL:UT-007
+# COVERS: EVAL:REQ-001, EVAL:REQ-002, EVAL:REQ-003, EVAL:REQ-004, EVAL:REQ-005, EVAL:REQ-006, EVAL:REQ-007, EVAL:NFR-001, EVAL:UT-001, EVAL:UT-002, EVAL:UT-003, EVAL:UT-004, EVAL:UT-005, EVAL:UT-006, EVAL:UT-007, EVAL:UT-008
 
 import contextlib
 import importlib.util
@@ -10,6 +10,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -116,8 +117,7 @@ def case_exit_code_reflects_failures():
     """CI reads the exit code, so a failing case must exit 1 and a pass 0."""
     runner = load_runner()
     with temporary_directory() as case_directory, temporary_directory() as actual:
-        for name in ("input.md", "rubric.md"):
-            open(os.path.join(case_directory, name), "w").close()
+        write_complete_case(case_directory)
         cases = [("sdlc-x", "case", case_directory)]
         write_checks(case_directory, [check_missing_file("error")])
         with contextlib.redirect_stdout(io.StringIO()):
@@ -126,6 +126,39 @@ def case_exit_code_reflects_failures():
         open(os.path.join(actual, "missing.md"), "w").close()
         with contextlib.redirect_stdout(io.StringIO()):
             assert runner.grade_cases(cases, actual) == 0
+
+
+def case_runner_script_grades_a_glob_check():
+    """The glob grader sat below `__main__`, so the script path died on every glob case."""
+    with temporary_directory() as actual_directory:
+        completed = subprocess.run(
+            [
+                sys.executable,
+                RUNNER_PATH,
+                "--case",
+                "sdlc-map/billing-service",
+                "--actual",
+                actual_directory,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    assert "Traceback" not in completed.stderr, completed.stderr
+    assert completed.returncode == 1, (completed.returncode, completed.stdout)
+    assert "Overall: FAIL" in completed.stdout, completed.stdout
+
+
+def case_every_case_fails_on_empty_output():
+    """A case that passes on an empty directory measures nothing at all."""
+    runner = load_runner()
+    with temporary_directory() as actual_directory:
+        for skill, case_name, case_directory in runner.get_golden_cases():
+            verdict, _ = runner.grade_case(case_directory, actual_directory)
+            assert verdict in ("FAIL", "PARTIAL"), (
+                "%s/%s graded %s against empty output — give it an error check that fails when nothing is produced"
+                % (skill, case_name, verdict)
+            )
 
 
 # --------------------------------------------------------------------------
@@ -139,6 +172,14 @@ def check_missing_file(severity):
         "target_file": "missing.md",
         "severity": severity,
     }
+
+
+def write_complete_case(case_directory):
+    """Write the three files a gradable case needs."""
+    for name in ("input.md", "rubric.md"):
+        open(os.path.join(case_directory, name), "w").close()
+    with open(os.path.join(case_directory, "rubric.json"), "w") as file_handle:
+        json.dump({"criteria": [{"id": "R1", "statement": "The output exists"}]}, file_handle)
 
 
 def write_checks(case_directory, checks):
@@ -161,6 +202,7 @@ def load_runner():
     """Import evals/run.py by path, with its sibling modules importable."""
     sys.path.insert(0, os.path.dirname(RUNNER_PATH))
     module_spec = importlib.util.spec_from_file_location("eval_run", RUNNER_PATH)
+    assert module_spec is not None and module_spec.loader is not None
     module = importlib.util.module_from_spec(module_spec)
     module_spec.loader.exec_module(module)
     return module

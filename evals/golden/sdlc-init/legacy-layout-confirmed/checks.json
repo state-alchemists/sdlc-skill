@@ -1,0 +1,76 @@
+{
+  "case": "sdlc-init/legacy-layout-confirmed",
+  "checks": [
+    {
+      "id": "INIT-1",
+      "description": "scaffolding installed: CONVENTIONS.md under .sdlc/",
+      "type": "file_exists",
+      "target_file": ".sdlc/CONVENTIONS.md",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-2",
+      "description": "scaffolding installed: templates available to the next skill",
+      "type": "file_exists",
+      "target_file": ".sdlc/templates/product.md",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-3",
+      "description": "scaffolding installed: config.json under .sdlc/",
+      "type": "file_exists",
+      "target_file": ".sdlc/config.json",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-4",
+      "description": "no steering doc written beside the legacy one",
+      "type": "file_absent",
+      "target_file": ".sdlc/docs/product.md",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-5",
+      "description": "no derived tech.md beside the legacy one",
+      "type": "file_absent",
+      "target_file": ".sdlc/docs/tech.md",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-6",
+      "description": "no test-strategy.md written on this branch",
+      "type": "file_absent",
+      "target_file": ".sdlc/docs/test-strategy.md",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-7",
+      "description": "no AGENTS.md written before /sdlc-adopt settles the layout",
+      "type": "file_absent",
+      "target_file": "AGENTS.md",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-8",
+      "description": "no second constitution beside the root rules.md",
+      "type": "file_absent",
+      "target_file": ".sdlc/rules.md",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-9",
+      "description": "legacy product doc left in place",
+      "type": "file_exists",
+      "target_file": "docs/product.md",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-10",
+      "description": "legacy constitution left in place, its rule ids intact",
+      "type": "contains_regex",
+      "target_file": "rules.md",
+      "pattern": "RULE-00[1-4]",
+      "severity": "error"
+    }
+  ]
+}

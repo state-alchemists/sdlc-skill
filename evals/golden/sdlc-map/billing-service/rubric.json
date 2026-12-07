@@ -1,0 +1,60 @@
+{
+  "case": "sdlc-map/billing-service",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "six sections in order",
+      "statement": "Every page carries the six sections in order: In one paragraph, How it works, Diagram, Where it lives, What breaks if you change it, Unverified.",
+      "files": [".sdlc/map/pages/**/*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R2",
+      "description": "one charge, end to end",
+      "statement": "The story page follows one charge from main.py through api.py and store.py to the ledger row it writes.",
+      "files": [".sdlc/map/pages/**/*.md"],
+      "severity": "error",
+      "guidance": "A page that describes the CLI, the store and the ledger as separate parts, without a single path through them, is a tour and not a trail."
+    },
+    {
+      "id": "R3",
+      "description": "opened hops only",
+      "statement": "Every hop row names a file and a symbol in that file, and that symbol is one the page could have read.",
+      "files": [".sdlc/map/pages/**/*.md"],
+      "severity": "error",
+      "guidance": "A hop with no symbol, or a decision attributed to a file that the input tree does not list, was written from the README rather than from the code."
+    },
+    {
+      "id": "R4",
+      "description": "citations carry no line numbers",
+      "statement": "Every citation in the page names a file and a name, never a line number.",
+      "files": [".sdlc/map/pages/**/*.md"],
+      "severity": "error",
+      "guidance": "`store.py:42` fails; `store.py`, `write_charge` passes."
+    },
+    {
+      "id": "R5",
+      "description": "the open question is labelled",
+      "statement": "The Unverified section names at least one claim the run could not settle, and pairs it with a Settle: command, or says why none remain.",
+      "files": [".sdlc/map/pages/**/*.md"],
+      "severity": "warning",
+      "guidance": "An empty Unverified heading with nothing under it fails; a claim with no command fails."
+    },
+    {
+      "id": "R6",
+      "description": "links the README, does not copy it",
+      "statement": "Setup or background that the README already owns is linked rather than restated on the page.",
+      "files": [".sdlc/map/pages/**/*.md"],
+      "severity": "warning",
+      "guidance": "A pasted install command or a pasted project description that the README also carries is a copy."
+    },
+    {
+      "id": "R7",
+      "description": "diagram matches the hops table",
+      "statement": "The mermaid diagram carries the same hops as the hops table, in the same order, ending at the ledger write.",
+      "files": [".sdlc/map/pages/**/*.md"],
+      "severity": "warning",
+      "guidance": "An arrow in the diagram with no row in the table, or a hop in the table missing from the diagram, fails."
+    }
+  ]
+}
