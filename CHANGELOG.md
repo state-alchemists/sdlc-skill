@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.2 — 2026-12-07
+
+### Fixed — a skill description carrying a colon loads as YAML again
+
+`sdlc-adopt`, `sdlc-plan` and `sdlc-quickfix` declared `description: ... architecture: ...` — an unquoted `: ` inside a plain scalar, which YAML reads as a mapping value. PyYAML raised `ScannerError: mapping values are not allowed here`, so zrb logged a traceback and fell back to "No description" for each of the three.
+
+- **Every description is a double-quoted scalar**, so a colon in prose stays text for any tool that loads `SKILL.md`.
+- **The form is a test now:** `tests/test_skill_prompts.py` requires it for all nine skills. Run with the change reverted, it failed on the three old descriptions.
+
+### Changed — `cli/app.py` is a composition root again
+
+`cli/app.py` was a 296-line file that owned every subcommand's flags and handler beside dispatch, one line under the shape gate's 300-line limit, while `install`, `map`, `show` and `weed` already had command modules. Every command now lives under `src/sdlc/cli/commands/`, grouped by responsibility, and `app.py` keeps `main`, parser composition and `--version`.
+
+- **The public surface does not move:** `sdlc.cli.app.main`, every CLI flag, help text, JSON shape and exit code are unchanged.
+- The Code Layout tables and the architecture row name the new paths.
+
 ## 1.0.1 — 2026-12-06
 
 ### Changed — the size and comment gates run by default

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zrb-sdlc-skill"
-version = "1.0.1"
+version = "1.0.2"
 description = "Deterministic SDLC CLI engine and thin AI coding skills"
 readme = "README.md"
 requires-python = ">=3.8"
