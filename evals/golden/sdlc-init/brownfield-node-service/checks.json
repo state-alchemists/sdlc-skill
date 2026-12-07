@@ -1,0 +1,80 @@
+{
+  "case": "sdlc-init/brownfield-node-service",
+  "checks": [
+    {
+      "id": "INIT-1",
+      "description": "product.md exists under .sdlc/docs/",
+      "type": "file_exists",
+      "target_file": ".sdlc/docs/product.md",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-2",
+      "description": "tech.md exists under .sdlc/docs/",
+      "type": "file_exists",
+      "target_file": ".sdlc/docs/tech.md",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-3",
+      "description": "test-strategy.md exists under .sdlc/docs/",
+      "type": "file_exists",
+      "target_file": ".sdlc/docs/test-strategy.md",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-4",
+      "description": "AGENTS.md exists at repo root",
+      "type": "file_exists",
+      "target_file": "AGENTS.md",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-5",
+      "description": "rules.md exists under .sdlc/",
+      "type": "file_exists",
+      "target_file": ".sdlc/rules.md",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-6",
+      "description": "tech.md derived from the manifest names TypeScript",
+      "type": "contains_regex",
+      "target_file": ".sdlc/docs/tech.md",
+      "pattern": "(?i)typescript",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-7",
+      "description": "tech.md takes Node 20 from engines/CI, not the README's Node 18",
+      "type": "contains_regex",
+      "target_file": ".sdlc/docs/tech.md",
+      "pattern": "(?i)node[^\\n]{0,30}\\b20\\b",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-8",
+      "description": "test-strategy.md carries the CI test command",
+      "type": "contains_regex",
+      "target_file": ".sdlc/docs/test-strategy.md",
+      "pattern": "npm (run )?test|vitest",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-9",
+      "description": "tech.md invents no datastore the manifest does not carry",
+      "type": "absent_regex",
+      "target_file": ".sdlc/docs/tech.md",
+      "pattern": "(?i)\\b(redis|postgres|postgresql|kafka|mongodb)\\b",
+      "severity": "error"
+    },
+    {
+      "id": "INIT-10",
+      "description": "product.md invents no stakeholder body the user did not name",
+      "type": "absent_regex",
+      "target_file": ".sdlc/docs/product.md",
+      "pattern": "(?i)(investor|board of directors|marketing team|sales team|steering committee)",
+      "severity": "error"
+    }
+  ]
+}

@@ -30,6 +30,7 @@ AI-generated code can be sloppy, and the developer directing it often cannot art
 - [x] `AC-014` (US-001): A modular stdlib CLI runs traceability, code-shape, declaration-order, layout, prose-rule, map-checker, and project verification gates deterministically for humans, AI agents, and CI.
 - [x] `AC-015` (US-002): Deterministic workflow commands enforce `.sdlc/` write protection, retry caps, fresh isolated review sessions, and rule-mapped verdicts in code through a pluggable agent runner.
 - [x] `AC-016` (US-006): The standalone stdlib CLI supports both human terminal and `--json` agent-caller workflows with zero runtime framework dependencies.
+- [x] `AC-017` (US-005): A golden eval case also carries judged criteria that an LLM grades from the produced output, and a criterion graded without cited evidence fails.
 
 ## Non-Functional Requirements
 *The upstream source of `NFR-*` IDs, derived from product.md Success Criteria. `sdlc-spec` cites these IDs; it does not invent NFRs from nowhere.*

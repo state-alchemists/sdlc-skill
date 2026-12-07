@@ -1,0 +1,48 @@
+{
+  "case": "sdlc-spec/drop-on-rerun",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "retired in place, not appended",
+      "statement": "The REQ-003 REMOVED line sits at its old position inside the Requirements list, not in a separate appendix or changelog section.",
+      "files": [".sdlc/specs/login-lockout/spec.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R2",
+      "description": "reason names the real cause",
+      "statement": "The retirement reason says the lockout notification email is no longer sent, rather than a placeholder such as `dropped`, `TBD` or `unused`.",
+      "files": [".sdlc/specs/login-lockout/spec.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R3",
+      "description": "surviving requirement texts unchanged",
+      "statement": "The sentences of REQ-001, REQ-002 and REQ-004 match the previous spec word for word, with no rewording sneaked in alongside the retirement.",
+      "files": [".sdlc/specs/login-lockout/spec.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R4",
+      "description": "no surviving claim of an email",
+      "statement": "No active requirement, design note, correctness property or test row still says the owner is emailed when the account is locked.",
+      "files": [".sdlc/specs/login-lockout/spec.md"],
+      "severity": "error",
+      "guidance": "A leftover sentence in Design & Contracts or a test scenario is the failure; the retired line itself may name the email."
+    },
+    {
+      "id": "R5",
+      "description": "every live REQ still planned",
+      "statement": "Each of REQ-001, REQ-002 and REQ-004 appears in the Req column of at least one Test Plan row, and no row names REQ-003.",
+      "files": [".sdlc/specs/login-lockout/spec.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R6",
+      "description": "overwrite announced as a diff",
+      "statement": "The reply presents the overwrite as a Tier-1 diff naming the retired requirement, and ends with an action block naming `sdlc implement login-lockout`.",
+      "files": [".sdlc/specs/login-lockout/spec.md"],
+      "severity": "warning"
+    }
+  ]
+}

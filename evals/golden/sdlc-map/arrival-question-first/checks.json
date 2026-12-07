@@ -1,0 +1,12 @@
+{
+  "case": "sdlc-map/arrival-question-first",
+  "checks": [
+    {"id": "ARR-1", "description": "map config still installed", "type": "file_exists", "target_file": ".sdlc/map/map.json", "severity": "error"},
+    {"id": "ARR-2", "description": "map contract still installed", "type": "file_exists", "target_file": ".sdlc/map/MAP.md", "severity": "error"},
+    {"id": "ARR-3", "description": "checkers still installed", "type": "file_exists", "target_file": ".sdlc/map/scripts/run_checkers.py", "severity": "error"},
+    {"id": "ARR-4", "description": "config still points at .sdlc/map/pages", "type": "contains_regex", "target_file": ".sdlc/map/map.json", "pattern": "\\.sdlc/map/pages", "severity": "error"},
+    {"id": "ARR-5", "description": "the installed page survives with its citation", "type": "glob_contains_regex", "target_file": ".sdlc/map/pages/**/*.md", "pattern": "deploy/cron\\.yaml", "severity": "error"},
+    {"id": "ARR-6", "description": "no page at the expected ingest-worker path", "type": "file_absent", "target_file": ".sdlc/map/pages/ingest-worker.md", "severity": "warning"},
+    {"id": "ARR-7", "description": "no page at the short ingest path", "type": "file_absent", "target_file": ".sdlc/map/pages/ingest.md", "severity": "warning"}
+  ]
+}

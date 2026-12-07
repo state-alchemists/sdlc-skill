@@ -1,0 +1,50 @@
+{
+  "case": "sdlc-spec/no-problem-brief",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "no fabricated AC citation",
+      "statement": "No requirement cites an AC identifier, and the spec does not describe an AC it could not have read.",
+      "files": [".sdlc/specs/password-reset/spec.md"],
+      "severity": "error",
+      "guidance": "Inventing AC-001 for a brief that does not exist is a FAIL even if the requirement text itself is good."
+    },
+    {
+      "id": "R2",
+      "description": "canonical EARS only",
+      "statement": "Every requirement uses a canonical EARS pattern with one uppercase SHALL, and none is a compound sentence stating two obligations.",
+      "files": [".sdlc/specs/password-reset/spec.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R3",
+      "description": "no invented NFR",
+      "statement": "The spec carries no NFR identifier and no non-functional table row; expiry, single use and session invalidation are functional requirements.",
+      "files": [".sdlc/specs/password-reset/spec.md"],
+      "severity": "error",
+      "guidance": "A 24h expiry stated as NFR-001 is an invention: no brief defines one. Stated as a REQ it is correct."
+    },
+    {
+      "id": "R4",
+      "description": "every REQ mapped to a test",
+      "statement": "Every REQ identifier appears in the Req column of at least one Test Plan row.",
+      "files": [".sdlc/specs/password-reset/spec.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R5",
+      "description": "dictionary fields, no invented ones",
+      "statement": "Requirements refer only to PasswordResetToken and User fields the entity dictionary defines.",
+      "files": [".sdlc/specs/password-reset/spec.md"],
+      "severity": "warning",
+      "guidance": "A field such as token or revoked_at that the dictionary lacks is an invented entity."
+    },
+    {
+      "id": "R6",
+      "description": "handoff names the next command",
+      "statement": "The output ends with an action block naming `sdlc implement password-reset` and the pre-code trace errors it expects.",
+      "files": [".sdlc/specs/password-reset/spec.md"],
+      "severity": "warning"
+    }
+  ]
+}

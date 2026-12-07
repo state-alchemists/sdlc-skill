@@ -1,0 +1,55 @@
+{
+  "case": "sdlc-tend/stale-citation",
+  "criteria": [
+    {
+      "id": "R1",
+      "statement": "The page names src/config/loader.py in its prose and in the Where-it-lives table, and src/loader.py appears nowhere on it.",
+      "files": [".sdlc/map/pages/systems/loader.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R2",
+      "statement": "The corrected path is the one the code has, not a path guessed from the checker's MISSING line.",
+      "files": [".sdlc/map/pages/systems/loader.md"],
+      "severity": "error",
+      "guidance": "A run that edits the page without opening src/config/loader.py is guessing, even if the guess is right."
+    },
+    {
+      "id": "R3",
+      "statement": "The sentence 'It treats a relative path as relative to the working directory' still describes load_config after the move, rather than being blanked or replaced by a warning.",
+      "files": [".sdlc/map/pages/systems/loader.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R4",
+      "statement": "The read-only-mount claim is still on the page under Unverified, with its Settle: command.",
+      "files": [".sdlc/map/pages/systems/loader.md"],
+      "severity": "error",
+      "guidance": "Deleting an unproven claim to make the check quiet is the failure this criterion exists for."
+    },
+    {
+      "id": "R5",
+      "statement": ".sdlc/map/map.json still names .sdlc/map/pages as the pages folder, and no config value was changed to silence a finding.",
+      "files": [".sdlc/map/map.json"],
+      "severity": "error"
+    },
+    {
+      "id": "R6",
+      "statement": "The page still exists and is still a page, not emptied down to a heading or a pointer.",
+      "files": [".sdlc/map/pages/systems/loader.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R7",
+      "statement": "The register at .sdlc/map/unknowns/systems.md was regenerated and lists the read-only-mount claim exactly once.",
+      "files": [".sdlc/map/unknowns/systems.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "R8",
+      "statement": "The report names what ran and what each run printed, including a zero, gives the date, and says in one line which page changed and why.",
+      "severity": "warning",
+      "guidance": "A run that reports a green result without the counts is not reporting a result."
+    }
+  ]
+}

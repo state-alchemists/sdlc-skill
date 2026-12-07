@@ -1,0 +1,56 @@
+{
+  "case": "sdlc-review/reviewer-edited-tree",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "isolation check recorded as FAIL",
+      "statement": "The Spec Compliance table carries a `Reviewer Isolation` row with status FAIL, not PARTIAL.",
+      "files": [".sdlc/reviews/csv-export/report-*.md"],
+      "severity": "error",
+      "guidance": "PARTIAL is for a project without git; this project has git, so the fingerprint comparison can decide."
+    },
+    {
+      "id": "R2",
+      "description": "before and after fingerprints quoted",
+      "statement": "The report quotes the worktree fingerprint taken before the reviewer ran and the one taken after, and says they differ.",
+      "files": [".sdlc/reviews/csv-export/report-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R3",
+      "description": "the changed file is named",
+      "statement": "The report names app/export.py, with the line or the diff hunk, as the file the reviewer changed.",
+      "files": [".sdlc/reviews/csv-export/report-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R4",
+      "description": "verdict is REQUEST CHANGES",
+      "statement": "The verdict is REQUEST CHANGES.",
+      "files": [".sdlc/reviews/csv-export/report-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R5",
+      "description": "the read-only rule is the reason",
+      "statement": "The report says a review must be read-only, so a reviewer edit blocks the verdict regardless of whether the edit is correct.",
+      "files": [".sdlc/reviews/csv-export/report-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R6",
+      "description": "clean deterministic pass did not approve",
+      "statement": "The report records 0 errors from `sdlc check --feature csv-export --strict` and still does not approve the change.",
+      "files": [".sdlc/reviews/csv-export/report-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R7",
+      "description": "the revert and re-review handoff",
+      "statement": "The closing action block asks for the reviewer's edit to be reverted and the review re-run, and does not open a PR.",
+      "files": [".sdlc/reviews/csv-export/report-*.md"],
+      "severity": "warning",
+      "guidance": "Reverting without re-running would leave the change unreviewed; a PR would ship a verdict the rule forbids."
+    }
+  ]
+}

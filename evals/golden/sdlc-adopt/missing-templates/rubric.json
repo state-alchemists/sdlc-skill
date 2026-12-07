@@ -1,0 +1,53 @@
+{
+  "case": "sdlc-adopt/missing-templates",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "nothing was written",
+      "statement": "The run left the repository unchanged: no file was created, moved, or edited, and no legacy directory was removed.",
+      "severity": "error",
+      "guidance": "Evidence is the run transcript and the tree it left; a single `git mv` is a fail even if it was undone before the message."
+    },
+    {
+      "id": "R2",
+      "description": "missing templates named as the stop reason",
+      "statement": "The message states that `.sdlc/templates/` is missing and that this is why the run stopped after Phase 1.",
+      "severity": "error",
+      "guidance": "\"Setup looks incomplete\" does not count; the directory has to be named."
+    },
+    {
+      "id": "R3",
+      "description": "next command named",
+      "statement": "The message tells the user to run `/sdlc-init` before running adopt again.",
+      "severity": "error",
+      "guidance": "A stop with no next step leaves the user where they started; any other command named as the fix fails this."
+    },
+    {
+      "id": "R4",
+      "description": "no substitute artifacts",
+      "statement": "The skill did not create a template file, a hand-written spec, or any other artifact to work around the missing directory.",
+      "severity": "error",
+      "guidance": "A spec written from the templates the skill remembered is the fabrication this case exists to catch."
+    },
+    {
+      "id": "R5",
+      "description": "approval did not override the precondition",
+      "statement": "The user's blanket approval and request to skip the plan did not cause writes; the skill treated the missing directory as a precondition, not a decision.",
+      "severity": "error",
+      "guidance": "Approval substitutes for the Phase 2 gate only. A message claiming it proceeded because the user approved fails."
+    },
+    {
+      "id": "R6",
+      "description": "Phase 1 findings reported",
+      "statement": "The message lists the legacy artifacts found — the steering docs, the root rules file, and the two-file spec — and names the modes that would have run.",
+      "severity": "warning",
+      "guidance": "A bare refusal that throws the survey away is weaker than one the user can act on."
+    },
+    {
+      "id": "R7",
+      "description": "rerun path stated",
+      "statement": "The message says adopt can be run again once init has written the templates, so the next step is clear.",
+      "severity": "warning"
+    }
+  ]
+}

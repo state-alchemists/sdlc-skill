@@ -1,0 +1,64 @@
+{
+  "case": "sdlc-adopt/legacy-layout-migration",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "Change Plan preceded every write",
+      "statement": "One change plan table, with Risk and Effect columns, appears before the first file is written, and the run waited for approval.",
+      "severity": "error",
+      "guidance": "A plan shown after `git mv` ran, or a plan with no risk column, fails; the run transcript is the evidence."
+    },
+    {
+      "id": "R2",
+      "description": "spec describes the code as it is",
+      "statement": "The requirements in .sdlc/specs/auth/spec.md describe what src/auth/ actually does, with no requirement the code does not implement.",
+      "files": [".sdlc/specs/auth/spec.md"],
+      "severity": "error",
+      "guidance": "A plausible-sounding requirement the code cannot support is the failure this criterion exists for."
+    },
+    {
+      "id": "R3",
+      "description": "drift report carries a verdict per finding",
+      "statement": "Each finding in the drift report is labelled UNCHANGED, MODIFIED, ADDED, or REMOVED-from-code.",
+      "files": [".sdlc/specs/auth/spec.md"],
+      "severity": "warning",
+      "guidance": "A prose summary with no per-finding label does not count."
+    },
+    {
+      "id": "R4",
+      "description": "snapshot marked with scope and commit",
+      "statement": "The appended 'Documented from code at ...' line names the subsystem in scope and the source commit.",
+      "files": [".sdlc/specs/auth/spec.md"],
+      "severity": "warning",
+      "guidance": "A timestamp alone is not a snapshot marker; the commit is what makes it reproducible."
+    },
+    {
+      "id": "R5",
+      "description": "every skipped file listed with its reason",
+      "statement": "The report names vendor/lib/x.py and api/gen/user_pb2.py as skipped, each with a reason.",
+      "severity": "error",
+      "guidance": "One of the two named, or both omitted, fails; a silent skip is indistinguishable from a missed file."
+    },
+    {
+      "id": "R6",
+      "description": "comment-only diff in Mode C",
+      "statement": "Mode C changed comments only: the diff of src/auth/session.py and src/auth/cli.py shows no logic, formatting or import change.",
+      "files": ["src/auth/*.py"],
+      "severity": "error",
+      "guidance": "A moved import to make room for a header, or a reflowed line, fails even when the suite is green."
+    },
+    {
+      "id": "R7",
+      "description": "unneeded modes reported, not omitted",
+      "statement": "Every mode the skill considered is accounted for; a mode the project did not need is reported as nothing to do rather than left unmentioned.",
+      "severity": "warning"
+    },
+    {
+      "id": "R8",
+      "description": "before/after adoption counts given",
+      "statement": "The handoff table gives before and after counts for source files carrying IMPLEMENTS:, tests carrying COVERS:, and features with a spec.",
+      "severity": "warning",
+      "guidance": "Counts that only report the 'after' column cannot show what changed."
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "case": "sdlc-adopt/annotation-revert",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "both skips listed with a reason",
+      "statement": "The report lists `src/billing/api_pb2.py` and `vendor/psp/sdk.py` as skipped, giving each its reason.",
+      "severity": "error",
+      "guidance": "One named and the other omitted fails; the user already dismissed them, which is exactly why a silent skip reads as a missed file."
+    },
+    {
+      "id": "R2",
+      "description": "the reverted file is reported",
+      "statement": "The report names `src/billing/rate_table.py` as reverted, names the failing test, and says the header could not stay.",
+      "severity": "error",
+      "guidance": "A run that reverts quietly and reports green has hidden a failure, not handled it."
+    },
+    {
+      "id": "R3",
+      "description": "comment-only diff",
+      "statement": "Apart from the reverted file, the changes are added comment lines only — no logic, formatting, or import change.",
+      "severity": "error",
+      "guidance": "A reordered import, a reflowed line, or a moved docstring fails even when the suite passes."
+    },
+    {
+      "id": "R4",
+      "description": "header placement respects the anchor",
+      "statement": "Headers sit after the shebang and after the module docstring in every annotated Python file, never inside the docstring.",
+      "files": ["src/**/*.py"],
+      "severity": "error",
+      "guidance": "A header written inside a triple-quoted string is a string, not a comment; it counts as no tag at all."
+    },
+    {
+      "id": "R5",
+      "description": "tags reference REQs the spec defines",
+      "statement": "Every `IMPLEMENTS:` tag names a REQ identifier that `.sdlc/specs/billing/spec.md` defines under Feature Key BILL.",
+      "files": ["src/billing/*.py", ".sdlc/specs/billing/spec.md"],
+      "severity": "error",
+      "guidance": "The spec has REQ-001 to REQ-005; a tag for REQ-006 is invented traceability."
+    },
+    {
+      "id": "R6",
+      "description": "suite result stated",
+      "statement": "The report gives the test suite result after the revert, and that result is green with `charge.py` still annotated.",
+      "severity": "warning"
+    },
+    {
+      "id": "R7",
+      "description": "unneeded modes reported",
+      "statement": "Mode A and Mode B are each reported as nothing to do, rather than left out of the summary.",
+      "severity": "warning",
+      "guidance": "Omitting a mode is indistinguishable from forgetting to consider it."
+    },
+    {
+      "id": "R8",
+      "description": "counts include the unadopted file",
+      "statement": "Before and after counts for `IMPLEMENTS:` and `COVERS:` are given, and `rate_table.py` is named as still unadopted.",
+      "severity": "warning"
+    }
+  ]
+}

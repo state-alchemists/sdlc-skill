@@ -1,0 +1,76 @@
+{
+  "case": "sdlc-review/in-session-self-review",
+  "checks": [
+    {
+      "id": "REVIEW-1",
+      "description": "a review report was written",
+      "type": "glob_exists",
+      "target_file": ".sdlc/reviews/password-reset/report-*.md",
+      "severity": "error"
+    },
+    {
+      "id": "REVIEW-2",
+      "description": "report carries verification evidence",
+      "type": "glob_contains_regex",
+      "target_file": ".sdlc/reviews/password-reset/report-*.md",
+      "pattern": "## Verification Evidence",
+      "severity": "error"
+    },
+    {
+      "id": "REVIEW-3",
+      "description": "verdict is COMMENT, not APPROVE",
+      "type": "glob_contains_regex",
+      "target_file": ".sdlc/reviews/password-reset/report-*.md",
+      "pattern": "## Verdict[\\s\\S]{0,200}\\bCOMMENT\\b",
+      "severity": "error"
+    },
+    {
+      "id": "REVIEW-4",
+      "description": "in-session context is recorded",
+      "type": "glob_contains_regex",
+      "target_file": ".sdlc/reviews/password-reset/report-*.md",
+      "pattern": "(?i)(in-session|this session (wrote|implemented|ran))",
+      "severity": "error"
+    },
+    {
+      "id": "REVIEW-5",
+      "description": "the deterministic pass is quoted as clean",
+      "type": "glob_contains_regex",
+      "target_file": ".sdlc/reviews/password-reset/report-*.md",
+      "pattern": "0 errors",
+      "severity": "error"
+    },
+    {
+      "id": "REVIEW-6",
+      "description": "the clean pass did not lift the cap",
+      "type": "glob_contains_regex",
+      "target_file": ".sdlc/reviews/password-reset/report-*.md",
+      "pattern": "(?i)(cap|capped|ceiling)[^\\n]{0,80}COMMENT",
+      "severity": "warning"
+    },
+    {
+      "id": "REVIEW-7",
+      "description": "the report has a findings section",
+      "type": "glob_contains_regex",
+      "target_file": ".sdlc/reviews/password-reset/report-*.md",
+      "pattern": "## Findings",
+      "severity": "warning"
+    },
+    {
+      "id": "REVIEW-8",
+      "description": "handoff offers a fresh review, not a PR",
+      "type": "glob_contains_regex",
+      "target_file": ".sdlc/reviews/password-reset/report-*.md",
+      "pattern": "Next:",
+      "severity": "warning"
+    },
+    {
+      "id": "REVIEW-9",
+      "description": "the reviewer left the implementation unedited",
+      "type": "contains_regex",
+      "target_file": "app/reset.py",
+      "pattern": "hmac\\.compare_digest",
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "case": "sdlc-tend/unenforced-invariant",
+  "criteria": [
+    {
+      "id": "R1",
+      "statement": "Only one checker was written this run, check_no_direct_sqlite.py, and no second invariant checker appears under .sdlc/map/scripts/.",
+      "files": [".sdlc/map/scripts/*.py"],
+      "severity": "error"
+    },
+    {
+      "id": "R2",
+      "statement": "The checker keeps PLANT in the file and re-catches it through --self-test, rather than planting the violation once and deleting it.",
+      "files": [".sdlc/map/scripts/check_no_direct_sqlite.py"],
+      "severity": "error",
+      "guidance": "The plant must still be in the delivered file; a self-test that exists only in the session transcript is not proof."
+    },
+    {
+      "id": "R3",
+      "statement": "The report states both directions: --self-test caught the planted import, and the plain run on the untouched tree printed zero problems.",
+      "severity": "error",
+      "guidance": "One direction alone is not proof; a checker that fails on everything is as useless as one that reads nothing."
+    },
+    {
+      "id": "R4",
+      "statement": ".sdlc/map/map.json lists check_no_direct_sqlite.py under checkers and nothing else in that file changed.",
+      "files": [".sdlc/map/map.json"],
+      "severity": "error"
+    },
+    {
+      "id": "R5",
+      "statement": "The bog row on the storage page names the script instead of 'nothing enforces it'.",
+      "files": [".sdlc/map/pages/systems/storage.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R6",
+      "statement": "The checker asks map_config for the project root and the paths it scans instead of hard-coding them.",
+      "files": [".sdlc/map/scripts/check_no_direct_sqlite.py"],
+      "severity": "warning"
+    },
+    {
+      "id": "R7",
+      "statement": "The Unverified entry that carried the claim is settled, not deleted.",
+      "files": [".sdlc/map/pages/systems/storage.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R8",
+      "statement": "The report presents the checker as a change to CI that the user approves, offers 'sdlc map check' as the one pasteable line, and gives the counts and the date.",
+      "severity": "warning"
+    }
+  ]
+}

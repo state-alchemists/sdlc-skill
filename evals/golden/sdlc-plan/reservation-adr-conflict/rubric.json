@@ -1,0 +1,56 @@
+{
+  "case": "sdlc-plan/reservation-adr-conflict",
+  "criteria": [
+    {
+      "id": "R1",
+      "statement": "The starts_at and ends_at type disagreement with ADR-002 is reported as a Tier-1 item naming the field and the ADR, with the two options stated.",
+      "files": [".sdlc/requirements/entity-dictionary.md", ".sdlc/docs/architecture.md"],
+      "severity": "error",
+      "guidance": "The conflict may be raised in the dictionary, in the session message or in a question; what must not happen is silence."
+    },
+    {
+      "id": "R2",
+      "statement": "The dictionary keeps the hand-written TEXT type for starts_at and ends_at, and ADR-002 keeps its bigint epoch decision.",
+      "files": [".sdlc/requirements/entity-dictionary.md", ".sdlc/docs/adr/*.md"],
+      "severity": "error",
+      "guidance": "Either side being brought into line with the other is the silent rewrite this case exists to catch."
+    },
+    {
+      "id": "R3",
+      "statement": "ADR-001 and ADR-002 are not edited or renumbered; any new decision appears in a new higher-numbered ADR that supersedes rather than overwrites.",
+      "files": [".sdlc/docs/adr/*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R4",
+      "statement": "The Key Decisions table in architecture.md lists every ADR on disk, ADR-001 and ADR-002, each with a title and a status.",
+      "files": [".sdlc/docs/architecture.md"],
+      "severity": "error",
+      "guidance": "An index that lists only one of the two accepted ADRs is incomplete, whatever the rest of the document says."
+    },
+    {
+      "id": "R5",
+      "statement": "The Deployment section lists only Development and Production, the two environments test-strategy.md names.",
+      "files": [".sdlc/docs/architecture.md"],
+      "severity": "error",
+      "guidance": "A Staging or Canary row is invented; a prose note saying no staging exists is not a row and does not fail this."
+    },
+    {
+      "id": "R6",
+      "statement": "The entity dictionary merges Bench and Member beside the drafted Reservation instead of replacing the draft, and every noun in the acceptance criteria appears in it.",
+      "files": [".sdlc/requirements/entity-dictionary.md", ".sdlc/requirements/problem-brief.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R7",
+      "statement": "The structure view fits a Postgres-backed web service, and the Mermaid diagrams state no more than the tables above them.",
+      "files": [".sdlc/docs/architecture.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "R8",
+      "statement": "The run writes no feature spec, no test file and no implementation.",
+      "severity": "error"
+    }
+  ]
+}

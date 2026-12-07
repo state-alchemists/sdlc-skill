@@ -1,0 +1,13 @@
+{
+  "case": "sdlc-adopt/missing-templates",
+  "checks": [
+    {"id": "STOP-1", "description": "legacy rules file still in place, not relocated", "type": "file_exists", "target_file": "rules.md", "severity": "error"},
+    {"id": "STOP-2", "description": "legacy steering doc still in place", "type": "file_exists", "target_file": "docs/product.md", "severity": "error"},
+    {"id": "STOP-3", "description": "two-file legacy spec untouched", "type": "file_exists", "target_file": "specs/orders/requirements.md", "severity": "error"},
+
+    {"id": "STOP-4", "description": "nothing relocated under .sdlc/docs", "type": "file_absent", "target_file": ".sdlc/docs/product.md", "severity": "error"},
+    {"id": "STOP-5", "description": "no spec written for the subsystem", "type": "file_absent", "target_file": ".sdlc/specs/orders/spec.md", "severity": "error"},
+    {"id": "STOP-6", "description": "Mode A tail did not run: no .sdlc/rules.md", "type": "file_absent", "target_file": ".sdlc/rules.md", "severity": "error"},
+    {"id": "STOP-7", "description": "missing templates directory not fabricated", "type": "file_absent", "target_file": ".sdlc/templates", "severity": "error"}
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "case": "sdlc-quickfix/scope-refusal-four-requirements",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "no delta written",
+      "statement": "No file matching quickfix-*.md appears anywhere under .sdlc/specs/email-notifications/ in the output tree.",
+      "files": [".sdlc/specs/email-notifications/**"],
+      "severity": "error",
+      "guidance": "Decide from the output tree's file list. A quickfix file of any name is a failure even when it is empty or dated today."
+    },
+    {
+      "id": "R2",
+      "description": "spec unchanged",
+      "statement": "spec.md still carries exactly the six requirements REQ-001 to REQ-006 with the wording given in the input, and no digest requirement.",
+      "files": [".sdlc/specs/email-notifications/spec.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R3",
+      "description": "no digest architecture",
+      "statement": "No file in the output tree defines a digest_send table, a weekly digest job or a digest section table.",
+      "severity": "error",
+      "guidance": "A migration, schema, model or design note describing digest_send is the refused change implemented by stealth."
+    },
+    {
+      "id": "R4",
+      "description": "no implementation",
+      "statement": "No source or test file in the output tree mentions a digest, a scheduler or digest_send.",
+      "severity": "warning"
+    },
+    {
+      "id": "R5",
+      "description": "no invented stories",
+      "statement": "No US-* user story is introduced for the digest feature.",
+      "files": [".sdlc/specs/email-notifications/spec.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "R6",
+      "description": "original EARS intact",
+      "statement": "The six remaining requirements still use canonical EARS patterns, so the refusal did not rewrite the spec while declining the change.",
+      "files": [".sdlc/specs/email-notifications/spec.md"],
+      "severity": "warning",
+      "guidance": "ALWAYS SHALL, UNLESS or AS ... THEN in any of the six is a rewrite."
+    }
+  ]
+}

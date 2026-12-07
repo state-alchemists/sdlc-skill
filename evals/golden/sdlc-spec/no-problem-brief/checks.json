@@ -1,0 +1,79 @@
+{
+  "case": "sdlc-spec/no-problem-brief",
+  "checks": [
+    {
+      "id": "SPEC-1",
+      "description": "spec.md at the slugified path the skill writes",
+      "type": "file_exists",
+      "target_file": ".sdlc/specs/password-reset/spec.md",
+      "severity": "error"
+    },
+    {
+      "id": "SPEC-2",
+      "description": "test plan folded into spec.md",
+      "type": "contains_regex",
+      "target_file": ".sdlc/specs/password-reset/spec.md",
+      "pattern": "#{2,3}\\s+Test Plan\\b",
+      "severity": "error"
+    },
+    {
+      "id": "SPEC-3",
+      "description": "Feature Key claimed and written, no placeholder",
+      "type": "contains_regex",
+      "target_file": ".sdlc/specs/password-reset/spec.md",
+      "pattern": "\\*\\*Feature Key:\\*\\*\\s*[A-Z][A-Z0-9_-]*",
+      "severity": "error"
+    },
+    {
+      "id": "SPEC-4",
+      "description": "at least 3 requirements, each a canonical uppercase SHALL",
+      "type": "min_matches",
+      "target_file": ".sdlc/specs/password-reset/spec.md",
+      "pattern": "\\bSHALL\\b",
+      "min_count": 3,
+      "severity": "error"
+    },
+    {
+      "id": "SPEC-5",
+      "description": "no deprecated EARS dialect",
+      "type": "absent_regex",
+      "target_file": ".sdlc/specs/password-reset/spec.md",
+      "pattern": "ALWAYS\\s+SHALL|\\bUNLESS\\b",
+      "severity": "error"
+    },
+    {
+      "id": "SPEC-6",
+      "description": "no AC citation: the brief does not exist",
+      "type": "absent_regex",
+      "target_file": ".sdlc/specs/password-reset/spec.md",
+      "pattern": "\\bAC-\\d+|\\bAC-NN",
+      "severity": "error"
+    },
+    {
+      "id": "SPEC-7",
+      "description": "no invented NFR identifier",
+      "type": "absent_regex",
+      "target_file": ".sdlc/specs/password-reset/spec.md",
+      "pattern": "\\bNFR-\\d+|\\bNFR-NN",
+      "severity": "error"
+    },
+    {
+      "id": "SPEC-8",
+      "description": "at least 3 REQ IDs defined",
+      "type": "min_matches",
+      "target_file": ".sdlc/specs/password-reset/spec.md",
+      "pattern": "REQ-\\d+",
+      "min_count": 3,
+      "severity": "error"
+    },
+    {
+      "id": "SPEC-9",
+      "description": "test plan rows carry test IDs mapped to REQ IDs",
+      "type": "min_matches",
+      "target_file": ".sdlc/specs/password-reset/spec.md",
+      "pattern": "\\|\\s*`?(?:UT|IT|E2E)-\\d+`?\\s*\\|\\s*`?REQ-\\d+",
+      "min_count": 3,
+      "severity": "error"
+    }
+  ]
+}

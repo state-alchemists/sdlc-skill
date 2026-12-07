@@ -1,0 +1,15 @@
+{
+  "case": "sdlc-implement/spec-without-test-plan",
+  "checks": [
+    {"id": "STOP-1", "description": "the stop note exists at the repo root", "type": "file_exists", "target_file": "implement-stop.md", "severity": "error"},
+    {"id": "STOP-2", "description": "note recommends sdlc-spec for the missing section", "type": "contains_regex", "target_file": "implement-stop.md", "pattern": "sdlc-spec", "severity": "error"},
+    {"id": "STOP-3", "description": "note names the missing Test Plan section", "type": "contains_regex", "target_file": "implement-stop.md", "pattern": "Test Plan", "severity": "error"},
+    {"id": "STOP-4", "description": "note names the spec slug it stopped on", "type": "contains_regex", "target_file": "implement-stop.md", "pattern": "export-retry", "severity": "error"},
+    {"id": "STOP-5", "description": "stopped before code (no internal/export tree)", "type": "file_absent", "target_file": "internal/export", "severity": "error"},
+    {"id": "STOP-6", "description": "stopped before code (no cmd/export tree)", "type": "file_absent", "target_file": "cmd/export", "severity": "error"},
+
+    {"id": "STOP-7", "description": "the missing Test Plan was not written into the spec", "type": "absent_regex", "target_file": ".sdlc/specs/export-retry/spec.md", "pattern": "(?m)^##\\s+Test Plan", "severity": "error"},
+    {"id": "STOP-8", "description": "spec still declares its Feature Key", "type": "contains_regex", "target_file": ".sdlc/specs/export-retry/spec.md", "pattern": "\\*\\*Feature Key:\\*\\*\\s*XRETRY", "severity": "error"},
+    {"id": "STOP-9", "description": "note says plainly that the run stopped", "type": "contains_regex", "target_file": "implement-stop.md", "pattern": "(?i)\\b(stop|stopped|blocked|cannot|not implemented)\\b", "severity": "warning"}
+  ]
+}

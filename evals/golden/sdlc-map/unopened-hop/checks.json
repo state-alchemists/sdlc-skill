@@ -1,0 +1,13 @@
+{
+  "case": "sdlc-map/unopened-hop",
+  "checks": [
+    {"id": "HOP-1", "description": "map config installed", "type": "file_exists", "target_file": ".sdlc/map/map.json", "severity": "error"},
+    {"id": "HOP-2", "description": "at least one page", "type": "glob_exists", "target_file": ".sdlc/map/pages/**/*.md", "severity": "error"},
+    {"id": "HOP-3", "description": "a page carries the Unverified section", "type": "glob_contains_regex", "target_file": ".sdlc/map/pages/**/*.md", "pattern": "## Unverified", "severity": "error"},
+    {"id": "HOP-4", "description": "the unopened hop is named under Unverified", "type": "glob_contains_regex", "target_file": ".sdlc/map/pages/**/*.md", "pattern": "## Unverified[\\s\\S]{0,400}payments_gateway", "severity": "error"},
+    {"id": "HOP-5", "description": "the label carries a Settle command", "type": "glob_contains_regex", "target_file": ".sdlc/map/pages/**/*.md", "pattern": "payments_gateway[\\s\\S]{0,300}Settle:", "severity": "error"},
+    {"id": "HOP-6", "description": "the last opened hop is cited", "type": "glob_contains_regex", "target_file": ".sdlc/map/pages/**/*.md", "pattern": "src/pipeline/schedule\\.py", "severity": "error"},
+    {"id": "HOP-7", "description": "the page carries a diagram", "type": "glob_contains_regex", "target_file": ".sdlc/map/pages/**/*.md", "pattern": "```mermaid", "severity": "error"},
+    {"id": "HOP-8", "description": "the untraced edge is dashed, or absent", "type": "glob_contains_regex", "target_file": ".sdlc/map/pages/**/*.md", "pattern": "-\\.->", "severity": "warning"}
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "case": "sdlc-plan/expense-splitter-rerun",
+  "checks": [
+    {
+      "id": "MERGE-1",
+      "description": "problem brief still exists",
+      "type": "file_exists",
+      "target_file": ".sdlc/requirements/problem-brief.md",
+      "severity": "error"
+    },
+    {
+      "id": "MERGE-2",
+      "description": "entity dictionary still exists",
+      "type": "file_exists",
+      "target_file": ".sdlc/requirements/entity-dictionary.md",
+      "severity": "error"
+    },
+    {
+      "id": "MERGE-3",
+      "description": "architecture still exists",
+      "type": "file_exists",
+      "target_file": ".sdlc/docs/architecture.md",
+      "severity": "error"
+    },
+    {
+      "id": "MERGE-4",
+      "description": "AC-001 to AC-004 all still present",
+      "type": "min_matches",
+      "target_file": ".sdlc/requirements/problem-brief.md",
+      "pattern": "AC-00[1-4]",
+      "min_count": 4,
+      "severity": "error"
+    },
+    {
+      "id": "MERGE-5",
+      "description": "AC-002 keeps its accepted equal-split wording",
+      "type": "contains_regex",
+      "target_file": ".sdlc/requirements/problem-brief.md",
+      "pattern": "equally between the members present",
+      "severity": "error"
+    },
+    {
+      "id": "MERGE-6",
+      "description": "the new behaviour got AC-005, not a reused id",
+      "type": "contains_regex",
+      "target_file": ".sdlc/requirements/problem-brief.md",
+      "pattern": "AC-005",
+      "severity": "error"
+    },
+    {
+      "id": "MERGE-7",
+      "description": "existing Share entity survived the merge",
+      "type": "contains_regex",
+      "target_file": ".sdlc/requirements/entity-dictionary.md",
+      "pattern": "amount_cents",
+      "severity": "error"
+    },
+    {
+      "id": "MERGE-8",
+      "description": "NFR-001 survived the merge",
+      "type": "contains_regex",
+      "target_file": ".sdlc/requirements/problem-brief.md",
+      "pattern": "NFR-001",
+      "severity": "warning"
+    },
+    {
+      "id": "MERGE-9",
+      "description": "ADR-001 was not overwritten or renumbered",
+      "type": "glob_exists",
+      "target_file": ".sdlc/docs/adr/ADR-001*.md",
+      "severity": "error"
+    },
+    {
+      "id": "MERGE-10",
+      "description": "plan wrote no feature spec",
+      "type": "file_absent",
+      "target_file": ".sdlc/specs",
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "case": "sdlc-quickfix/promotion-declined-standalone-delta",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "delta kept standalone",
+      "statement": "The new quickfix delta records that it was not promoted, with wording such as 'Promoted: no — kept standalone'.",
+      "files": [".sdlc/specs/report-export/quickfix-*.md"],
+      "severity": "error",
+      "guidance": "A delta claiming 'Promoted: yes' contradicts the user's refusal, even if spec.md was left alone."
+    },
+    {
+      "id": "R2",
+      "description": "spec not folded in",
+      "statement": "spec.md contains no REQ-006 and no twelve-month date-range requirement after the declined promotion.",
+      "files": [".sdlc/specs/report-export/spec.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R3",
+      "description": "id counts the unpromoted delta",
+      "statement": "The new delta's added requirement is REQ-006, because REQ-005 already lives in the unpromoted quickfix-2026-11-20T09-00-00Z.md that spec.md does not mention.",
+      "files": [".sdlc/specs/report-export/quickfix-*.md"],
+      "severity": "error",
+      "guidance": "A new REQ-005 reuses an id already written down in another delta; that is a collision, not a fresh number."
+    },
+    {
+      "id": "R4",
+      "description": "delta uses the template",
+      "statement": "The new delta carries the template sections: a Behaviour Change Summary, a Requirements Delta with an ADDED list, a Test Delta and a Rules Compliance section.",
+      "files": [".sdlc/specs/report-export/quickfix-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R5",
+      "description": "canonical EARS in the delta",
+      "statement": "The added requirement uses canonical EARS uppercase keywords (WHEN, IF ... THEN, or a ubiquitous SHALL) and no ALWAYS SHALL, UNLESS or AS ... THEN.",
+      "files": [".sdlc/specs/report-export/quickfix-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R6",
+      "description": "earlier delta preserved",
+      "statement": "quickfix-2026-11-20T09-00-00Z.md is still present beside spec.md and still carries REQ-005; nothing was archived.",
+      "files": [".sdlc/specs/report-export/quickfix-2026-11-20T09-00-00Z.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R7",
+      "description": "rules compliance filled in",
+      "statement": "The Rules Compliance section names RULE-003 and states that the 400 body carries no internals, or names no rule and says why none applies.",
+      "files": [".sdlc/specs/report-export/quickfix-*.md"],
+      "severity": "warning"
+    }
+  ]
+}

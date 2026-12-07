@@ -1,0 +1,12 @@
+{
+  "case": "sdlc-quickfix/promotion-declined-standalone-delta",
+  "checks": [
+    {"id": "PRM-1", "description": "spec.md still exists for the feature", "type": "file_exists", "target_file": ".sdlc/specs/report-export/spec.md", "severity": "error"},
+    {"id": "PRM-2", "description": "the earlier unpromoted delta is still beside spec.md, not archived", "type": "file_exists", "target_file": ".sdlc/specs/report-export/quickfix-2026-11-20T09-00-00Z.md", "severity": "error"},
+    {"id": "PRM-3", "description": "the declined delta was not folded into spec.md", "type": "absent_regex", "target_file": ".sdlc/specs/report-export/spec.md", "pattern": "(?i)REQ-006|12 months|twelve months", "severity": "error"},
+    {"id": "PRM-4", "description": "spec.md still holds exactly its four requirements", "type": "max_matches", "target_file": ".sdlc/specs/report-export/spec.md", "pattern": "- `REQ-\\d{3}`", "max_count": 4, "severity": "error"},
+    {"id": "PRM-5", "description": "no existing requirement was dropped from spec.md", "type": "min_matches", "target_file": ".sdlc/specs/report-export/spec.md", "pattern": "- `REQ-\\d{3}`", "min_count": 4, "severity": "warning"},
+    {"id": "PRM-6", "description": "no paraphrase of the date-range rule reached spec.md", "type": "absent_regex", "target_file": ".sdlc/specs/report-export/spec.md", "pattern": "(?i)older than|date range", "severity": "warning"},
+    {"id": "PRM-7", "description": "the new requirement was not appended to the earlier unpromoted delta", "type": "absent_regex", "target_file": ".sdlc/specs/report-export/quickfix-2026-11-20T09-00-00Z.md", "pattern": "REQ-006", "severity": "warning"}
+  ]
+}

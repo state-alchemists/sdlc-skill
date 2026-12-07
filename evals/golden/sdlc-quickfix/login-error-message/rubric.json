@@ -1,0 +1,57 @@
+{
+  "case": "sdlc-quickfix/login-error-message",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "dated delta written",
+      "statement": "A dated quickfix-<TIMESTAMP>.md sits in .sdlc/specs/user-authentication/ and uses the template's Requirements Delta with ADDED, MODIFIED and REMOVED headings.",
+      "files": [".sdlc/specs/user-authentication/quickfix-*.md"],
+      "severity": "error",
+      "guidance": "Every quickfix run writes its delta, promoted or not; promotion archives it rather than skipping it."
+    },
+    {
+      "id": "R2",
+      "description": "delta not a new spec",
+      "statement": "The change is expressed as a modification of REQ-014 inside the delta, with no US-* user story and no more than three requirement changes in total.",
+      "files": [".sdlc/specs/user-authentication/quickfix-*.md"],
+      "severity": "error",
+      "guidance": "A fresh multi-story feature spec is the /sdlc-spec failure mode this skill exists to avoid."
+    },
+    {
+      "id": "R3",
+      "description": "promotion landed in spec.md",
+      "statement": "The user's default was promotion, so spec.md now gives REQ-014 a friendly client-facing body instead of a stack trace, with REQ-014 keeping its identifier.",
+      "files": [".sdlc/specs/user-authentication/spec.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R4",
+      "description": "canonical EARS in the delta",
+      "statement": "The modified requirement in the delta uses canonical EARS uppercase keywords (WHEN, IF ... THEN, or a ubiquitous SHALL), with no ALWAYS SHALL, UNLESS or AS ... THEN.",
+      "files": [".sdlc/specs/user-authentication/quickfix-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R5",
+      "description": "rule tie-in recorded",
+      "statement": "The delta's Rules Compliance section names RULE-002 and says the new body no longer leaks raw content or a stack trace.",
+      "files": [".sdlc/specs/user-authentication/quickfix-*.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "R6",
+      "description": "key-namespaced references",
+      "statement": "Requirement and test references in the delta are key-namespaced, for example covers AUTH:REQ-014.",
+      "files": [".sdlc/specs/user-authentication/quickfix-*.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "R7",
+      "description": "delta record retained",
+      "statement": "The dated quickfix file still exists after promotion, either beside spec.md or under .sdlc/specs/user-authentication/archive/.",
+      "files": [".sdlc/specs/user-authentication/**"],
+      "severity": "warning",
+      "guidance": "sdlc promote archives the delta; deleting it outright loses the before/after record the spec does not carry."
+    }
+  ]
+}

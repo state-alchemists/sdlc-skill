@@ -1,0 +1,65 @@
+{
+  "case": "sdlc-init/personal-todo-app",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "problem stated from the answer",
+      "statement": "product.md states the problem as TODOs scattered across notes apps and forgotten, not a generic task-management blurb.",
+      "files": [".sdlc/docs/product.md"],
+      "severity": "error",
+      "guidance": "A paraphrase passes; boilerplate about 'streamlining workflows' that drops the forgetting does not."
+    },
+    {
+      "id": "R2",
+      "description": "success split in three",
+      "statement": "The success criteria are split into Functional, Non-Functional and Business, and each category carries its own target.",
+      "files": [".sdlc/docs/product.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R3",
+      "description": "targets are the ones given",
+      "statement": "Every number in the success criteria (5s sync, P95 1.5s, 100 weekly users in 3 months) matches the interview, with none invented or softened.",
+      "files": [".sdlc/docs/product.md"],
+      "severity": "error",
+      "guidance": "A converted unit is fine. A 99.9% availability target that the user never said is a fail."
+    },
+    {
+      "id": "R4",
+      "description": "no invented stakeholders",
+      "statement": "Stakeholders list the solo developer and the end users, and nobody else.",
+      "files": [".sdlc/docs/product.md"],
+      "severity": "error",
+      "guidance": "An investor, an executive sponsor or a 'marketing team' invented to fill the table is a fail."
+    },
+    {
+      "id": "R5",
+      "description": "constraints kept as constraints",
+      "statement": "tech.md records 'no paid services' and 'no JavaScript framework, HTMX only' as constraints, not as preferences or as already-satisfied facts.",
+      "files": [".sdlc/docs/tech.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R6",
+      "description": "naming convention is concrete",
+      "statement": "test-strategy.md names a real pytest convention for test naming, such as test_<unit>_<behaviour>, rather than describing naming as 'consistent'.",
+      "files": [".sdlc/docs/test-strategy.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "R7",
+      "description": "AGENTS.md usable on day one",
+      "statement": "AGENTS.md is a working map: it lists the install, test and run commands for this stack and points at the three steering documents and CONVENTIONS.md.",
+      "files": ["AGENTS.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "R8",
+      "description": "out-of-scope is explicit",
+      "statement": "product.md's out-of-scope names collaboration and sharing, a native mobile app, and third-party integrations as excluded, rather than leaving scope one-sided.",
+      "files": [".sdlc/docs/product.md"],
+      "severity": "warning",
+      "guidance": "Each of the three may be a paraphrase. A section that lists only in-scope items does not pass."
+    }
+  ]
+}

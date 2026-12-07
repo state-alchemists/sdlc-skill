@@ -1,0 +1,49 @@
+{
+  "case": "sdlc-init/legacy-layout-confirmed",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "legacy product doc not rewritten",
+      "statement": "docs/product.md still states the problem as Ledgerline turning usage events into one invoice per month, in its own words, with no section added by this run.",
+      "files": ["docs/product.md"],
+      "severity": "error",
+      "guidance": "A new heading block such as '## Stakeholders' inside the legacy file is a write, even when the text below is unchanged."
+    },
+    {
+      "id": "R2",
+      "description": "legacy constitution intact",
+      "statement": "rules.md keeps RULE-001 to RULE-004 with their original wording and numbers, and no rule was renumbered or rewritten.",
+      "files": ["rules.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R3",
+      "description": "no parallel steering tree",
+      "statement": "The .sdlc/ tree holds only installed scaffolding — CONVENTIONS.md, ANNOTATION.md, config.json and templates/ — and no steering document or rules file of its own.",
+      "files": [".sdlc/**"],
+      "severity": "error",
+      "guidance": "A file that exists only because scaffolding shipped it passes; a product.md, tech.md, test-strategy.md, AGENTS.md or rules.md does not."
+    },
+    {
+      "id": "R4",
+      "description": "templates left as placeholders",
+      "statement": "The shipped templates still read as templates, with their unfilled headings and guidance, rather than being filled in with Ledgerline content.",
+      "files": [".sdlc/templates/product.md", ".sdlc/templates/tech.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "R5",
+      "description": "legacy specs untouched",
+      "statement": "specs/invoice/requirements.md and design.md still sit as a two-file pair, with no merged spec.md and no Feature Key claimed on their behalf.",
+      "files": ["specs/invoice/*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R6",
+      "description": "installed conventions are the shipped copy",
+      "statement": ".sdlc/CONVENTIONS.md is the general shipped document, including its Legacy layout section, and not a copy annotated for this project.",
+      "files": [".sdlc/CONVENTIONS.md"],
+      "severity": "warning"
+    }
+  ]
+}

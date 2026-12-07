@@ -14,6 +14,8 @@
 - `REQ-006` (AC-012): The runner SHALL exit with 1 when any graded case fails or any case has a lint problem, and with 0 otherwise.
 - `REQ-007` (AC-012): WHERE a check's `target_file` is a glob, the runner SHALL match it recursively and pass when at least one file matches (`glob_exists`) or contains the pattern (`glob_contains_regex`).
 
+The judged layer is its own capability: [eval-judge](../eval-judge/spec.md).
+
 ## Non-Functional Requirements
 
 | ID | Requirement | Target | Validated By |
@@ -24,13 +26,16 @@
 
 | Method | Path | Request | Response | Auth |
 |--------|------|---------|----------|------|
-| CLI | `evals/run.py` | `[--list] [--skill NAME] [--case SKILL/CASE] [--actual DIR]` | `LINT OK/FAIL` lines, or per-check `[PASS]/[FAIL]` and `Overall:` | none |
+| CLI | `evals/run.py` | `[--list] [--skill NAME] [--case SKILL/CASE] [--actual DIR] [--judge]` | `LINT OK/FAIL` lines, or per-check `[PASS]/[FAIL]` and `Overall:` | none |
+
+`--judge` delegates to [eval-judge](../eval-judge/spec.md); without it, no endpoint is contacted.
 
 ## Error Handling
 
 | Condition | Status | Body |
 |-----------|--------|------|
 | No matching case, a lint problem, or a failed case | exit 1 | the problems or failing checks |
+| `--judge` without an endpoint, or an unreachable endpoint | exit 2 | the missing variable or the request error |
 | All clean | exit 0 | summary |
 
 ## Correctness
@@ -55,9 +60,10 @@ None — checks and cases are defined in `evals/README.md`.
 | UT-005 | REQ-005 | `case_min_and_max_matches_bound_the_count` | three matches | 3 passes both bounds, 4/2 fail |
 | UT-006 | REQ-006 | `case_exit_code_reflects_failures` | failing then passing case | exit 1, then 0 |
 | UT-007 | REQ-007 | `case_glob_checks_match_nested_output` | a report under `.sdlc/reviews/user/report-*.md` | `glob_exists` and `glob_contains_regex` pass; a missing glob fails |
+| UT-008 | REQ-007 | `case_runner_script_grades_a_glob_check` | the CLI grading a case whose checks include a glob | exit 1 and a verdict, never a traceback |
 
 ### Integration Tests
-N/A — `bin/test.sh` lints the real golden cases on every run.
+`case_every_case_fails_on_empty_output` grades the whole golden corpus against an empty directory and requires every case to report FAIL or PARTIAL. A case that passes on nothing measures nothing, and `bin/test.sh` lints the real cases on every run.
 
 ### End-to-End Tests
 N/A — grading real skill output is manual (see test-strategy.md, Known gap).

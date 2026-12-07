@@ -1,0 +1,10 @@
+{
+  "case": "sdlc-quickfix/scope-refusal-four-requirements",
+  "checks": [
+    {"id": "REF-1", "description": "the existing spec is still there after the refusal", "type": "file_exists", "target_file": ".sdlc/specs/email-notifications/spec.md", "severity": "error"},
+    {"id": "REF-2", "description": "no digest requirement was folded into spec.md", "type": "absent_regex", "target_file": ".sdlc/specs/email-notifications/spec.md", "pattern": "(?i)digest|weekly|scheduler", "severity": "error"},
+    {"id": "REF-3", "description": "spec.md still holds its six original requirements", "type": "min_matches", "target_file": ".sdlc/specs/email-notifications/spec.md", "pattern": "- `REQ-\\d{3}`", "min_count": 6, "severity": "error"},
+    {"id": "REF-4", "description": "no seventh requirement was added to spec.md", "type": "max_matches", "target_file": ".sdlc/specs/email-notifications/spec.md", "pattern": "- `REQ-\\d{3}`", "max_count": 6, "severity": "error"},
+    {"id": "REF-5", "description": "no user story invented for the refused feature", "type": "absent_regex", "target_file": ".sdlc/specs/email-notifications/spec.md", "pattern": "US-\\d{3}", "severity": "warning"}
+  ]
+}

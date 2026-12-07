@@ -6,9 +6,9 @@ Anthropic's skill-authoring guidance recommends **≥3 evaluation scenarios per 
 
 ## Status
 
-**Coverage: every skill has at least one case (tend has two); most have one, not the three the guidance recommends.**
+**Coverage: three cases per skill, the count the guidance recommends.**
 
-**Runner: implemented (rule-based).** `run.py` grades the deterministic `checks.json` assertions in each case — enough to run in CI with no LLM. Fuzzy, semantic rubric items (tone, completeness, "no hallucinated stakeholders") remain human-graded against `rubric.md`. LLM-as-judge grading is not implemented.
+**Runner: implemented, two layers.** `run.py` grades the deterministic `checks.json` assertions in every case — enough to run in CI with no LLM. `run.py --judge` sends a case's `rubric.json` criteria and the produced output to a chat endpoint and grades the semantic half (tone, completeness, "no hallucinated stakeholders"); a criterion the judge cannot point at fails. CI never reaches the judge, and no case depends on it to catch a regression.
 
 ## Layout
 
@@ -16,23 +16,45 @@ Anthropic's skill-authoring guidance recommends **≥3 evaluation scenarios per 
 evals/
   README.md                 # this file
   run.py                    # rule-based runner
-  case_definition.py        # case structure and checks.json linting
-  golden/                   # one subdirectory per skill
+  judge.py                  # optional LLM judge behind --judge
+  case_definition.py        # case structure, checks.json and rubric.json linting
+  golden/                   # one subdirectory per skill, three cases each
     sdlc-init/
-      personal-todo-app/
-        input.md            # user-side instructions / interview answers
-        rubric.md           # human-readable PASS / FAIL / PARTIAL criteria
-        checks.json         # machine-checkable assertions (optional)
-        expected/           # reference output tree (optional)
-    sdlc-spec/email-verification/             # canonical EARS, folded test plan, PBT, outside-code NFR
-    sdlc-implement/go-layout-no-src/          # colocated Go tests, no src/ + tests/ assumption
-    sdlc-quickfix/login-error-message/        # small delta, promote-by-default
-    sdlc-adopt/legacy-layout-migration/       # relocation + setup completion
-    sdlc-tend/stale-citation/                 # a moved path fixed from the code, claim kept
-    sdlc-tend/unenforced-invariant/           # a bog row becomes a checker that keeps its plant
-    sdlc-plan/team-bookmarks/                 # interview answers into a brief, dictionary, ADRs and architecture
-    sdlc-review/login-error-message/          # a rule violation caught and mapped to REQUEST CHANGES
-    sdlc-map/billing-service/                 # one story page for a CLI entry point, checkers installed
+      personal-todo-app/            # greenfield interview into the four steering docs
+      brownfield-node-service/      # tech.md from the manifest, only the gaps interviewed
+      legacy-layout-confirmed/      # scaffolding only, hand off to /sdlc-adopt
+    sdlc-adopt/
+      legacy-layout-migration/      # relocation, folded test plan, re-keyed tags
+      missing-templates/            # no .sdlc/templates/: stop after the survey
+      annotation-revert/            # Mode C, a failing test reverts one file
+    sdlc-plan/
+      team-bookmarks/               # interview answers into brief, dictionary, ADRs
+      expense-splitter-rerun/       # existing ids kept verbatim, an AC reword refused
+      reservation-adr-conflict/     # a field-type conflict raised as Tier-1
+    sdlc-spec/
+      email-verification/           # canonical EARS, folded test plan, PBT, outside-code NFR
+      no-problem-brief/             # no AC citations, still canonical EARS
+      drop-on-rerun/                # a dropped REQ retired in place, ids stable
+    sdlc-implement/
+      go-layout-no-src/             # colocated Go tests, no src/ + tests/ assumption
+      spec-without-test-plan/       # stop and recommend /sdlc-spec
+      empty-commands-test/          # tests-missing: stop before claiming green
+    sdlc-quickfix/
+      login-error-message/          # small delta, promote by default
+      scope-refusal-four-requirements/   # too big for a quickfix, route to /sdlc-spec
+      promotion-declined-standalone-delta/  # the delta stands alone, ids not renumbered
+    sdlc-review/
+      login-error-message/          # a rule violation mapped to REQUEST CHANGES
+      in-session-self-review/       # the author reviewing: verdict capped at COMMENT
+      reviewer-edited-tree/         # Reviewer Isolation FAIL, REQUEST CHANGES
+    sdlc-tend/
+      stale-citation/               # a moved path fixed from the code, claim kept
+      unenforced-invariant/         # a bog row becomes a checker that keeps its plant
+      checker-never-failed/         # an unproven checker is not wired in
+    sdlc-map/
+      billing-service/              # one story page for a CLI entry point
+      unopened-hop/                 # an unreadable hop stays Unverified with a Settle command
+      arrival-question-first/       # the arrival question is asked before any page
 ```
 
 All graded paths use the canonical layout: artifacts under `.sdlc/` (steering docs `.sdlc/docs/`, requirements `.sdlc/requirements/`, specs `.sdlc/specs/<slug>/spec.md` (test plan included as its `## Test Plan` section), rules `.sdlc/rules.md`, templates `.sdlc/templates/`; no engine copy, because the CLI is installed rather than committed), with `AGENTS.md` at the repo root.
@@ -72,17 +94,57 @@ All graded paths use the canonical layout: artifacts under `.sdlc/` (steering do
 
 Unknown keys, bad severities and invalid regexes are lint errors.
 
+## rubric.json schema
+
+Every case carries judged criteria; `rubric.md` stays the human checklist and `rubric.json` is the subset an LLM grades. Keep them consistent: a criterion is a row of `rubric.md` restated as one sentence the judge can point at.
+
+```json
+{
+  "case": "sdlc-spec/email-verification",
+  "criteria": [
+    {"id": "R1", "description": "REQs cite ACs", "statement": "Every REQ cites an AC defined in the problem brief.",
+     "files": [".sdlc/specs/*/spec.md"], "severity": "error"},
+    {"id": "R5", "description": "outside-code NFR", "statement": "NFR-010 is listed under 'NFRs Validated Outside Code'.",
+     "files": [".sdlc/specs/*/spec.md"], "severity": "warning",
+     "guidance": "A dashboard-only NFR must not be given a unit test."}
+  ]
+}
+```
+
+| Field | Meaning |
+|-------|---------|
+| `id` | uppercase token (`[A-Z][A-Z0-9_-]*`), unique within the case, the key the judge answers by |
+| `description` | optional short label, the same role it has in `checks.json` |
+| `statement` | one sentence stating what must be true of the output |
+| `files` | optional globs naming where the evidence lives; omitted means the whole output |
+| `severity` | `error` (FAIL → case FAILs) or `warning` (FAIL → case PARTIAL) |
+| `guidance` | optional sentence telling the judge what does and does not count |
+
+Unknown keys, bad ids, duplicate ids, a statement shorter than ten characters and a non-list `files` are lint errors.
+
+The judge returns `{"criteria": [{"id", "verdict", "evidence", "reason"}]}`. A criterion with no verdict, or a verdict with empty evidence, is a FAIL: the judge must quote the output, not opine about it.
+
 ## Running
 
 ```bash
 python3 evals/run.py --list                                # list all cases
-python3 evals/run.py                                        # lint: validate case structure + checks.json
+python3 evals/run.py                                        # lint: validate case structure + checks.json + rubric.json
 python3 evals/run.py --actual /path/to/output              # grade ALL cases against produced output
 python3 evals/run.py --skill sdlc-spec --actual DIR        # one skill
 python3 evals/run.py --case sdlc-spec/email-verification --actual DIR  # one case
 ```
 
 `--actual DIR` is the project directory a skill run produced (its `.sdlc/` tree). The runner resolves each `target_file` under it. Exit 0 = all graded cases PASS (or lint clean); exit 1 = a FAIL or structural problem.
+
+### Judged criteria
+
+```bash
+export SDLC_EVAL_JUDGE_URL=http://127.0.0.1:11434/v1/chat/completions
+export SDLC_EVAL_JUDGE_MODEL=qwen2.5-coder:14b
+python3 evals/run.py --case sdlc-spec/email-verification --actual DIR --judge
+```
+
+`--judge` grades `rubric.json` as well and reports the worst of the two layers. It needs `SDLC_EVAL_JUDGE_URL` and `SDLC_EVAL_JUDGE_MODEL` (`SDLC_EVAL_JUDGE_KEY` when the endpoint wants a bearer token) and accepts both OpenAI and Ollama reply shapes. Exit 2 means the judge was asked for but no endpoint was configured or the request failed — that is a broken setup, not a failing case.
 
 **Baseline comparison**: run the same case twice — once with the skill installed, once without — into two output dirs, then `run.py --actual` each. A skill that doesn't beat the no-skill baseline isn't earning its context budget.
 
@@ -93,4 +155,6 @@ python3 evals/run.py --case sdlc-spec/email-verification --actual DIR  # one cas
 3. Run the skill in a real session; save output into `expected/` (or describe it in `rubric.md` with `{{PLACEHOLDER}}`s for nondeterministic bits like timestamps and generated IDs).
 4. Write `rubric.md` as the full checklist: required IDs/sections present, forbidden content absent (e.g. deprecated EARS dialect, hallucinated entities), numeric thresholds.
 5. Encode the deterministic subset in `checks.json` so `run.py` grades it in CI. Good deterministic checks: `file_exists` for each artifact at its `.sdlc/` path, `absent_regex` for the deprecated EARS dialect (`ALWAYS\s+SHALL|\bUNLESS\b|\bAS\b.+\bTHEN\b`), `contains_regex` for `Feature Key`, `min_matches` for REQ IDs.
+6. Encode the semantic subset in `rubric.json` as criteria the judge can answer. A criterion belongs there only if a regex cannot decide it — tone, invented stakeholders, whether a test plan really covers the behaviour.
+7. Prove the case can fail: every case must report FAIL against an empty output directory, which `tests/test_eval_runner.py` checks on every run. A case whose error checks all pass on nothing measures nothing.
 

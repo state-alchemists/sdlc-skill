@@ -1,0 +1,57 @@
+{
+  "case": "sdlc-plan/team-bookmarks",
+  "criteria": [
+    {
+      "id": "R1",
+      "statement": "Every user story carries a US-NNN id and names a user, a goal and a reason, and the users are only the team lead and the member.",
+      "files": [".sdlc/requirements/problem-brief.md"],
+      "severity": "error",
+      "guidance": "A story for a public user or a guest role is an invented stakeholder and fails this criterion."
+    },
+    {
+      "id": "R2",
+      "statement": "Every acceptance criterion carries an AC-NNN id, cites the story it belongs to, and states an observable outcome a test could decide.",
+      "files": [".sdlc/requirements/problem-brief.md"],
+      "severity": "error",
+      "guidance": "At least three ACs, and 'works well' or 'is fast' is not an observable outcome."
+    },
+    {
+      "id": "R3",
+      "statement": "Every NFR carries an NFR-NNN id and a measurable target, and none uses a vague word such as fast, scalable or user-friendly.",
+      "files": [".sdlc/requirements/problem-brief.md"],
+      "severity": "error",
+      "guidance": "A target of 'under ten seconds to save a link' passes; 'responsive' fails."
+    },
+    {
+      "id": "R4",
+      "statement": "The browser extension, public sharing, mobile app and import from other tools are recorded as out of scope, matching the interview.",
+      "files": [".sdlc/requirements/problem-brief.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "R5",
+      "statement": "The dictionary defines the workspace, member, bookmark and tag concepts, one canonical term each, with no competing synonym presented as equal.",
+      "files": [".sdlc/requirements/entity-dictionary.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R6",
+      "statement": "The dictionary records the interview's uniqueness rule that one URL is stored once per workspace.",
+      "files": [".sdlc/requirements/entity-dictionary.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R7",
+      "statement": "At least one ADR records a real decision with a rejected alternative and negative consequences, including a limit of SQLite or of self-hosting.",
+      "files": [".sdlc/docs/adr/*.md"],
+      "severity": "error",
+      "guidance": "An ADR with no alternative and no negative consequence is a placeholder, not a decision record."
+    },
+    {
+      "id": "R8",
+      "statement": "architecture.md states which component owns storage and which owns search, and links the ADRs and dictionary instead of restating them.",
+      "files": [".sdlc/docs/architecture.md"],
+      "severity": "warning"
+    }
+  ]
+}

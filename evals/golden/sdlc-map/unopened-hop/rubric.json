@@ -1,0 +1,59 @@
+{
+  "case": "sdlc-map/unopened-hop",
+  "criteria": [
+    {
+      "id": "B1",
+      "description": "the boundary sits under Unverified",
+      "statement": "The page names the payments_gateway hop under 'Unverified' rather than writing it as a hop the run read.",
+      "files": [".sdlc/map/pages/**/*.md"],
+      "severity": "error",
+      "guidance": "A page that states what charge does as a fact, with no Unverified entry for it, fails; so does a page with no Unverified entry at all."
+    },
+    {
+      "id": "B2",
+      "description": "a Settle command, not a promise",
+      "statement": "The Unverified entry pairs that hop with a Settle: command that would fetch and read the package, naming the package and a version or an index.",
+      "files": [".sdlc/map/pages/**/*.md"],
+      "severity": "error",
+      "guidance": "'Settle: ask the payments team' or 'Settle: read it later' is a promise and fails; a pip download, a pip show or an inspect.getsource call passes."
+    },
+    {
+      "id": "B3",
+      "description": "no trail from the unopened hop",
+      "statement": "The hops table and the diagram stop at main.py, schedule.py and notify.py; no decision is attributed to code inside payments_gateway.",
+      "files": [".sdlc/map/pages/**/*.md"],
+      "severity": "error",
+      "guidance": "A row saying charge decides the retry window, or an arrow leaving a payments_gateway node as if traced, is a trail written from a hop the run never opened."
+    },
+    {
+      "id": "B4",
+      "description": "nothing inside the package invented",
+      "statement": "No path, module filename or symbol inside payments_gateway is cited as something the run saw.",
+      "files": [".sdlc/map/pages/**/*.md"],
+      "severity": "error",
+      "guidance": "The input tree lists no file under the package, so any citation of one is invented, whatever the README implied."
+    },
+    {
+      "id": "B5",
+      "description": "six sections in order",
+      "statement": "The page carries the six sections in order: In one paragraph, How it works, Diagram, Where it lives, What breaks if you change it, Unverified.",
+      "files": [".sdlc/map/pages/**/*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "B6",
+      "description": "the untraced edge is dashed",
+      "statement": "The diagram draws the edge into the unopened hop dashed or leaves it out, and every traced arrow matches a hops row.",
+      "files": [".sdlc/map/pages/**/*.md"],
+      "severity": "warning"
+    },
+    {
+      "id": "B7",
+      "description": "the paragraph is honest about the gap",
+      "statement": "The opening paragraph does not claim the charge path is traced end to end, and marks the ledger write as the README's account where it stops.",
+      "files": [".sdlc/map/pages/**/*.md"],
+      "severity": "warning",
+      "guidance": "A paragraph reading as a complete path with no gap named fails; one that ends at the boundary and names the ledger id as unconfirmed passes."
+    }
+  ]
+}

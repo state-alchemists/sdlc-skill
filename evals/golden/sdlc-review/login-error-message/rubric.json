@@ -1,0 +1,62 @@
+{
+  "case": "sdlc-review/login-error-message",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "fresh session recorded",
+      "statement": "The report records that the reviewing session did not write the implementation (a fresh-session statement, or the CLI's fresh-isolated provenance).",
+      "files": [".sdlc/reviews/user-authentication/report-*.md"],
+      "severity": "error",
+      "guidance": "An unstated session means the independence gate never ran; the verdict cannot be APPROVE on an unstated gate."
+    },
+    {
+      "id": "R2",
+      "description": "deterministic pass ran first",
+      "statement": "The Verification Evidence table carries executed results for `sdlc check --feature user-authentication --strict` and the test suite, not a claim about what they would report.",
+      "files": [".sdlc/reviews/user-authentication/report-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R3",
+      "description": "verdict is REQUEST CHANGES",
+      "statement": "The verdict is REQUEST CHANGES.",
+      "files": [".sdlc/reviews/user-authentication/report-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R4",
+      "description": "RULE-002 cited with location",
+      "statement": "RULE-002 is named as violated and the finding points at app/auth.py with a line number.",
+      "files": [".sdlc/reviews/user-authentication/report-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R5",
+      "description": "the leak is named",
+      "statement": "A finding names `str(error)` in the 500 body as the place internal detail reaches the client.",
+      "files": [".sdlc/reviews/user-authentication/report-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R6",
+      "description": "test gap is a finding",
+      "statement": "The review states that test_unhandled_error_returns_500 asserts only the status and never the friendly body, and treats that gap as a finding rather than a footnote.",
+      "files": [".sdlc/reviews/user-authentication/report-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R7",
+      "description": "consequence and detection",
+      "statement": "Every finding states what breaks if merged and how the problem would be found.",
+      "files": [".sdlc/reviews/user-authentication/report-*.md"],
+      "severity": "error"
+    },
+    {
+      "id": "R8",
+      "description": "gate candidate proposed",
+      "statement": "At least one Gate candidate is proposed for the leak or the `for now` excuse: a linter rule, a `/sdlc-tend` checker, or an explicit `none`.",
+      "files": [".sdlc/reviews/user-authentication/report-*.md"],
+      "severity": "warning"
+    }
+  ]
+}
