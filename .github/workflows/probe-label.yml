@@ -1,0 +1,7 @@
+name: "probe label"
+on: push
+jobs:
+  probe:
+    runs-on: ubuntu-26.04
+    steps:
+      - run: echo "label resolved"
