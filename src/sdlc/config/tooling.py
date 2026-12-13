@@ -128,19 +128,31 @@ def get_tooling_recommendations(root: Path) -> List[Dict[str, str]]:
     ]
 
 
-def find_missing_program(command: str) -> Optional[str]:
-    """Return the command's program when it is not on PATH, else None."""
+def find_missing_program(command: str, root: Optional[Path] = None) -> Optional[str]:
+    """Return the command's program when it cannot run from `root`, else None."""
     program = _get_program_name(command)
-    if program is None or shutil.which(program) is not None:
+    if program is None:
+        return None
+    if _is_path_command(program):
+        return None if _is_file_under_root(program, root) else program
+    if shutil.which(program) is not None:
         return None
     return program
 
 
-def describe_missing_program(command: str) -> Optional[str]:
+def describe_missing_program(
+    command: str, root: Optional[Path] = None
+) -> Optional[str]:
     """Return the finding sentence for a command that cannot run, or None when it can."""
-    program = find_missing_program(command)
+    program = find_missing_program(command, root)
     if program is None:
         return None
+    if _is_path_command(program):
+        base = Path(root) if root is not None else Path.cwd()
+        return (
+            "Command '%s' runs '%s', which is not a file under %s. "
+            "Write the path relative to the project root." % (command, program, base)
+        )
     return "Command '%s' needs '%s', which is not on PATH. Install it with: %s" % (
         command,
         program,
@@ -211,3 +223,14 @@ def _find_named_file(root: Path, name_pattern: str) -> Optional[str]:
             if fnmatch.fnmatchcase(filename, name_pattern):
                 return os.path.join(current, filename)
     return None
+
+
+def _is_path_command(program: str) -> bool:
+    """Whether the program names a path rather than something looked up on PATH."""
+    return os.sep in program or (os.altsep is not None and os.altsep in program)
+
+
+def _is_file_under_root(program: str, root: Optional[Path]) -> bool:
+    """Whether a path-style program names a file, resolved against `root` when there is one."""
+    base = Path(root) if root is not None else Path.cwd()
+    return (base / program).is_file()

@@ -93,5 +93,33 @@ def case_a_kotlin_project_is_not_also_told_to_wire_a_java_linter():
         assert "java" not in messages[0], messages[0]
 
 
+def case_a_command_relative_to_the_root_runs_from_any_working_directory():
+    """`commands.test: bin/test.sh` resolves against the project root, not the caller's cwd."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _seed_minimal_project(root, commands_config={"test": "bin/test.sh"})
+        script = root / "bin" / "test.sh"
+        script.parent.mkdir()
+        script.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        script.chmod(0o755)
+        report = run_checks(root, with_map_checkers=False, with_tests=True)
+        missing = [f for f in report.findings if f.check == "tool-missing"]
+        assert not missing, missing
+        assert report.get_exit_code(strict=True) == EXIT_CLEAN, report.findings
+
+
+def case_a_relative_command_missing_from_the_root_says_where_it_looked():
+    """A path-style command that is not there is reported against the root, not against PATH."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _seed_minimal_project(root, commands_config={"test": "scripts/verify.sh"})
+        report = run_checks(root, with_map_checkers=False, with_tests=True)
+        missing = [f for f in report.findings if f.check == "tool-missing"]
+        assert len(missing) == 1, report.findings
+        assert "scripts/verify.sh" in missing[0].message, missing[0].message
+        assert "not a file under" in missing[0].message, missing[0].message
+        assert "not on PATH" not in missing[0].message, missing[0].message
+
+
 if __name__ == "__main__":
     sys.exit(run_cases(globals()))

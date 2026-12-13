@@ -216,7 +216,7 @@ def _run_configured_command_gates(
         cmd = getattr(commands, attr_name, "")
         if not cmd:
             continue
-        missing = describe_missing_program(cmd)
+        missing = describe_missing_program(cmd, root)
         if missing is not None:
             report.add_error("tool-missing", missing, label)
             continue
