@@ -24,7 +24,11 @@ from sdlc.installer.registry import (
     read_harness_directory,
     resolve_home_path,
 )
-from sdlc.installer.skills import SKILLS_DIRECTORY, list_shipped_skill_names, list_shipped_skills
+from sdlc.installer.skills import (
+    SKILLS_DIRECTORY,
+    list_shipped_skill_names,
+    list_shipped_skills,
+)
 
 Log = Callable[[str], None]
 
@@ -122,7 +126,9 @@ def warn_missing_cli(root: Optional[Path], log: Log) -> None:
         return
     log("The sdlc CLI is not on PATH.")
     log(f"  The installed skills call: {SKILL_CALLS}")
-    log(f"  Install it:  {' '.join(build_install_command(root))}   (assets ship inside the package)")
+    log(
+        f"  Install it:  {' '.join(build_install_command(root))}   (assets ship inside the package)"
+    )
     log("  Or re-run:   sdlc install --install-cli")
 
 
@@ -141,8 +147,10 @@ def install_cli(root: Optional[Path], dry_run: bool, log: Log) -> None:
             log,
         )
     else:
-        log("Neither pipx nor pip3 found; install the CLI with: "
-            f"{' '.join(build_install_command(root))}")
+        log(
+            "Neither pipx nor pip3 found; install the CLI with: "
+            f"{' '.join(build_install_command(root))}"
+        )
         return
     if not dry_run and not is_cli_on_path():
         log("sdlc is still not on PATH — restart the shell or add pip's bin directory.")
@@ -229,7 +237,9 @@ def resolve_targets(
         chosen = list(detect_harnesses())
         if not chosen:
             log("No tool home directories detected.")
-            log("Re-run with --harness <id,...> or --harness all to install to specific harnesses.")
+            log(
+                "Re-run with --harness <id,...> or --harness all to install to specific harnesses."
+            )
             return ()
     targets = []
     for harness_id in chosen:

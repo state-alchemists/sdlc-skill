@@ -70,7 +70,10 @@ def get_jobs(self_test: bool) -> list[tuple[Path, tuple[str, ...]]]:
 def run(script: Path, arguments: tuple[str, ...]) -> tuple[int, str]:
     """Run one checker from the project root; return its exit code and output."""
     if not script.is_file():
-        return EXIT_DRIFT, "MISSING %s — listed in map.json but not on disk." % script.name
+        return (
+            EXIT_DRIFT,
+            "MISSING %s — listed in map.json but not on disk." % script.name,
+        )
     try:
         completed = subprocess.run(
             [sys.executable, str(script), *arguments],

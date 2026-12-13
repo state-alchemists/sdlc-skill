@@ -40,7 +40,14 @@ KNOWN_CHECK_KEYS = {
 KNOWN_SEVERITIES = {"error", "warning"}
 REQUIRED_CASE_FILES = ("input.md", "rubric.md")
 RUBRIC_KEYS = {"case", "criteria"}
-KNOWN_CRITERION_KEYS = {"id", "description", "statement", "files", "severity", "guidance"}
+KNOWN_CRITERION_KEYS = {
+    "id",
+    "description",
+    "statement",
+    "files",
+    "severity",
+    "guidance",
+}
 CRITERION_ID_PATTERN = re.compile(r"^[A-Z][A-Z0-9_-]*$")
 
 
@@ -131,7 +138,9 @@ def get_criterion_problems(criterion, index, seen_ids):
         return ["criterion #%d: not an object" % index]
     problems = []
     criterion_id = criterion.get("id")
-    if not isinstance(criterion_id, str) or not CRITERION_ID_PATTERN.match(criterion_id):
+    if not isinstance(criterion_id, str) or not CRITERION_ID_PATTERN.match(
+        criterion_id
+    ):
         problems.append("criterion #%d: bad id %r" % (index, criterion_id))
     elif criterion_id in seen_ids:
         problems.append("criterion #%d: duplicate id %r" % (index, criterion_id))

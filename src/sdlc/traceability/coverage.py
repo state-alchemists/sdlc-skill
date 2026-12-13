@@ -13,6 +13,7 @@ from sdlc.traceability.files import get_skip_markers
 from sdlc.traceability.patterns import REQUIREMENT_ID_PATTERN, SKIP_MARKER_ESCAPE
 from sdlc.traceability.tags import get_misplaced_hint, is_misplaced_tag
 
+
 def check_skipped_covers(root, tags, report):
     """skipped-cover — a COVERS: header in a file whose tests are switched off.
 
@@ -26,9 +27,7 @@ def check_skipped_covers(root, tags, report):
     for tag in tags:
         if tag.kind != "COVERS" or not tag.feature_key or tag.role != ROLE_TEST:
             continue
-        covered_ids_by_path.setdefault(tag.relative_path, set()).add(
-            tag.requirement_id
-        )
+        covered_ids_by_path.setdefault(tag.relative_path, set()).add(tag.requirement_id)
 
     for relative_path, covered_ids in sorted(covered_ids_by_path.items()):
         file_text = read_file_text(os.path.join(root, relative_path))
@@ -69,17 +68,9 @@ def check_requirement_coverage(
     )
     for slug, spec in specs_by_slug.items():
         location = os.path.relpath(spec_paths_by_slug[slug], root)
-        _report_requirements(
-            spec, location, counted_targets, misplaced_paths, report
-        )
+        _report_requirements(spec, location, counted_targets, misplaced_paths, report)
         _report_plan_rows(slug, spec, report)
         _report_uncovered_tests(spec["feature_key"], spec, counted_targets, report)
-
-
-
-
-
-
 
 
 def _collect_counted_targets(tags, is_enforcing_roles):

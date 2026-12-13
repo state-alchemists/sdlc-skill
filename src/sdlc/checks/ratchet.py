@@ -103,7 +103,9 @@ def write_ratchet_baseline(root: Path, report: CheckReport) -> Dict[str, int]:
     counts = get_ratchetable_counts(report)
     payload = {
         "counts": {
-            key: counts.get(key, 0) for key in sorted(RATCHETABLE_CHECKS) if counts.get(key, 0) > 0
+            key: counts.get(key, 0)
+            for key in sorted(RATCHETABLE_CHECKS)
+            if counts.get(key, 0) > 0
         }
     }
     ratchet_path = root / RATCHET_RELATIVE_PATH

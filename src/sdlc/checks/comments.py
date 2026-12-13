@@ -33,10 +33,42 @@ NARRATOR_COMMENT_RE = re.compile(
 WORD_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 STOPWORDS = frozenset(
     {
-        "the", "a", "an", "to", "of", "in", "on", "for", "with", "from", "by",
-        "is", "are", "be", "if", "it", "this", "that", "and", "or", "as", "at",
-        "def", "return", "const", "let", "var", "func", "function", "true", "false",
-        "none", "null", "self", "cls", "new",
+        "the",
+        "a",
+        "an",
+        "to",
+        "of",
+        "in",
+        "on",
+        "for",
+        "with",
+        "from",
+        "by",
+        "is",
+        "are",
+        "be",
+        "if",
+        "it",
+        "this",
+        "that",
+        "and",
+        "or",
+        "as",
+        "at",
+        "def",
+        "return",
+        "const",
+        "let",
+        "var",
+        "func",
+        "function",
+        "true",
+        "false",
+        "none",
+        "null",
+        "self",
+        "cls",
+        "new",
     }
 )
 MIN_CODE_LINES_FOR_RATIO = 25
@@ -64,15 +96,26 @@ def check_over_commenting(
     for rel in source_files:
         reason = find_shape_exemption(rel, shape.allow)
         try:
-            lines = (root / rel).read_text(encoding="utf-8", errors="replace").splitlines()
+            lines = (
+                (root / rel).read_text(encoding="utf-8", errors="replace").splitlines()
+            )
         except OSError:
             continue
         restating_hits, comment_lines, code_lines = scan_comment_lines(lines)
         if shape.check_restating_comments and restating_hits:
             _report_restating(rel, restating_hits, reason, severity, report)
-        if shape.max_comment_ratio is not None and code_lines >= MIN_CODE_LINES_FOR_RATIO:
+        if (
+            shape.max_comment_ratio is not None
+            and code_lines >= MIN_CODE_LINES_FOR_RATIO
+        ):
             _report_density(
-                rel, comment_lines, code_lines, shape.max_comment_ratio, reason, severity, report
+                rel,
+                comment_lines,
+                code_lines,
+                shape.max_comment_ratio,
+                reason,
+                severity,
+                report,
             )
 
 
@@ -174,7 +217,7 @@ def _find_block_excuse_comments(lines: List[str]) -> List[Tuple[int, str]]:
         end = text.find("*/", start + 2)
         if end == -1:
             break
-        excuse = EXCUSE_PHRASE_PATTERN.search(text[start + 2:end])
+        excuse = EXCUSE_PHRASE_PATTERN.search(text[start + 2 : end])
         if excuse:
             hits.append((text.count("\n", 0, start) + 1, excuse.group(0)))
         offset = end + 2
@@ -191,7 +234,8 @@ def _report_restating(
     if reason is not None:
         report.add_info(
             "shape-exempt",
-            "comment-restating suppressed (%d hit(s)): %s" % (len(restating_hits), reason),
+            "comment-restating suppressed (%d hit(s)): %s"
+            % (len(restating_hits), reason),
             rel,
         )
         return
@@ -220,7 +264,8 @@ def _report_density(
     if reason is not None:
         report.add_info(
             "shape-exempt",
-            "comment-density suppressed (%.0f%% > %.0f%%): %s" % (ratio * 100, limit * 100, reason),
+            "comment-density suppressed (%.0f%% > %.0f%%): %s"
+            % (ratio * 100, limit * 100, reason),
             rel,
         )
         return

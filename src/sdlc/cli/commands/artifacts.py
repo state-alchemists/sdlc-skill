@@ -22,7 +22,9 @@ def add_init_parser(sub: argparse._SubParsersAction) -> None:
     p = sub.add_parser("init", help="Install missing .sdlc/ scaffolding safely.")
     p.add_argument("--root", default=".", help="Project root directory.")
     p.add_argument("--dry-run", action="store_true", help="Preview without writing.")
-    p.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
+    p.add_argument(
+        "--json", action="store_true", dest="as_json", help="Emit JSON output."
+    )
     p.set_defaults(handler=handle_init)
 
 
@@ -37,7 +39,10 @@ def handle_init(args: argparse.Namespace) -> int:
         if result.stack.get("languages"):
             print("detected stack: %s" % ", ".join(result.stack["languages"]))
         for item in get_tooling_recommendations(root):
-            print("lint for %s: %s — %s" % (item["language"], item["linter"], item["install"]))
+            print(
+                "lint for %s: %s — %s"
+                % (item["language"], item["linter"], item["install"])
+            )
         for error in result.errors:
             print("ERROR: %s" % error, file=sys.stderr)
     return EXIT_ERRORS if result.errors else EXIT_CLEAN
@@ -51,13 +56,17 @@ def add_key_parser(sub: argparse._SubParsersAction) -> None:
     claim.add_argument("feature_key", help="Uppercase Feature Key (e.g. AUTH).")
     claim.add_argument("slug", help="Feature slug or name.")
     claim.add_argument("--root", default=".", help="Project root directory.")
-    claim.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
+    claim.add_argument(
+        "--json", action="store_true", dest="as_json", help="Emit JSON output."
+    )
     claim.set_defaults(handler=handle_key_claim)
 
 
 def handle_key_claim(args: argparse.Namespace) -> int:
     """Claim the Feature Key for the slug and report the outcome."""
-    ok, message = claim_feature_key(Path(args.root).resolve(), args.feature_key, args.slug)
+    ok, message = claim_feature_key(
+        Path(args.root).resolve(), args.feature_key, args.slug
+    )
     if args.as_json:
         print(format_json_payload({"ok": ok, "message": message}))
     else:
@@ -69,9 +78,15 @@ def add_promote_parser(sub: argparse._SubParsersAction) -> None:
     """Register `sdlc promote`."""
     p = sub.add_parser("promote", help="Promote a quickfix delta into spec.md.")
     p.add_argument("delta", help="Path to quickfix-<ts>.md delta file.")
-    p.add_argument("--no-archive", action="store_true", help="Leave delta file in place.")
-    p.add_argument("--yes", action="store_true", help="Confirm mutation non-interactively.")
-    p.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
+    p.add_argument(
+        "--no-archive", action="store_true", help="Leave delta file in place."
+    )
+    p.add_argument(
+        "--yes", action="store_true", help="Confirm mutation non-interactively."
+    )
+    p.add_argument(
+        "--json", action="store_true", dest="as_json", help="Emit JSON output."
+    )
     p.set_defaults(handler=handle_promote)
 
 

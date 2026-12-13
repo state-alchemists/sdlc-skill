@@ -14,11 +14,16 @@ from sdlc.checks.shape.exempt import find_shape_exemption
 from sdlc.checks.shape.report import emit
 from sdlc.config.schema import ShapeConfig
 
-BARREL_FILENAMES = frozenset({"__init__.py", "index.js", "index.ts", "index.tsx", "mod.rs"})
+BARREL_FILENAMES = frozenset(
+    {"__init__.py", "index.js", "index.ts", "index.tsx", "mod.rs"}
+)
 
 
 def check_directory_fanout(
-    scanned: List[Tuple[str, str]], shape: ShapeConfig, severity: str, report: CheckReport
+    scanned: List[Tuple[str, str]],
+    shape: ShapeConfig,
+    severity: str,
+    report: CheckReport,
 ) -> None:
     """Report directories holding more than `max_files_per_directory` source files.
 
@@ -41,7 +46,8 @@ def check_directory_fanout(
         if reason is not None:
             report.add_info(
                 "shape-exempt",
-                "dir-fanout suppressed (%d > %d source files): %s" % (count, limit, reason),
+                "dir-fanout suppressed (%d > %d source files): %s"
+                % (count, limit, reason),
                 directory,
             )
             continue

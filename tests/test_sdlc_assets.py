@@ -33,7 +33,9 @@ def case_show_refuses_unknown_and_escaping_paths():
     """An absent path, an absolute path, and `..` are all refused."""
     for asset in ("nope.md", "/etc/passwd", "../pyproject.toml"):
         errors = io.StringIO()
-        with contextlib.redirect_stderr(errors), contextlib.redirect_stdout(io.StringIO()):
+        with contextlib.redirect_stderr(errors), contextlib.redirect_stdout(
+            io.StringIO()
+        ):
             code = main(["show", asset])
         assert code == 2, asset
         assert "No shipped asset" in errors.getvalue(), asset

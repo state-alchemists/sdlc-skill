@@ -21,13 +21,25 @@ def add_check_parser(sub: argparse._SubParsersAction) -> None:
     """Register `sdlc check`."""
     p = sub.add_parser("check", help="Run all deterministic SDLC and shape gates.")
     p.add_argument("--root", default=".", help="Project root directory.")
-    p.add_argument("--feature", default=None, help="Restrict findings to one feature slug.")
+    p.add_argument(
+        "--feature", default=None, help="Restrict findings to one feature slug."
+    )
     p.add_argument("--strict", action="store_true", help="Exit 1 on warnings.")
-    p.add_argument("--with-tests", action="store_true", help="Run configured test/lint gates.")
+    p.add_argument(
+        "--with-tests", action="store_true", help="Run configured test/lint gates."
+    )
     p.add_argument("--no-map", action="store_true", help="Skip the .sdlc/map checkers.")
-    p.add_argument("--no-external", action="store_true", help="Skip semgrep and lizard gates.")
-    p.add_argument("--verbose", action="store_true", help="Print every INFO finding, not a summary.")
-    p.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
+    p.add_argument(
+        "--no-external", action="store_true", help="Skip semgrep and lizard gates."
+    )
+    p.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Print every INFO finding, not a summary.",
+    )
+    p.add_argument(
+        "--json", action="store_true", dest="as_json", help="Emit JSON output."
+    )
     p.set_defaults(handler=handle_check)
 
 
@@ -51,9 +63,13 @@ def handle_check(args: argparse.Namespace) -> int:
 
 def add_validate_parser(sub: argparse._SubParsersAction) -> None:
     """Register `sdlc validate`."""
-    p = sub.add_parser("validate", help="Run traceability, EARS, and ID-hygiene checks only.")
+    p = sub.add_parser(
+        "validate", help="Run traceability, EARS, and ID-hygiene checks only."
+    )
     p.add_argument("--root", default=".", help="Project root directory.")
-    p.add_argument("--feature", default=None, help="Restrict findings to one feature slug.")
+    p.add_argument(
+        "--feature", default=None, help="Restrict findings to one feature slug."
+    )
     p.add_argument("--strict", action="store_true", help="Exit 1 on warnings.")
     p.add_argument(
         "--exclude",
@@ -67,8 +83,14 @@ def add_validate_parser(sub: argparse._SubParsersAction) -> None:
         action="store_true",
         help="Migration ramp: count tags from any file and warn on misplacement.",
     )
-    p.add_argument("--verbose", action="store_true", help="Print every INFO finding, not a summary.")
-    p.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
+    p.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Print every INFO finding, not a summary.",
+    )
+    p.add_argument(
+        "--json", action="store_true", dest="as_json", help="Emit JSON output."
+    )
     p.set_defaults(handler=handle_validate)
 
 
@@ -98,7 +120,9 @@ def add_ratchet_parser(sub: argparse._SubParsersAction) -> None:
         "update", help="Record current shape warning counts as baseline."
     )
     update.add_argument("--root", default=".", help="Project root directory.")
-    update.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
+    update.add_argument(
+        "--json", action="store_true", dest="as_json", help="Emit JSON output."
+    )
     update.set_defaults(handler=handle_ratchet_update)
 
 

@@ -29,6 +29,7 @@ from sdlc.traceability.patterns import (
     TEST_PLAN_HEADING_PATTERN,
 )
 
+
 def is_matching_heading(heading, pattern, extra_headings):
     """True when a heading matches the built-in pattern or a project-declared one."""
     title = get_heading_title(heading)

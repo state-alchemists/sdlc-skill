@@ -19,7 +19,12 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT / "tests"))
 
 from harness import run_cases
-from sdlc.agents.any_runner import AgentRequest, AgentResult, AnyAgentRunner, SDLC_DEPTH_ENV
+from sdlc.agents.any_runner import (
+    AgentRequest,
+    AgentResult,
+    AnyAgentRunner,
+    SDLC_DEPTH_ENV,
+)
 from sdlc.artifacts.keys import claim_feature_key
 from sdlc.artifacts.promote import promote_quickfix_delta
 from sdlc.checks.finding import EXIT_CLEAN, EXIT_ERRORS, EXIT_WARNINGS
@@ -119,14 +124,16 @@ def case_implement_workflow_reverts_sdlc_edits_retries_and_guards_depth():
         assert result.exit_code == EXIT_CLEAN, result.to_dict()
         assert result.attempts == 2
         assert ".sdlc/specs/demo/spec.md" in result.sdlc_violations
-        assert "tampered" not in (root / ".sdlc" / "specs" / "demo" / "spec.md").read_text(
-            encoding="utf-8"
-        )
+        assert "tampered" not in (
+            root / ".sdlc" / "specs" / "demo" / "spec.md"
+        ).read_text(encoding="utf-8")
 
         prev = os.environ.get(SDLC_DEPTH_ENV)
         os.environ[SDLC_DEPTH_ENV] = "1"
         try:
-            blocked = run_implement_workflow(root, "demo", runner=runner, with_tests=False)
+            blocked = run_implement_workflow(
+                root, "demo", runner=runner, with_tests=False
+            )
             assert blocked.exit_code == EXIT_BLOCKED
         finally:
             if prev is None:
@@ -206,7 +213,10 @@ def case_review_fails_when_the_reviewer_edits_the_worktree():
         root = Path(tmp)
         _init_git_project(root, with_code=True)
         payload = json.dumps(
-            {"checks": [{"name": "Correctness", "status": "PASS", "notes": "ok"}], "findings": []}
+            {
+                "checks": [{"name": "Correctness", "status": "PASS", "notes": "ok"}],
+                "findings": [],
+            }
         )
 
         def tamper(request, _):
@@ -216,7 +226,11 @@ def case_review_fails_when_the_reviewer_edits_the_worktree():
             return AgentResult(0, payload, "mock", "fresh-isolated-mock")
 
         result = run_review_workflow(
-            root, "demo", runner=_ScriptedRunner(tamper), with_tests=False, write_report=False
+            root,
+            "demo",
+            runner=_ScriptedRunner(tamper),
+            with_tests=False,
+            write_report=False,
         )
         assert result.verdict == VERDICT_REQUEST_CHANGES, result.to_dict()
         assert any(
@@ -233,13 +247,17 @@ def case_implement_preserves_uncommitted_sdlc_files_while_reverting_agent_edits(
         draft_note = root / ".sdlc" / "specs" / "demo" / "notes.md"
         draft_note.write_text("uncommitted user draft\n", encoding="utf-8")
         spec_path = root / ".sdlc" / "specs" / "demo" / "spec.md"
-        updated_spec = spec_path.read_text(encoding="utf-8") + "\n<!-- uncommitted edit -->\n"
+        updated_spec = (
+            spec_path.read_text(encoding="utf-8") + "\n<!-- uncommitted edit -->\n"
+        )
         spec_path.write_text(updated_spec, encoding="utf-8")
 
         def _act(req: AgentRequest, attempt: int) -> AgentResult:
             if attempt == 1:
                 spec_path.write_text("agent tampered\n", encoding="utf-8")
-                (root / ".sdlc" / "rogue.md").write_text("agent file\n", encoding="utf-8")
+                (root / ".sdlc" / "rogue.md").write_text(
+                    "agent file\n", encoding="utf-8"
+                )
             return AgentResult(0, "ok", "mock", "mock")
 
         result = run_implement_workflow(
@@ -277,7 +295,9 @@ def _init_git_project(root: Path, with_code: bool = False) -> None:
             encoding="utf-8",
         )
     subprocess.run(["git", "init", "-q"], cwd=str(root), check=True)
-    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=str(root), check=True)
+    subprocess.run(
+        ["git", "config", "user.email", "test@example.com"], cwd=str(root), check=True
+    )
     subprocess.run(["git", "config", "user.name", "Test"], cwd=str(root), check=True)
     subprocess.run(["git", "add", "."], cwd=str(root), check=True)
     subprocess.run(["git", "commit", "-q", "-m", "seed"], cwd=str(root), check=True)

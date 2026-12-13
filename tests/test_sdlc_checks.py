@@ -29,7 +29,9 @@ def case_check_combines_traceability_shape_order_and_map_checkers():
         root = Path(tmp)
         _seed_minimal_project(root)
         (root / ".sdlc" / "map").mkdir(parents=True)
-        (root / ".sdlc" / "map" / "map.json").write_text('{"checkers": []}\n', encoding="utf-8")
+        (root / ".sdlc" / "map" / "map.json").write_text(
+            '{"checkers": []}\n', encoding="utf-8"
+        )
         scripts_dir = root / ".sdlc" / "map" / "scripts"
         scripts_dir.mkdir()
         (scripts_dir / "run_checkers.py").write_text(
@@ -122,10 +124,7 @@ def case_multilanguage_naming_order_comments_and_layers_are_configurable_gates()
                 "check_import_cycles": True,
                 "check_restating_comments": True,
             },
-            layout_rows=(
-                "| `app/` | core | `low/` |\n"
-                "| `low/` | leaf | stdlib |"
-            ),
+            layout_rows=("| `app/` | core | `low/` |\n" "| `low/` | leaf | stdlib |"),
             naming_config={
                 "enabled": True,
                 "severity": "error",
@@ -238,7 +237,9 @@ def case_ratchet_suppresses_baseline_and_errors_on_regression():
         assert counts.get("file-length") == 1, counts
 
         held_report = run_checks(root, with_map_checkers=False)
-        assert held_report.get_exit_code(strict=True) == EXIT_CLEAN, held_report.findings
+        assert (
+            held_report.get_exit_code(strict=True) == EXIT_CLEAN
+        ), held_report.findings
 
         (root / "app" / "extra.py").write_text(
             "\n".join("b = %d" % i for i in range(10)), encoding="utf-8"
@@ -275,9 +276,7 @@ def _seed_minimal_project(
         "- `REQ-001`: The system SHALL respond cleanly.\n\n"
         "## Code Layout\n"
         "| Path | Owns | Depends on |\n"
-        "|------|------|------------|\n"
-        + layout_rows
-        + "\n\n"
+        "|------|------|------------|\n" + layout_rows + "\n\n"
         "## Test Plan\n"
         "### Unit Tests\n"
         "| ID | Req | Test Name | Input | Expected |\n"

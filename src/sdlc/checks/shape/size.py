@@ -18,7 +18,11 @@ from sdlc.config.schema import ShapeConfig
 
 
 def check_file_sizes(
-    root: Path, scanned: List[Tuple[str, str]], shape: ShapeConfig, severity: str, report: CheckReport
+    root: Path,
+    scanned: List[Tuple[str, str]],
+    shape: ShapeConfig,
+    severity: str,
+    report: CheckReport,
 ) -> None:
     """Report source and test files longer than `max_file_lines`."""
     limit = shape.max_file_lines
@@ -32,7 +36,8 @@ def check_file_sizes(
         if reason is not None:
             report.add_info(
                 "shape-exempt",
-                "file-length suppressed (%d > %d lines): %s" % (line_count, limit, reason),
+                "file-length suppressed (%d > %d lines): %s"
+                % (line_count, limit, reason),
                 relative,
             )
             continue
@@ -40,7 +45,8 @@ def check_file_sizes(
             report,
             severity,
             "file-length",
-            "File has %d lines (limit %d); split by responsibility." % (line_count, limit),
+            "File has %d lines (limit %d); split by responsibility."
+            % (line_count, limit),
             relative,
         )
 
@@ -70,7 +76,9 @@ def check_function_sizes(
                     location,
                 )
                 continue
-            label = "%s.%s" % (symbol.owner, symbol.name) if symbol.owner else symbol.name
+            label = (
+                "%s.%s" % (symbol.owner, symbol.name) if symbol.owner else symbol.name
+            )
             emit(
                 report,
                 severity,
@@ -99,7 +107,8 @@ def check_requirements_per_file(
         if reason is not None:
             report.add_info(
                 "shape-exempt",
-                "file-requirements suppressed (%d > %d IDs): %s" % (len(ids), limit, reason),
+                "file-requirements suppressed (%d > %d IDs): %s"
+                % (len(ids), limit, reason),
                 relative,
             )
             continue
@@ -107,7 +116,8 @@ def check_requirements_per_file(
             report,
             severity,
             "file-requirements",
-            "Source file implements %d distinct requirements (limit %d)." % (len(ids), limit),
+            "Source file implements %d distinct requirements (limit %d)."
+            % (len(ids), limit),
             relative,
         )
 
@@ -136,7 +146,8 @@ def check_spec_sizes(
         if reason is not None:
             report.add_info(
                 "shape-exempt",
-                "spec-size suppressed (%d > %d REQs): %s" % (len(active), limit, reason),
+                "spec-size suppressed (%d > %d REQs): %s"
+                % (len(active), limit, reason),
                 relative,
             )
             continue

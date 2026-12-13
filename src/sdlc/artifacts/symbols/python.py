@@ -38,7 +38,9 @@ def parse_symbols(source: str, filename: str = "") -> ParsedFileSymbols:
 def _build_module_function(
     node: Union[ast.FunctionDef, ast.AsyncFunctionDef], exported: Optional[Set[str]]
 ) -> FunctionSymbol:
-    is_public = node.name in exported if exported is not None else not node.name.startswith("_")
+    is_public = (
+        node.name in exported if exported is not None else not node.name.startswith("_")
+    )
     return FunctionSymbol(
         name=node.name,
         kind="function",
@@ -82,7 +84,8 @@ def _get_module_all(tree: ast.Module) -> Optional[Set[str]]:
                 return {
                     element.value
                     for element in node.value.elts
-                    if isinstance(element, ast.Constant) and isinstance(element.value, str)
+                    if isinstance(element, ast.Constant)
+                    and isinstance(element.value, str)
                 }
     return None
 
@@ -136,7 +139,9 @@ def _get_name_symbols(tree: ast.Module) -> List[NameSymbol]:
 
 def _get_function_arguments(node: ast.AST) -> List[ast.arg]:
     """Every declared parameter, including `*args` and `**kwargs`."""
-    arguments = list(node.args.posonlyargs) + list(node.args.args) + list(node.args.kwonlyargs)
+    arguments = (
+        list(node.args.posonlyargs) + list(node.args.args) + list(node.args.kwonlyargs)
+    )
     for extra in (node.args.vararg, node.args.kwarg):
         if extra is not None:
             arguments.append(extra)

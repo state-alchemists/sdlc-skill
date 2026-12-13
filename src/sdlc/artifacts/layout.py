@@ -36,6 +36,7 @@ def get_code_layout_dependencies(spec_text: str) -> Dict[str, List[str]]:
         deps_by_path[declared] = deps
     return deps_by_path
 
+
 HEADING_PATTERN = re.compile(r"^(#{2,6})\s+(.+?)\s*$")
 BACKTICK_PATH_PATTERN = re.compile(r"`([^`]+)`")
 CODE_FENCE_PATTERN = re.compile(r"^\s*```")

@@ -38,7 +38,9 @@ def check_declared_layouts(
             continue
         relative = to_relative(root, spec_path)
         _check_paths_exist(root, declared, relative, severity, report)
-        _check_tagged_files_under_layout(spec.get("feature_key"), declared, context.tags, severity, report)
+        _check_tagged_files_under_layout(
+            spec.get("feature_key"), declared, context.tags, severity, report
+        )
 
 
 def _check_paths_exist(

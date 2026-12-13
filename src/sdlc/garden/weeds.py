@@ -52,7 +52,9 @@ def load_weeds(root: Path) -> Tuple[List[Weed], List[str]]:
     except (OSError, ValueError) as error:
         return [], ["Cannot read %s: %s" % (WEEDS_RELATIVE_PATH, error)]
     if not isinstance(raw, dict) or not isinstance(raw.get("weeds"), list):
-        return [], ["%s must hold a JSON object with a 'weeds' list." % WEEDS_RELATIVE_PATH]
+        return [], [
+            "%s must hold a JSON object with a 'weeds' list." % WEEDS_RELATIVE_PATH
+        ]
     weeds: List[Weed] = []
     errors: List[str] = []
     for index, entry in enumerate(raw["weeds"]):
@@ -91,7 +93,10 @@ def add_weed(
         return None, " ".join(errors)
     existing = _find_by_symptom(weeds, symptom)
     if existing is not None:
-        return existing, "%s already records that symptom; nothing written." % existing.weed_id
+        return (
+            existing,
+            "%s already records that symptom; nothing written." % existing.weed_id,
+        )
     weed = Weed(
         weed_id=_get_next_weed_id(weeds),
         symptom=symptom,
@@ -124,7 +129,9 @@ def close_weed(
     return False, "Unknown weed '%s'; nothing to close." % weed_id
 
 
-def list_weeds(root: Path, status: Optional[str] = None) -> Tuple[List[Weed], List[str]]:
+def list_weeds(
+    root: Path, status: Optional[str] = None
+) -> Tuple[List[Weed], List[str]]:
     """Return weeds, optionally filtered to one status."""
     weeds, errors = load_weeds(root)
     if status:

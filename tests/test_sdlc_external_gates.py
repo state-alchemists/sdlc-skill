@@ -73,7 +73,11 @@ def case_gates_config_parses_defaults_overrides_and_rejects_bad_values():
     _, bad_errors = parse_engine_config(
         {
             "gates": {
-                "semgrep": {"enabled": "sometimes", "severity": "critical", "extra_args": "bad"},
+                "semgrep": {
+                    "enabled": "sometimes",
+                    "severity": "critical",
+                    "extra_args": "bad",
+                },
                 "lizard": {"enabled": "yes", "max_ccn": -1, "severity": "info"},
             }
         }
@@ -132,7 +136,9 @@ def case_semgrep_gate_runs_rule_tests_when_fixtures_exist():
         rules_dir = root / ".sdlc" / "semgrep"
         rules_dir.mkdir(parents=True)
         (rules_dir / "no-eval.yml").write_text("rules: []\n", encoding="utf-8")
-        (rules_dir / "no-eval.py").write_text("# ruleid: no-eval\neval('1')\n", encoding="utf-8")
+        (rules_dir / "no-eval.py").write_text(
+            "# ruleid: no-eval\neval('1')\n", encoding="utf-8"
+        )
 
         commands: List[List[str]] = []
 
@@ -151,8 +157,13 @@ def case_semgrep_gate_runs_rule_tests_when_fixtures_exist():
             command_runner=failing_test_run,
             program_finder=lambda _: "/usr/local/bin/semgrep",
         )
-        assert any("--test" in cmd and "--metrics=off" in cmd for cmd in commands), commands
-        assert any(item.check == "semgrep-test" and item.severity == "ERROR" for item in report.findings)
+        assert any(
+            "--test" in cmd and "--metrics=off" in cmd for cmd in commands
+        ), commands
+        assert any(
+            item.check == "semgrep-test" and item.severity == "ERROR"
+            for item in report.findings
+        )
 
 
 def case_lizard_gate_parses_complexity_warnings_with_excludes():
@@ -160,9 +171,7 @@ def case_lizard_gate_parses_complexity_warnings_with_excludes():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         commands: List[List[str]] = []
-        sample_output = (
-            "./src/legacy.js:88: warning: handleCheckout has 72 NLOC, 19 CCN, 7 params\n"
-        )
+        sample_output = "./src/legacy.js:88: warning: handleCheckout has 72 NLOC, 19 CCN, 7 params\n"
 
         def fake_run(cmd: List[str], cwd: Path) -> Tuple[int, str, str]:
             commands.append(cmd)
@@ -209,7 +218,9 @@ def case_missing_semgrep_or_lizard_reports_install_hint():
 
         auto_cfg, _ = parse_engine_config({})
         auto_report = CheckReport()
-        run_semgrep_gate(root, auto_cfg.gates.semgrep, auto_report, program_finder=lambda _: None)
+        run_semgrep_gate(
+            root, auto_cfg.gates.semgrep, auto_report, program_finder=lambda _: None
+        )
         assert len(auto_report.findings) == 1
         assert auto_report.findings[0].check == "tool-missing"
         assert auto_report.findings[0].severity == "WARNING"
@@ -219,8 +230,12 @@ def case_missing_semgrep_or_lizard_reports_install_hint():
             {"gates": {"semgrep": {"enabled": True}, "lizard": {"enabled": True}}}
         )
         explicit_report = CheckReport()
-        run_external_gates(root, explicit_cfg, None, explicit_report, program_finder=lambda _: None)
-        missing = [item for item in explicit_report.findings if item.check == "tool-missing"]
+        run_external_gates(
+            root, explicit_cfg, None, explicit_report, program_finder=lambda _: None
+        )
+        missing = [
+            item for item in explicit_report.findings if item.check == "tool-missing"
+        ]
         assert len(missing) == 2, explicit_report.findings
         assert all(item.severity == "ERROR" for item in missing)
         assert any("pipx install lizard" in item.message for item in missing)

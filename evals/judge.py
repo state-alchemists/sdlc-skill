@@ -30,8 +30,24 @@ JUDGE_MODEL_VARIABLE = "SDLC_EVAL_JUDGE_MODEL"
 JUDGE_KEY_VARIABLE = "SDLC_EVAL_JUDGE_KEY"
 SKIPPED_DIRECTORY_NAMES = {".git", "__pycache__", "node_modules", ".venv"}
 TEXT_SUFFIXES = {
-    ".md", ".json", ".py", ".js", ".jsx", ".ts", ".tsx", ".go", ".rs",
-    ".java", ".kt", ".rb", ".php", ".sh", ".yml", ".yaml", ".toml", ".txt",
+    ".md",
+    ".json",
+    ".py",
+    ".js",
+    ".jsx",
+    ".ts",
+    ".tsx",
+    ".go",
+    ".rs",
+    ".java",
+    ".kt",
+    ".rb",
+    ".php",
+    ".sh",
+    ".yml",
+    ".yaml",
+    ".toml",
+    ".txt",
 }
 MAX_FILE_BYTES = 40_000
 MAX_TOTAL_BYTES = 200_000
@@ -57,7 +73,11 @@ def read_judge_config(environ=None):
     model = (source.get(JUDGE_MODEL_VARIABLE) or "").strip()
     if not url or not model:
         return None
-    return {"url": url, "model": model, "key": (source.get(JUDGE_KEY_VARIABLE) or "").strip()}
+    return {
+        "url": url,
+        "model": model,
+        "key": (source.get(JUDGE_KEY_VARIABLE) or "").strip(),
+    }
 
 
 def run_judge_on_case(case_directory, actual_directory, config):
@@ -129,7 +149,9 @@ def render_output(actual_directory):
         if remaining <= 0:
             blocks.append("(further files omitted: evidence budget exhausted)")
             break
-        text = read_text(os.path.join(actual_directory, path), min(MAX_FILE_BYTES, remaining))
+        text = read_text(
+            os.path.join(actual_directory, path), min(MAX_FILE_BYTES, remaining)
+        )
         remaining -= len(text)
         blocks.append("\n### %s\n%s" % (path, text))
     return "\n".join(blocks)
@@ -184,7 +206,9 @@ def call_judge_endpoint(config, prompt):
     if config.get("key"):
         request.add_header("Authorization", "Bearer %s" % config["key"])
     try:
-        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+        with urllib.request.urlopen(
+            request, timeout=REQUEST_TIMEOUT_SECONDS
+        ) as response:
             payload = json.loads(response.read().decode("utf-8", errors="replace"))
     except (urllib.error.URLError, OSError, ValueError) as error:
         raise JudgeUnavailable("judge request failed: %s" % error)
@@ -216,7 +240,10 @@ def parse_judge_reply(reply_text):
         if not evidence:
             verdicts[str(entry.get("id", ""))] = (False, "no evidence cited")
             continue
-        detail = "%s — %s" % (evidence[:200], str(entry.get("reason", "")).strip()[:200])
+        detail = "%s — %s" % (
+            evidence[:200],
+            str(entry.get("reason", "")).strip()[:200],
+        )
         verdicts[str(entry.get("id", ""))] = (verdict == "PASS", detail)
     return verdicts
 
@@ -248,7 +275,13 @@ def summarize_verdicts(criteria, verdicts):
                 has_warning_failure = True
             else:
                 has_blocking_failure = True
-        results.append((criterion_id, is_passing, "%s — %s" % (criterion.get("statement", ""), detail)))
+        results.append(
+            (
+                criterion_id,
+                is_passing,
+                "%s — %s" % (criterion.get("statement", ""), detail),
+            )
+        )
     if has_blocking_failure:
         return ("FAIL", results)
     return ("PARTIAL" if has_warning_failure else "PASS", results)

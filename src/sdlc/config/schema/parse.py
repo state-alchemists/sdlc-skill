@@ -80,7 +80,9 @@ def _parse_shape_section(section: Any, errors: List[str]) -> ShapeConfig:
         enabled=is_option_enabled(section, "shape", "enabled", True, errors),
         severity=parse_severity(section, "shape", errors),
         max_file_lines=parse_optional_int(section, "shape", "max_file_lines", errors),
-        max_function_lines=parse_optional_int(section, "shape", "max_function_lines", errors),
+        max_function_lines=parse_optional_int(
+            section, "shape", "max_function_lines", errors
+        ),
         max_requirements_per_file=parse_optional_int(
             section, "shape", "max_requirements_per_file", errors
         ),
@@ -90,14 +92,24 @@ def _parse_shape_section(section: Any, errors: List[str]) -> ShapeConfig:
         max_requirements_per_spec=parse_optional_int(
             section, "shape", "max_requirements_per_spec", errors
         ),
-        max_document_lines=parse_optional_int(section, "shape", "max_document_lines", errors),
-        public_above_private=is_option_enabled(section, "shape", "public_above_private", False, errors),
-        caller_above_callee=is_option_enabled(section, "shape", "caller_above_callee", False, errors),
+        max_document_lines=parse_optional_int(
+            section, "shape", "max_document_lines", errors
+        ),
+        public_above_private=is_option_enabled(
+            section, "shape", "public_above_private", False, errors
+        ),
+        caller_above_callee=is_option_enabled(
+            section, "shape", "caller_above_callee", False, errors
+        ),
         enforce_layout_dependencies=is_option_enabled(
             section, "shape", "enforce_layout_dependencies", False, errors
         ),
-        check_import_cycles=is_option_enabled(section, "shape", "check_import_cycles", False, errors),
-        max_comment_ratio=parse_optional_ratio(section, "shape", "max_comment_ratio", errors),
+        check_import_cycles=is_option_enabled(
+            section, "shape", "check_import_cycles", False, errors
+        ),
+        max_comment_ratio=parse_optional_ratio(
+            section, "shape", "max_comment_ratio", errors
+        ),
         check_restating_comments=is_option_enabled(
             section, "shape", "check_restating_comments", False, errors
         ),
@@ -119,7 +131,9 @@ def _parse_naming_section(section: Any, errors: List[str]) -> NamingConfig:
     return NamingConfig(
         enabled=is_option_enabled(section, "naming", "enabled", True, errors),
         severity=parse_severity(section, "naming", errors),
-        enforce_bool_prefix=is_option_enabled(section, "naming", "enforce_bool_prefix", True, errors),
+        enforce_bool_prefix=is_option_enabled(
+            section, "naming", "enforce_bool_prefix", True, errors
+        ),
         bool_prefixes=parse_word_list(
             section, "naming", "bool_prefixes", DEFAULT_BOOL_PREFIXES, errors
         ),
@@ -139,10 +153,18 @@ def _parse_naming_section(section: Any, errors: List[str]) -> NamingConfig:
             section, "naming", "denied_names", DEFAULT_DENIED_NAMES, errors
         ),
         denied_contractions=parse_word_list(
-            section, "naming", "denied_contractions", DEFAULT_DENIED_CONTRACTIONS, errors
+            section,
+            "naming",
+            "denied_contractions",
+            DEFAULT_DENIED_CONTRACTIONS,
+            errors,
         ),
         allowed_short_names=parse_word_list(
-            section, "naming", "allowed_short_names", DEFAULT_ALLOWED_SHORT_NAMES, errors
+            section,
+            "naming",
+            "allowed_short_names",
+            DEFAULT_ALLOWED_SHORT_NAMES,
+            errors,
         ),
         min_identifier_length=2 if min_length is None else min_length,
         max_identifier_length=48 if max_length is None else max_length,

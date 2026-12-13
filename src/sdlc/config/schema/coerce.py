@@ -20,7 +20,9 @@ def parse_severity(section: Dict[str, Any], prefix: str, errors: List[str]) -> s
 def parse_allow_map(raw_allow: Any, prefix: str, errors: List[str]) -> Dict[str, str]:
     """Return the exemption glob map, refusing entries without a stated reason."""
     if not isinstance(raw_allow, dict):
-        errors.append("%s.allow must be an object mapping glob patterns to reasons." % prefix)
+        errors.append(
+            "%s.allow must be an object mapping glob patterns to reasons." % prefix
+        )
         return {}
     cleaned: Dict[str, str] = {}
     for pattern, reason in raw_allow.items():
@@ -28,7 +30,9 @@ def parse_allow_map(raw_allow: Any, prefix: str, errors: List[str]) -> Dict[str,
             errors.append("%s.allow keys must be non-empty strings." % prefix)
             continue
         if not isinstance(reason, str) or not reason.strip():
-            errors.append("%s.allow['%s'] must carry a non-empty reason." % (prefix, pattern))
+            errors.append(
+                "%s.allow['%s'] must carry a non-empty reason." % (prefix, pattern)
+            )
             continue
         cleaned[pattern] = reason.strip()
     return cleaned
@@ -54,7 +58,11 @@ def parse_optional_ratio(
     if key not in section or section[key] is None:
         return None
     value = section[key]
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not (0 < value <= 1):
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not (0 < value <= 1)
+    ):
         errors.append("%s.%s must be a number in (0, 1]." % (prefix, key))
         return None
     return float(value)

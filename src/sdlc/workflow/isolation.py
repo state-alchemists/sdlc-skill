@@ -39,7 +39,11 @@ def get_worktree_fingerprint(root):
     if not (Path(root) / ".git").exists():
         return None
     parts = []
-    for arguments in (["rev-parse", "HEAD"], ["status", "--porcelain"], ["diff", "HEAD"]):
+    for arguments in (
+        ["rev-parse", "HEAD"],
+        ["status", "--porcelain"],
+        ["diff", "HEAD"],
+    ):
         completed = subprocess.run(
             ["git"] + arguments,
             cwd=str(root),

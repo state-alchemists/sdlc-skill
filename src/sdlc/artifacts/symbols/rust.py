@@ -14,7 +14,9 @@ from sdlc.artifacts.symbols.types import FunctionSymbol, NameSymbol, ParsedFileS
 FN_RE = re.compile(
     r"^(pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+([A-Za-z_]\w*)\s*(?:<[^>]*>)?\s*\(([^)]*)\)\s*(?:->\s*([^{]+))?\{"
 )
-TYPE_RE = re.compile(r"^(?:pub(?:\([^)]*\))?\s+)?(?:struct|enum|trait)\s+([A-Za-z_]\w*)")
+TYPE_RE = re.compile(
+    r"^(?:pub(?:\([^)]*\))?\s+)?(?:struct|enum|trait)\s+([A-Za-z_]\w*)"
+)
 LET_RE = re.compile(r"^\s*let\s+(?:mut\s+)?([A-Za-z_]\w*)")
 
 
@@ -34,7 +36,11 @@ def parse_symbols(source: str) -> ParsedFileSymbols:
         match = FN_RE.match(stripped)
         if not match:
             continue
-        is_public, name, returns = bool(match.group(1)), match.group(2), match.group(4) or ""
+        is_public, name, returns = (
+            bool(match.group(1)),
+            match.group(2),
+            match.group(4) or "",
+        )
         functions.append(
             FunctionSymbol(
                 name=name,
@@ -57,7 +63,13 @@ def _get_parameter_names(parameters: str) -> List[str]:
     """Rust parameters are `name: Type`; take the name before the colon."""
     names = []
     for raw in parameters.split(","):
-        candidate = raw.strip().split(":")[0].strip().lstrip("&").replace("mut ", "").strip()
-        if candidate and candidate not in ("self",) and re.match(r"^[A-Za-z_]\w*$", candidate):
+        candidate = (
+            raw.strip().split(":")[0].strip().lstrip("&").replace("mut ", "").strip()
+        )
+        if (
+            candidate
+            and candidate not in ("self",)
+            and re.match(r"^[A-Za-z_]\w*$", candidate)
+        ):
             names.append(candidate)
     return names

@@ -44,14 +44,18 @@ def add_install_parser(sub: argparse._SubParsersAction) -> None:
         metavar="PATH",
         help="An arbitrary skills directory, such as a project-scoped .claude/skills (repeatable).",
     )
-    p.add_argument("--uninstall", action="store_true", help="Remove this package's skills instead.")
+    p.add_argument(
+        "--uninstall", action="store_true", help="Remove this package's skills instead."
+    )
     p.add_argument(
         "--keep-legacy",
         action="store_true",
         dest="keep_legacy",
         help="Leave copies at superseded skills directories in place.",
     )
-    p.add_argument("--dry-run", action="store_true", dest="dry_run", help="Print actions only.")
+    p.add_argument(
+        "--dry-run", action="store_true", dest="dry_run", help="Print actions only."
+    )
     p.add_argument(
         "--install-cli",
         action="store_true",
@@ -64,7 +68,11 @@ def add_install_parser(sub: argparse._SubParsersAction) -> None:
         dest="list_harnesses",
         help="Print every known harness id.",
     )
-    p.add_argument("--root", default=None, help="Checkout to install the CLI from, when there is one.")
+    p.add_argument(
+        "--root",
+        default=None,
+        help="Checkout to install the CLI from, when there is one.",
+    )
     p.set_defaults(handler=handle_install)
 
 

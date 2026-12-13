@@ -19,7 +19,9 @@ def add_show_parser(sub: argparse._SubParsersAction) -> None:
     """Register `sdlc show <path>`."""
     p = sub.add_parser("show", help="Print a shipped asset before it is installed.")
     p.add_argument("asset", help="Path inside the asset bundle, e.g. CONVENTIONS.md.")
-    p.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
+    p.add_argument(
+        "--json", action="store_true", dest="as_json", help="Emit JSON output."
+    )
     p.set_defaults(handler=handle_show)
 
 

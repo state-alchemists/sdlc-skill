@@ -56,7 +56,9 @@ def case_a_detected_stack_without_a_lint_command_is_told_what_to_wire():
             advice = [f.message for f in report.findings if f.check == "tooling"]
             assert len(advice) == 1, (language, advice)
             message = advice[0]
-            assert message.startswith("No lint command configured for %s;" % language), message
+            assert message.startswith(
+                "No lint command configured for %s;" % language
+            ), message
             assert linter in message, message
             assert install_line in message, message
             assert report.get_exit_code(strict=True) == EXIT_CLEAN

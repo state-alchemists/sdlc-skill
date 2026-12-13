@@ -207,7 +207,11 @@ def _resolve_allowed_rows(
     allowed: Set[str] = {src_row}
     for dep in declared_deps:
         for row in all_rows:
-            if row == dep or row.endswith("/" + dep) or row.rstrip("/").endswith("/" + dep.rstrip("/")):
+            if (
+                row == dep
+                or row.endswith("/" + dep)
+                or row.rstrip("/").endswith("/" + dep.rstrip("/"))
+            ):
                 allowed.add(row)
     return allowed
 

@@ -17,6 +17,7 @@ import sys
 from harness import run_cases
 from map_fixtures import CHECKERS, GENERATOR, PASSING_CHECKER, build_project, run
 
+
 # --------------------------------------------------------------------------
 # The runner: one command CI can run for every checker the map has
 # --------------------------------------------------------------------------
@@ -30,11 +31,18 @@ def case_one_command_reaches_the_four_and_every_listed_checker():
         }
     )
     assert run(project, GENERATOR)[0] == 0
-    (project / ".sdlc" / "map" / "scripts" / "check_demo.py").write_text(PASSING_CHECKER, encoding="utf-8")
+    (project / ".sdlc" / "map" / "scripts" / "check_demo.py").write_text(
+        PASSING_CHECKER, encoding="utf-8"
+    )
     code, output = run(project, "run_checkers.py")
     assert code == 0, output
-    for name in ("collect_unknowns.py", "check_references.py", "check_symbols.py",
-                 "check_structure.py", "check_demo.py"):
+    for name in (
+        "collect_unknowns.py",
+        "check_references.py",
+        "check_symbols.py",
+        "check_structure.py",
+        "check_demo.py",
+    ):
         assert name in output, "%s never ran:\n%s" % (name, output)
     assert "5 checker(s), 0 failed" in output, output
 
@@ -83,7 +91,9 @@ def case_self_test_asks_only_the_checkers_a_tend_run_wrote():
         }
     )
     assert run(project, GENERATOR)[0] == 0
-    (project / ".sdlc" / "map" / "scripts" / "check_demo.py").write_text(PASSING_CHECKER, encoding="utf-8")
+    (project / ".sdlc" / "map" / "scripts" / "check_demo.py").write_text(
+        PASSING_CHECKER, encoding="utf-8"
+    )
     code, output = run(project, "run_checkers.py", "--self-test")
     assert code == 0, output
     assert "check_demo.py --self-test" in output, output
@@ -102,6 +112,7 @@ def case_running_the_checkers_leaves_no_bytecode_in_the_project():
         path.relative_to(project).as_posix() for path in project.rglob("__pycache__")
     )
     assert not stray, "the checkers left bytecode in the project: %s" % ", ".join(stray)
+
 
 if __name__ == "__main__":
     sys.exit(run_cases(globals()))

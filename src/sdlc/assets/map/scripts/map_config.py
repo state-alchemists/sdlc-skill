@@ -83,7 +83,15 @@ DEFAULTS = {
     "subroots": [],
     "prefix_roots": {},
     "workspace": None,
-    "exclude": [".git", "node_modules", ".venv", "vendor", "dist", "build", "__pycache__"],
+    "exclude": [
+        ".git",
+        "node_modules",
+        ".venv",
+        "vendor",
+        "dist",
+        "build",
+        "__pycache__",
+    ],
 }
 
 

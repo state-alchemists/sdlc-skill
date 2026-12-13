@@ -41,7 +41,7 @@ TIERS = config.get_tiers()
 BULLET = "- "
 LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 SETTLE = re.compile(
-    r"\bSettle(?:[A-Za-z ]{0,40})?:\s*"          # Settle: …  /  Settle the question: …
+    r"\bSettle(?:[A-Za-z ]{0,40})?:\s*"  # Settle: …  /  Settle the question: …
     r"|\bSettle(?:\s+(?:it|this|that))?\s+(?:with|by|in|via)\s+"  # Settle it by reading …
     r"|\bsettled by\s+",
     re.IGNORECASE,
@@ -95,12 +95,12 @@ def open_claims(page: Path) -> list[tuple[str, str]]:
     if UNVERIFIED not in lines:
         return []
     claims: list[tuple[str, str]] = []
-    for line in lines[lines.index(UNVERIFIED) + 1:]:
+    for line in lines[lines.index(UNVERIFIED) + 1 :]:
         if not line.startswith(BULLET):
             continue
-        body = line[len(BULLET):]
+        body = line[len(BULLET) :]
         found = SETTLE.search(body)
-        settle = cell(LINK.sub(r"\1", body[found.end():])) if found else "—"
+        settle = cell(LINK.sub(r"\1", body[found.end() :])) if found else "—"
         claims.append((cell(body[: found.start()] if found else body), settle))
     return claims
 
@@ -113,7 +113,9 @@ def link_to(page: Path) -> str:
 def render() -> dict[Path, str]:
     """Every file the register is made of, keyed by path."""
     tiers = list(TIERS)
-    grouped: dict[str, list[tuple[Path, list[tuple[str, str]]]]] = {tier: [] for tier in tiers}
+    grouped: dict[str, list[tuple[Path, list[tuple[str, str]]]]] = {
+        tier: [] for tier in tiers
+    }
     for page in pages():
         claims = open_claims(page)
         if not claims:
@@ -130,12 +132,16 @@ def render() -> dict[Path, str]:
         entries = grouped[tier]
         total = sum(len(claims) for _, claims in entries)
         counts.append((tier, len(entries), total))
-        body = HEADER.format(
-            tier=tier, n=total, section=config.get("sections")[-1]
-        ).rstrip("\n").split("\n")
+        body = (
+            HEADER.format(tier=tier, n=total, section=config.get("sections")[-1])
+            .rstrip("\n")
+            .split("\n")
+        )
         for page, claims in entries:
             for claim, settle in claims:
-                body.append(f"| [{label(page)}]({link_to(page)}) | {claim} | {settle} |")
+                body.append(
+                    f"| [{label(page)}]({link_to(page)}) | {claim} | {settle} |"
+                )
         written[OUT / f"{tier}.md"] = "\n".join(body) + "\n"
 
     index = [
@@ -156,8 +162,10 @@ def render() -> dict[Path, str]:
     ]
     for tier, holders, total in counts:
         index.append(f"| [{tier}]({tier}.md) | {holders} | {total} |")
-    index.append(f"| **all** | **{sum(h for _, h, _ in counts)}** | "
-                 f"**{sum(n for _, _, n in counts)}** |")
+    index.append(
+        f"| **all** | **{sum(h for _, h, _ in counts)}** | "
+        f"**{sum(n for _, _, n in counts)}** |"
+    )
     written[OUT / "README.md"] = "\n".join(index) + "\n"
     return written
 
@@ -172,10 +180,14 @@ def main() -> int:
             if not path.exists() or path.read_text(encoding="utf-8") != text
         ]
         for path in stale:
-            print(f"STALE {config.relative(path)} — run python3 .sdlc/map/scripts/collect_unknowns.py")
+            print(
+                f"STALE {config.relative(path)} — run python3 .sdlc/map/scripts/collect_unknowns.py"
+            )
         for path in sorted(OUT.glob("*.md")) if OUT.exists() else []:
             if path not in written:
-                print(f"STALE {config.relative(path)} — generated for a tier that has none left")
+                print(
+                    f"STALE {config.relative(path)} — generated for a tier that has none left"
+                )
         return 1 if stale else 0
 
     OUT.mkdir(parents=True, exist_ok=True)

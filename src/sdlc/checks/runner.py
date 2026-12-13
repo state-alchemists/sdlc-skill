@@ -56,7 +56,13 @@ def run_checks(
     source_files = [rel for rel, role in scanned if role == "source"]
     symbols_by_path = _parse_source_symbols(root, source_files, engine_config)
     check_code_shape(
-        root, engine_config, context, scanned, symbols_by_path, report, only_feature=only_feature
+        root,
+        engine_config,
+        context,
+        scanned,
+        symbols_by_path,
+        report,
+        only_feature=only_feature,
     )
     check_declared_layouts(
         root, engine_config, context, report, only_feature=only_feature
@@ -67,7 +73,13 @@ def run_checks(
     check_over_commenting(root, engine_config, source_files, report)
     check_excuse_comments(root, engine_config, source_files, report)
     check_architecture_layers(
-        root, engine_config, context, source_files, symbols_by_path, report, only_feature=only_feature
+        root,
+        engine_config,
+        context,
+        source_files,
+        symbols_by_path,
+        report,
+        only_feature=only_feature,
     )
     if only_feature is None:
         check_rules_enforcement(root, report)
@@ -219,7 +231,9 @@ def _report_lint_advice(root: Path, commands: object, report: CheckReport) -> No
     if getattr(commands, "lint", ""):
         return
     for recommendation in get_tooling_recommendations(root):
-        report.add_info("tooling", describe_lint_advice(recommendation), CONFIG_RELATIVE_PATH)
+        report.add_info(
+            "tooling", describe_lint_advice(recommendation), CONFIG_RELATIVE_PATH
+        )
 
 
 def _report_ast_backend_advice(
@@ -230,7 +244,8 @@ def _report_ast_backend_advice(
         {
             parsed.language
             for parsed in symbols_by_path.values()
-            if parsed.parser_backend == "heuristic" and parsed.language not in ("python", "other", "unknown")
+            if parsed.parser_backend == "heuristic"
+            and parsed.language not in ("python", "other", "unknown")
         }
     )
     if heuristic_languages:

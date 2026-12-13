@@ -10,7 +10,7 @@ sdlc install            # or: bin/install.sh from a checkout
 # Test — every check CI runs, including traceability and the shape/order gate over this repo
 bin/test.sh
 # Lint
-black --check src skills evals tests    # maintainer tool; not enforced in CI
+black --check src evals tests    # enforced by bin/test.sh; 88 columns, configured in pyproject.toml
 # Run the CLI from a checkout (the package ships its own assets)
 PYTHONPATH=src python3 -m sdlc check --strict
 # Traceability only

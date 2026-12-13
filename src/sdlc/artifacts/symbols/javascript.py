@@ -11,7 +11,9 @@ from typing import List, Optional, Union
 from sdlc.artifacts.symbols.braces import find_block_end
 from sdlc.artifacts.symbols.types import FunctionSymbol, NameSymbol, ParsedFileSymbols
 
-CLASS_RE = re.compile(r"^(?:export\s+)?(?:default\s+)?(?:abstract\s+)?class\s+([A-Za-z_]\w*)")
+CLASS_RE = re.compile(
+    r"^(?:export\s+)?(?:default\s+)?(?:abstract\s+)?class\s+([A-Za-z_]\w*)"
+)
 FUNCTION_RE = re.compile(
     r"^(export\s+)?(?:default\s+)?(?:async\s+)?function\s+([A-Za-z_$]\w*)\s*\([^)]*\)\s*(?::\s*([^{=]+))?\{"
 )
@@ -21,9 +23,13 @@ ARROW_RE = re.compile(
 METHOD_RE = re.compile(
     r"^(?:(public|protected|private)\s+)?(?:static\s+)?(?:async\s+)?(#?[A-Za-z_]\w*)\s*\([^)]*\)\s*(?::\s*([^{]+))?\{"
 )
-IMPORT_RE = re.compile(r"""(?:import\s+[^;]*?\s+from\s+|import\s+|require\s*\(\s*)['"]([^'"]+)['"]""")
+IMPORT_RE = re.compile(
+    r"""(?:import\s+[^;]*?\s+from\s+|import\s+|require\s*\(\s*)['"]([^'"]+)['"]"""
+)
 VARIABLE_RE = re.compile(r"^(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$]\w*)")
-NON_METHODS = frozenset({"if", "for", "while", "switch", "catch", "constructor", "return"})
+NON_METHODS = frozenset(
+    {"if", "for", "while", "switch", "catch", "constructor", "return"}
+)
 
 
 def parse_symbols(source: str) -> ParsedFileSymbols:
@@ -68,7 +74,9 @@ def parse_symbols(source: str) -> ParsedFileSymbols:
     )
 
 
-def _build_module_function(stripped: str, lines: List[str], index: int) -> Optional[FunctionSymbol]:
+def _build_module_function(
+    stripped: str, lines: List[str], index: int
+) -> Optional[FunctionSymbol]:
     match = FUNCTION_RE.match(stripped) or ARROW_RE.match(stripped)
     if not match:
         return None
@@ -90,7 +98,11 @@ def _build_class_method(
     match = METHOD_RE.match(stripped)
     if not match or match.group(2) in NON_METHODS:
         return None
-    visibility, name, returns = match.group(1) or "", match.group(2), match.group(3) or ""
+    visibility, name, returns = (
+        match.group(1) or "",
+        match.group(2),
+        match.group(3) or "",
+    )
     return FunctionSymbol(
         name=name.lstrip("#"),
         kind="method",

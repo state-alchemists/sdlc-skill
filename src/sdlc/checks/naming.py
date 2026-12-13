@@ -16,7 +16,9 @@ from sdlc.artifacts.symbols import FunctionSymbol, ParsedFileSymbols
 from sdlc.config.schema import EngineConfig, NamingConfig
 
 CAMEL_SPLIT_RE = re.compile(r"([a-z0-9])([A-Z])|([A-Z]+)([A-Z][a-z])")
-SKIPPED_FUNC_NAMES = frozenset({"init", "main", "constructor", "render", "setup", "teardown"})
+SKIPPED_FUNC_NAMES = frozenset(
+    {"init", "main", "constructor", "render", "setup", "teardown"}
+)
 
 
 def check_naming_conventions(
@@ -49,7 +51,10 @@ def split_identifier_words(identifier: str) -> List[str]:
     stripped = identifier.strip("_").replace("-", "_")
     if not stripped:
         return []
-    spaced = CAMEL_SPLIT_RE.sub(lambda m: "%s_%s" % (m.group(1) or m.group(3), m.group(2) or m.group(4)), stripped)
+    spaced = CAMEL_SPLIT_RE.sub(
+        lambda m: "%s_%s" % (m.group(1) or m.group(3), m.group(2) or m.group(4)),
+        stripped,
+    )
     return [part.lower() for part in spaced.split("_") if part]
 
 
@@ -90,11 +95,15 @@ def _check_symbol_naming(
             report,
             severity,
             "naming-denied",
-            "Name '%s' is on naming.denied_names; use a descriptive A/HC/LC name." % name,
+            "Name '%s' is on naming.denied_names; use a descriptive A/HC/LC name."
+            % name,
             location,
         )
         return
-    if len(clean_name) < cfg.min_identifier_length and clean_name.lower() not in short_ok:
+    if (
+        len(clean_name) < cfg.min_identifier_length
+        and clean_name.lower() not in short_ok
+    ):
         _emit(
             report,
             severity,
@@ -114,7 +123,9 @@ def _check_symbol_naming(
         )
     _check_contractions(name, words, short_ok, cfg, severity, location, report)
     if cfg.forbid_context_duplication and symbol.owner:
-        _check_context_duplication(name, symbol.owner, words, severity, location, report)
+        _check_context_duplication(
+            name, symbol.owner, words, severity, location, report
+        )
     _check_verb_naming(name, words, symbol, language, cfg, severity, location, report)
 
 
@@ -172,7 +183,8 @@ def _check_context_duplication(
             report,
             severity,
             "naming-context-dup",
-            "Method '%s.%s' duplicates its enclosing context '%s'." % (owner, name, owner),
+            "Method '%s.%s' duplicates its enclosing context '%s'."
+            % (owner, name, owner),
             location,
         )
 

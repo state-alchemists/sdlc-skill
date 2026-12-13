@@ -35,10 +35,26 @@ def case_weed_add_stores_an_open_weed_with_a_stable_id():
     """Adding two weeds gives sequential ids and open status with the date."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        first, message = add_weed(root, "Timers patch the loop", "src/app.py:42", "comment-excuse", today="2026-12-05")
-        second, _ = add_weed(root, "Retry cap is not asserted", "tests/test_app.py:9", "file-length", today="2026-12-05")
+        first, message = add_weed(
+            root,
+            "Timers patch the loop",
+            "src/app.py:42",
+            "comment-excuse",
+            today="2026-12-05",
+        )
+        second, _ = add_weed(
+            root,
+            "Retry cap is not asserted",
+            "tests/test_app.py:9",
+            "file-length",
+            today="2026-12-05",
+        )
         assert first is not None and second is not None, message
-        assert (first.weed_id, first.status, first.opened) == ("WEED-001", "open", "2026-12-05")
+        assert (first.weed_id, first.status, first.opened) == (
+            "WEED-001",
+            "open",
+            "2026-12-05",
+        )
         assert second.weed_id == "WEED-002"
         stored, errors = load_weeds(root)
         assert not errors and len(stored) == 2
@@ -48,9 +64,21 @@ def case_weed_add_refuses_a_duplicate_symptom():
     """The same symptom (ignoring case) returns the existing id and writes nothing."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        add_weed(root, "Timers patch the loop", "src/app.py:42", "comment-excuse", today="2026-12-05")
+        add_weed(
+            root,
+            "Timers patch the loop",
+            "src/app.py:42",
+            "comment-excuse",
+            today="2026-12-05",
+        )
         before = (root / WEEDS_RELATIVE_PATH).read_text(encoding="utf-8")
-        existing, message = add_weed(root, "timers patch the loop", "src/other.py:1", "naming-denied", today="2026-12-05")
+        existing, message = add_weed(
+            root,
+            "timers patch the loop",
+            "src/other.py:1",
+            "naming-denied",
+            today="2026-12-05",
+        )
         assert existing is not None and existing.weed_id == "WEED-001", message
         assert (root / WEEDS_RELATIVE_PATH).read_text(encoding="utf-8") == before
         assert "already records" in message
@@ -60,7 +88,13 @@ def case_weed_close_marks_pruned_and_keeps_the_record():
     """Closing sets the prune date and keeps the weed; an unknown id is refused."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        add_weed(root, "Timers patch the loop", "src/app.py:42", "comment-excuse", today="2026-12-05")
+        add_weed(
+            root,
+            "Timers patch the loop",
+            "src/app.py:42",
+            "comment-excuse",
+            today="2026-12-05",
+        )
         ok, message = close_weed(root, "WEED-001", today="2026-12-06")
         assert ok, message
         weeds, errors = load_weeds(root)
@@ -74,12 +108,26 @@ def case_weed_list_filters_by_status_and_emits_json():
     """The CLI lists one status and emits parseable JSON for the same view."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        add_weed(root, "Timers patch the loop", "src/app.py:42", "comment-excuse", today="2026-12-05")
-        add_weed(root, "Retry cap is not asserted", "tests/test_app.py:9", "file-length", today="2026-12-05")
+        add_weed(
+            root,
+            "Timers patch the loop",
+            "src/app.py:42",
+            "comment-excuse",
+            today="2026-12-05",
+        )
+        add_weed(
+            root,
+            "Retry cap is not asserted",
+            "tests/test_app.py:9",
+            "file-length",
+            today="2026-12-05",
+        )
         close_weed(root, "WEED-002", today="2026-12-06")
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            code = main(["weed", "list", "--root", str(root), "--status", "open", "--json"])
+            code = main(
+                ["weed", "list", "--root", str(root), "--status", "open", "--json"]
+            )
         assert code == 0
         payload = json.loads(output.getvalue())
         assert [weed["id"] for weed in payload["weeds"]] == ["WEED-001"]
@@ -92,13 +140,21 @@ def case_check_reports_open_garden_debt():
     """A whole-project check names the open weeds waiting for a gate."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        add_weed(root, "Timers patch the loop", "src/app.py:42", "comment-excuse", today="2026-12-05")
+        add_weed(
+            root,
+            "Timers patch the loop",
+            "src/app.py:42",
+            "comment-excuse",
+            today="2026-12-05",
+        )
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             code = main(["check", "--root", str(root), "--json"])
         assert code == 0
         findings = json.loads(output.getvalue())["findings"]
-        messages = [item["message"] for item in findings if item["check"] == "garden-debt"]
+        messages = [
+            item["message"] for item in findings if item["check"] == "garden-debt"
+        ]
         assert messages and "1 open weed" in messages[0], messages
 
 
@@ -106,7 +162,9 @@ def case_comment_excuse_is_flagged_and_a_constraint_is_not():
     """An excuse comment is flagged; a constraint comment is not."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        _write(root, "src/app.py", "# for now, poll the queue every second\nvalue = 1\n")
+        _write(
+            root, "src/app.py", "# for now, poll the queue every second\nvalue = 1\n"
+        )
         config, errors = parse_engine_config(
             {"shape": {"enabled": True, "check_excuse_comments": True}}
         )
@@ -115,7 +173,11 @@ def case_comment_excuse_is_flagged_and_a_constraint_is_not():
         check_excuse_comments(root, config, ["src/app.py"], report)
         assert any(item.check == "comment-excuse" for item in report.findings)
 
-        _write(root, "src/safe.py", "# Retry cap is two; the loop cannot spin forever.\nvalue = 1\n")
+        _write(
+            root,
+            "src/safe.py",
+            "# Retry cap is two; the loop cannot spin forever.\nvalue = 1\n",
+        )
         safe_report = CheckReport()
         check_excuse_comments(root, config, ["src/safe.py"], safe_report)
         assert not any(item.check == "comment-excuse" for item in safe_report.findings)

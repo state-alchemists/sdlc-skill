@@ -13,7 +13,18 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 SKIP_DIRECTORIES = frozenset(
-    {".git", ".hg", ".tox", ".venv", "build", "dist", "node_modules", "target", "venv", "vendor"}
+    {
+        ".git",
+        ".hg",
+        ".tox",
+        ".venv",
+        "build",
+        "dist",
+        "node_modules",
+        "target",
+        "venv",
+        "vendor",
+    }
 )
 
 LANGUAGE_TOOLING: Tuple[Dict[str, Any], ...] = (
@@ -160,7 +171,10 @@ def get_install_hint(program: str) -> str:
     hint = PROGRAM_INSTALL_HINTS.get(program)
     if hint is not None:
         return hint
-    return "install %s and put it on PATH (look for the package named %s)" % (program, program)
+    return "install %s and put it on PATH (look for the package named %s)" % (
+        program,
+        program,
+    )
 
 
 def _get_program_name(command: str) -> Optional[str]:
