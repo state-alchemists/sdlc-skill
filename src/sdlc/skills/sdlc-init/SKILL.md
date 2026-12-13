@@ -1,6 +1,6 @@
 ---
 name: sdlc-init
-description: "Set up a project for spec-driven development. Runs `sdlc init` for scaffolding, then interviews or drafts steering documents and `.sdlc/rules.md`."
+description: "Use when a project has no `.sdlc/` yet, to set it up for spec-driven development. Runs `sdlc init` for scaffolding, then interviews or drafts steering documents and `.sdlc/rules.md`."
 disable-model-invocation: true
 user-invocable: true
 ---
@@ -14,7 +14,7 @@ List the repo root, source directories, README, and manifests (`pyproject.toml`,
 
 - **Legacy layout confirmed** → run Phase 2 only (never write steering docs beside legacy ones — they would form a parallel tree), name the triggering markers, and hand off to `/sdlc-adopt` (which completes setup).
 - **Artifacts already under `.sdlc/`** → brownfield path (fill missing docs / `.sdlc/rules.md`; do not route to `/sdlc-adopt`).
-- **Greenfield** (no source/README) → Phase 3a. **Brownfield** → Phase 3b.
+- **Greenfield** (no source/README) → Phase 2, then Phase 3a. **Brownfield** → Phase 2, then Phase 3b.
 
 ## Phase 2: Scaffolding (`sdlc init`)
 

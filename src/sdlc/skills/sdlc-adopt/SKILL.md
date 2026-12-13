@@ -1,6 +1,6 @@
 ---
 name: sdlc-adopt
-description: "Bring an existing project onto the SDLC layout: relocate legacy artifacts preserving git history, reverse-engineer specs from code, annotate source and tests, and complete setup (steering docs and `.sdlc/rules.md`). Presents one change plan before writing anything."
+description: "Use when an existing project keeps its specs, ADRs or docs outside `.sdlc/`, or its code carries no trace headers. Relocates legacy artifacts preserving git history, reverse-engineers specs from code, annotates source and tests, and completes setup (steering docs and `.sdlc/rules.md`). Presents one change plan before writing anything."
 disable-model-invocation: true
 user-invocable: true
 ---
@@ -24,6 +24,10 @@ Read `.sdlc/CONVENTIONS.md` (§ Legacy layout, § Session handoff) and `.sdlc/AN
 
 Present one table of planned changes with **Risk** and **Effect**, plus an explicit risk register (non-doc path references in CI/manifests, path-checking linters, Mode C file count, skipped generated/vendored files, dirty `git status`, git reversibility) and **What will NOT change** (no logic edits, no renamed symbols). Accept full or partial approval (`Mode A only`, `Modes A+B only`, or stop).
 
+## Phase 3: Migrate (Modes A–C)
+
+Run the modes the survey found necessary, in the fixed order A → B → C, and only the ones the user approved.
+
 ## Mode A — Layout Migration
 
 1. `git mv` legacy artifacts to `.sdlc/` / `layout.docs_root` (preserve history; remove empty legacy dirs).
@@ -38,7 +42,7 @@ If `.sdlc/rules.md`, `{docs_root}/{product,tech,test-strategy}.md`, or root `AGE
 
 ## Mode B — Document from Code
 
-Work one coherent subsystem at a time (reject "whole project"). Read every source and test file in scope, extract behaviour into uppercase canonical EARS (recording `file:line`, omitting `AC-*` citations when no problem brief exists), infer applicable Correctness properties, and derive `## Test Plan` from existing tests. Present new specs as Tier-2 (existing specs: drift report + Tier-1 diff). Never invent compliance.
+Work one coherent subsystem at a time (reject "whole project"). Read every source and test file in scope, extract behaviour into uppercase canonical EARS (recording `file:line`, omitting `AC-*` citations when no problem brief exists), infer the Correctness properties listed in `.sdlc/templates/spec.md`, and derive `## Test Plan` from existing tests. Present new specs as Tier-2 (existing specs: drift report + Tier-1 diff). Never invent compliance.
 
 ## Mode C — Annotate the Code
 

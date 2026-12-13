@@ -1,12 +1,12 @@
 ---
 name: sdlc-map
-description: "Map an unfamiliar codebase (one page per system, one story per entry point) under `.sdlc/map/`, and install four deterministic drift checkers. Never writes a page for an unopened hop."
+description: "Use when someone needs to understand an unfamiliar codebase, or has just joined the team that owns it. Maps one page per system and one story per entry point under `.sdlc/map/`, and installs four deterministic drift checkers. Never writes a page for an unopened hop."
 disable-model-invocation: true
 user-invocable: true
 ---
 # Skill: sdlc-map
 
-Read `.sdlc/CONVENTIONS.md` § Map pages (if `.sdlc/` exists). On a first run, install the bundle with `sdlc map init`, then read `.sdlc/map/MAP.md`. Never edit application code. Link existing `ARCHITECTURE.md` / ADRs instead of restating decisions.
+Read `.sdlc/CONVENTIONS.md` § Map pages (if `.sdlc/` exists). If `.sdlc/map/MAP.md` exists, read it before anything else; if it does not, step 3 installs it. Never edit application code. Link existing `ARCHITECTURE.md` / ADRs instead of restating decisions.
 
 ## The Four Gates
 
@@ -19,7 +19,7 @@ Read `.sdlc/CONVENTIONS.md` § Map pages (if `.sdlc/` exists). On a first run, i
 
 1. **Survey (read-only):** enumerate entry points (CLIs, routes, jobs, hooks), top two tree levels, existing enforcement (linters, types, tests), build/ship, and existing docs.
 2. **Confirm target:** ask the arrival question and pick at most one entry point (<= 3 choices).
-3. **Install (Tier-1):** run `sdlc map init` — it copies the bundle into `.sdlc/map/` and never overwrites. Configure `pages`, `unknowns`, `tiers`, and `repositories` in `.sdlc/map/map.json`; add one line pointing at `.sdlc/map/MAP.md` if `AGENTS.md` exists.
+3. **Install (Tier-1, first run only):** run `sdlc map init` — it copies the bundle into `.sdlc/map/` and never overwrites. Then configure `pages`, `unknowns`, `tiers`, and `repositories` in `.sdlc/map/map.json`; add one line pointing at `.sdlc/map/MAP.md` if `AGENTS.md` exists. On later runs the bundle is already there and this step is a read.
 4. **Walk one trail:** trace the chosen entry point hop by hop into a story page (`.sdlc/map/templates/story-page.md`).
 5. **Draw map page (`.sdlc/map/templates/map-page.md`):** **Shape**, **Seams**, **Trails**, **The bog** (invariants + enforcement; write `nothing enforces it` under `Unverified` when unenforced), and **Deadfall** (abandoned/unreferenced code).
 6. **Verify:** run `python3 .sdlc/map/scripts/collect_unknowns.py`, then `sdlc map check`. Fix proved defects or mark claims `Unverified` with a `Settle:` command. Report counts including zero.

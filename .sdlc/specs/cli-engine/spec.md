@@ -87,6 +87,8 @@ See `.sdlc/requirements/entity-dictionary.md` — Specs, Requirements, Findings,
 | UT-014 | REQ-002 | `case_shape_limits_apply_with_no_config_and_say_so` | project with no `.sdlc/config.json` and one oversized source file | `file-length` warning, `no-config` INFO, exit 1 under `--strict` and 0 without it |
 | UT-015 | REQ-003 | `case_house_style_rules_stay_opt_in` | project with no `.sdlc/config.json` | shape measured; `naming` and `decl-order` silent until a config enables them |
 | UT-016 | REQ-002 | `case_animation_and_model_files_are_not_measured` | `.vrma` and `.glb` files over the limit | no `file-length` finding for either |
+| UT-017 | REQ-009 | `case_an_agent_that_stays_silent_is_stopped_at_its_idle_budget`, `case_a_stopped_agent_takes_its_children_with_it` | stub `agy` that sleeps silently; one that spawns a grandchild | exit 124 with `provenance: timeout` at the budget; the grandchild cannot write after the kill |
+| UT-018 | REQ-009 | `case_an_agent_that_keeps_printing_outlives_its_idle_budget`, `case_the_idle_budget_is_read_from_the_environment` | stub `agy` printing every 0.3s against a 1s budget; `SDLC_AGENT_IDLE_TIMEOUT` set, unset, and unusable | the slow run finishes with exit 0 and its full output; the budget honours the variable and falls back to the default |
 
 ### Integration Tests
 | ID | Req | Test Name | Setup | Assertion |
