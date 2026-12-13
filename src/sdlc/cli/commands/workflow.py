@@ -15,14 +15,26 @@ from sdlc.workflow.review import run_review_workflow
 
 def add_implement_parser(sub: argparse._SubParsersAction) -> None:
     """Register `sdlc implement`."""
-    p = sub.add_parser("implement", help="Run bounded implementation loop with .sdlc/ guard.")
+    p = sub.add_parser(
+        "implement", help="Run bounded implementation loop with .sdlc/ guard."
+    )
     p.add_argument("slug", help="Feature slug.")
     p.add_argument("--root", default=".", help="Project root directory.")
-    p.add_argument("--runner", default=None, help="Runner: auto, zrb, claude, codex, agy.")
-    p.add_argument("--plan-only", action="store_true", help="Print assembled prompt only.")
-    p.add_argument("--allow-nested", action="store_true", help="Allow nested agent spawn.")
-    p.add_argument("--no-tests", action="store_true", help="Skip configured shell test gates.")
-    p.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
+    p.add_argument(
+        "--runner", default=None, help="Runner: auto, zrb, claude, codex, agy."
+    )
+    p.add_argument(
+        "--plan-only", action="store_true", help="Print assembled prompt only."
+    )
+    p.add_argument(
+        "--allow-nested", action="store_true", help="Allow nested agent spawn."
+    )
+    p.add_argument(
+        "--no-tests", action="store_true", help="Skip configured shell test gates."
+    )
+    p.add_argument(
+        "--json", action="store_true", dest="as_json", help="Emit JSON output."
+    )
     p.set_defaults(handler=handle_implement)
 
 
@@ -39,7 +51,10 @@ def handle_implement(args: argparse.Namespace) -> int:
     if args.as_json:
         print(format_json_payload(result.to_dict()))
     else:
-        print("implement %s: %s (attempts=%d)" % (result.slug, result.message, result.attempts))
+        print(
+            "implement %s: %s (attempts=%d)"
+            % (result.slug, result.message, result.attempts)
+        )
         if result.prompt and args.plan_only:
             print("\n" + result.prompt)
     return result.exit_code
@@ -47,14 +62,26 @@ def handle_implement(args: argparse.Namespace) -> int:
 
 def add_review_parser(sub: argparse._SubParsersAction) -> None:
     """Register `sdlc review`."""
-    p = sub.add_parser("review", help="Run deterministic checks + fresh isolated review.")
+    p = sub.add_parser(
+        "review", help="Run deterministic checks + fresh isolated review."
+    )
     p.add_argument("slug", help="Feature slug.")
     p.add_argument("--root", default=".", help="Project root directory.")
-    p.add_argument("--runner", default=None, help="Runner: auto, zrb, claude, codex, agy.")
-    p.add_argument("--deterministic-only", action="store_true", help="Skip LLM judgement pass.")
-    p.add_argument("--no-tests", action="store_true", help="Skip configured shell test gates.")
-    p.add_argument("--no-write", action="store_true", help="Do not write review report file.")
-    p.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
+    p.add_argument(
+        "--runner", default=None, help="Runner: auto, zrb, claude, codex, agy."
+    )
+    p.add_argument(
+        "--deterministic-only", action="store_true", help="Skip LLM judgement pass."
+    )
+    p.add_argument(
+        "--no-tests", action="store_true", help="Skip configured shell test gates."
+    )
+    p.add_argument(
+        "--no-write", action="store_true", help="Do not write review report file."
+    )
+    p.add_argument(
+        "--json", action="store_true", dest="as_json", help="Emit JSON output."
+    )
     p.set_defaults(handler=handle_review)
 
 
@@ -73,6 +100,11 @@ def handle_review(args: argparse.Namespace) -> int:
     else:
         print(
             "review %s: %s (provenance=%s, report=%s)"
-            % (result.slug, result.verdict, result.provenance, result.report_path or "none")
+            % (
+                result.slug,
+                result.verdict,
+                result.provenance,
+                result.report_path or "none",
+            )
         )
     return result.exit_code

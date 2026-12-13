@@ -11,7 +11,9 @@ from typing import List, Optional, Tuple
 from sdlc.artifacts.symbols.braces import find_block_end
 from sdlc.artifacts.symbols.types import FunctionSymbol, NameSymbol, ParsedFileSymbols
 
-FUNC_RE = re.compile(r"^func\s+(?:\(\s*\w+\s+\*?(\w+)\s*\)\s+)?([A-Za-z_]\w*)\s*\(([^)]*)\)\s*([^{]*)\{")
+FUNC_RE = re.compile(
+    r"^func\s+(?:\(\s*\w+\s+\*?(\w+)\s*\)\s+)?([A-Za-z_]\w*)\s*\(([^)]*)\)\s*([^{]*)\{"
+)
 SINGLE_IMPORT_RE = re.compile(r'^\s*import\s+(?:[A-Za-z_.]\w*\s+)?"([^"]+)"')
 TYPE_RE = re.compile(r"^type\s+([A-Za-z_]\w*)\s+(?:struct|interface)")
 VAR_RE = re.compile(r"^var\s+([A-Za-z_]\w*)")
@@ -66,10 +68,16 @@ def _read_import_line(stripped: str, imports: List[str]) -> Tuple[bool, bool]:
     return True, True
 
 
-def _build_function_symbol(match: Optional[re.Match], lines: List[str], index: int) -> Optional[FunctionSymbol]:
+def _build_function_symbol(
+    match: Optional[re.Match], lines: List[str], index: int
+) -> Optional[FunctionSymbol]:
     if match is None:
         return None
-    receiver, name, returns = match.group(1) or "", match.group(2), match.group(4).strip()
+    receiver, name, returns = (
+        match.group(1) or "",
+        match.group(2),
+        match.group(4).strip(),
+    )
     return FunctionSymbol(
         name=name,
         kind="method" if receiver else "function",

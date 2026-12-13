@@ -77,12 +77,21 @@ SKIP_MARKER_GROUPS = (
     (
         ".js .jsx .mjs .cjs .ts .tsx .vue .svelte",
         (
-            ("describe.skip", r"\b(?:describe|context|suite|it|test|specify)\.(?:skip|todo|failing)\b"),
+            (
+                "describe.skip",
+                r"\b(?:describe|context|suite|it|test|specify)\.(?:skip|todo|failing)\b",
+            ),
             ("describe.skipIf", r"\b(?:describe|it|test)\.(?:skipIf|runIf)\b"),
             ("xit", r"\b(?:xit|xdescribe|xtest|xspecify)[ \t]*\("),
         ),
     ),
-    (".go", (("t.Skip", r"\bt\.Skip(?:f|Now)?\("), ("testing.Short", r"\btesting\.Short\(\)"))),
+    (
+        ".go",
+        (
+            ("t.Skip", r"\bt\.Skip(?:f|Now)?\("),
+            ("testing.Short", r"\btesting\.Short\(\)"),
+        ),
+    ),
     (".java .kt .kts .scala", (("@Disabled", r"@(?:Disabled|Ignore)\b"),)),
     (".cs", (("[Ignore]", r"\[[ \t]*Ignore\b"),)),
     (

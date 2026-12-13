@@ -169,7 +169,9 @@ def _run_implement_attempts(
                 report=last_report,
                 message="Implementation passed all deterministic checks.",
             )
-        feedback = _format_retry_feedback(agent_result.output, touched_sdlc, last_report)
+        feedback = _format_retry_feedback(
+            agent_result.output, touched_sdlc, last_report
+        )
     return ImplementResult(
         slug=slug,
         exit_code=EXIT_ERRORS,
@@ -256,16 +258,19 @@ def _format_retry_feedback(
 ) -> str:
     lines: List[str] = []
     if touched_sdlc:
-        lines.append(
-            "UNAUTHORIZED .sdlc/ EDITS REVERTED: %s" % ", ".join(touched_sdlc)
-        )
+        lines.append("UNAUTHORIZED .sdlc/ EDITS REVERTED: %s" % ", ".join(touched_sdlc))
     for gate in report.command_gates:
         if not gate.is_passing():
-            lines.append("FAILED GATE %s (%s): %s" % (gate.name, gate.command, gate.output[:400]))
+            lines.append(
+                "FAILED GATE %s (%s): %s" % (gate.name, gate.command, gate.output[:400])
+            )
     for finding in report.findings:
         if finding.severity in ("ERROR", "WARNING"):
             loc = " (%s)" % finding.location if finding.location else ""
-            lines.append("%s: %s — %s%s" % (finding.severity, finding.check, finding.message, loc))
+            lines.append(
+                "%s: %s — %s%s"
+                % (finding.severity, finding.check, finding.message, loc)
+            )
     if not lines and agent_output:
         lines.append(agent_output[:500])
     return "\n".join(lines)

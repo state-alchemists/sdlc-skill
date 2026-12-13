@@ -6,6 +6,14 @@ PYTHON="${PYTHON:-python3}"
 
 step() { printf '\n== %s\n' "$*"; }
 
+step "Formatting"
+if command -v black >/dev/null 2>&1; then
+  black --check src evals tests
+else
+  printf 'black is not installed: pipx install black (see AGENTS.md)\n' >&2
+  exit 1
+fi
+
 step "Compile bundled scripts"
 "${PYTHON}" -m compileall -q src evals tests zrb_init.py
 
@@ -18,6 +26,7 @@ step "SDLC CLI checks, workflow, and installed-layout tests"
 "${PYTHON}" tests/test_sdlc_tooling.py
 "${PYTHON}" tests/test_sdlc_scan_scope.py
 "${PYTHON}" tests/test_sdlc_workflow.py
+"${PYTHON}" tests/test_agent_runner.py
 "${PYTHON}" tests/test_sdlc_cli.py
 "${PYTHON}" tests/test_sdlc_garden.py
 "${PYTHON}" tests/test_sdlc_map.py

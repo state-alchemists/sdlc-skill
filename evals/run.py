@@ -47,7 +47,6 @@ VERDICT_RANK = {"SKIP": 0, "PASS": 1, "PARTIAL": 2, "FAIL": 3}
 GOLDEN_DIRECTORY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "golden")
 
 
-
 def main(argv=None):
     """Parse arguments, then list, lint, or grade the selected cases."""
     parser = argparse.ArgumentParser(description="Eval runner for sdlc-* skills.")
@@ -55,7 +54,9 @@ def main(argv=None):
     parser.add_argument("--skill", help="restrict to one skill (e.g. sdlc-spec)")
     parser.add_argument("--case", help="restrict to one case (skill/case-name)")
     parser.add_argument("--actual", help="directory of skill output to grade")
-    parser.add_argument("--judge", action="store_true", help="also grade rubric.json criteria")
+    parser.add_argument(
+        "--judge", action="store_true", help="also grade rubric.json criteria"
+    )
     arguments = parser.parse_args(argv)
 
     cases = get_selected_cases(arguments.skill, arguments.case)
@@ -82,7 +83,6 @@ def main(argv=None):
     except judge.JudgeUnavailable as error:
         print("Judge unavailable: %s" % error)
         return EXIT_UNAVAILABLE
-
 
 
 def get_selected_cases(skill_filter, case_filter):

@@ -55,7 +55,9 @@ def case_pyproject_declares_optional_ast_extra_without_core_deps():
     pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert "dependencies = []" in pyproject, pyproject
     assert "[project.optional-dependencies]" in pyproject, pyproject
-    assert "tree-sitter" in pyproject and "tree-sitter-language-pack" in pyproject, pyproject
+    assert (
+        "tree-sitter" in pyproject and "tree-sitter-language-pack" in pyproject
+    ), pyproject
 
 
 def case_dispatch_prefers_treesitter_and_falls_back_when_absent():
@@ -78,13 +80,20 @@ def case_dispatch_prefers_treesitter_and_falls_back_when_absent():
 
         tree = _build_ts_tree(source)
         ast_parsed = parse_file_symbols(
-            ts_path, parser_loader=lambda grammar: _FakeParser(tree) if grammar == "typescript" else None
+            ts_path,
+            parser_loader=lambda grammar: (
+                _FakeParser(tree) if grammar == "typescript" else None
+            ),
         )
         assert ast_parsed.language == "js_ts"
         assert ast_parsed.parser_backend == "treesitter"
         assert len(ast_parsed.functions) == 1
         func = ast_parsed.functions[0]
-        assert (func.name, func.is_public, func.returns_bool) == ("isInvoiceValid", True, True)
+        assert (func.name, func.is_public, func.returns_bool) == (
+            "isInvoiceValid",
+            True,
+            True,
+        )
         assert (func.start_line, func.end_line) == (1, 5)
         assert func.calls == ("checkState",)
 
@@ -113,7 +122,9 @@ def case_treesitter_extractor_handles_multiline_ts_go_rust_and_java_nodes():
         True,
         True,
     )
-    assert any(item.name == "ctx" and item.kind == "parameter" for item in go_parsed.names)
+    assert any(
+        item.name == "ctx" and item.kind == "parameter" for item in go_parsed.names
+    )
 
     rust_source = "use crate::auth;\npub fn is_valid(token: &str) -> bool { true }\n"
     rust_tree = _build_rust_tree(rust_source)
@@ -128,25 +139,34 @@ def case_treesitter_extractor_handles_multiline_ts_go_rust_and_java_nodes():
     java_source = "class OrderService {\n  public boolean isPaid(String orderId) { return true; }\n}\n"
     java_tree = _build_java_tree(java_source)
     java_parsed = parse_treesitter_symbols(
-        Path("OrderService.java"), java_source, parser_loader=lambda _: _FakeParser(java_tree)
+        Path("OrderService.java"),
+        java_source,
+        parser_loader=lambda _: _FakeParser(java_tree),
     )
     assert java_parsed is not None
     assert java_parsed.functions[0].owner == "OrderService"
     assert java_parsed.functions[0].is_public is True
     assert java_parsed.functions[0].returns_bool is True
-    assert any(item.name == "OrderService" and item.kind == "class" for item in java_parsed.names)
+    assert any(
+        item.name == "OrderService" and item.kind == "class"
+        for item in java_parsed.names
+    )
 
 
 def case_check_emits_ast_backend_info_only_when_heuristics_run():
     """Whole-project check emits one `ast-backend` INFO for non-Python heuristic runs only."""
     with tempfile.TemporaryDirectory() as tmp:
         py_root = Path(tmp) / "py_only"
-        _seed_minimal_project(py_root, shape_config={"enabled": True, "max_function_lines": 50})
+        _seed_minimal_project(
+            py_root, shape_config={"enabled": True, "max_function_lines": 50}
+        )
         py_report = run_checks(py_root, with_map_checkers=False)
         assert not any(f.check == "ast-backend" for f in py_report.findings)
 
         ts_root = Path(tmp) / "with_ts"
-        _seed_minimal_project(ts_root, shape_config={"enabled": True, "max_function_lines": 50})
+        _seed_minimal_project(
+            ts_root, shape_config={"enabled": True, "max_function_lines": 50}
+        )
         (ts_root / "app" / "client.ts").write_text(
             "export function getStatus(): number { return 200; }\n", encoding="utf-8"
         )
@@ -177,10 +197,14 @@ def _build_ts_tree(source: str) -> _FakeTree:
     param_node = _make_span(
         source, "invoiceId: string", "required_parameter", fields={"pattern": param_id}
     )
-    params_node = _make_span(source, "(\n  invoiceId: string,\n)", "formal_parameters", children=[param_node])
+    params_node = _make_span(
+        source, "(\n  invoiceId: string,\n)", "formal_parameters", children=[param_node]
+    )
     ret_node = _make_span(source, ": boolean", "type_annotation")
     callee = _make_span(source, "checkState", "identifier")
-    call = _make_span(source, "checkState(invoiceId)", "call_expression", fields={"function": callee})
+    call = _make_span(
+        source, "checkState(invoiceId)", "call_expression", fields={"function": callee}
+    )
     fn_node = _make_span(
         source,
         "function isInvoiceValid(\n  invoiceId: string,\n): boolean {\n  return checkState(invoiceId);\n}",
@@ -188,18 +212,26 @@ def _build_ts_tree(source: str) -> _FakeTree:
         children=[call],
         fields={"name": name_node, "parameters": params_node, "return_type": ret_node},
     )
-    export_node = _make_span(source, source.strip(), "export_statement", children=[fn_node])
+    export_node = _make_span(
+        source, source.strip(), "export_statement", children=[fn_node]
+    )
     return _FakeTree(_make_span(source, source, "program", children=[export_node]))
 
 
 def _build_go_tree(source: str) -> _FakeTree:
     imp_path = _make_span(source, '"fmt"', "interpreted_string_literal")
-    imp_node = _make_span(source, 'import "fmt"', "import_spec", fields={"path": imp_path})
+    imp_node = _make_span(
+        source, 'import "fmt"', "import_spec", fields={"path": imp_path}
+    )
     recv = _make_span(source, "(s *Store)", "parameter_list")
     name = _make_span(source, "IsReady", "field_identifier")
     ctx_id = _make_span(source, "ctx", "identifier")
-    param = _make_span(source, "ctx Context", "parameter_declaration", fields={"name": ctx_id})
-    params = _make_span(source, "(\n  ctx Context,\n)", "parameter_list", children=[param])
+    param = _make_span(
+        source, "ctx Context", "parameter_declaration", fields={"name": ctx_id}
+    )
+    params = _make_span(
+        source, "(\n  ctx Context,\n)", "parameter_list", children=[param]
+    )
     result = _make_span(source, "bool", "type_identifier")
     method = _make_span(
         source,
@@ -207,7 +239,9 @@ def _build_go_tree(source: str) -> _FakeTree:
         "method_declaration",
         fields={"receiver": recv, "name": name, "parameters": params, "result": result},
     )
-    return _FakeTree(_make_span(source, source, "source_file", children=[imp_node, method]))
+    return _FakeTree(
+        _make_span(source, source, "source_file", children=[imp_node, method])
+    )
 
 
 def _build_rust_tree(source: str) -> _FakeTree:
@@ -222,7 +256,9 @@ def _build_rust_tree(source: str) -> _FakeTree:
         children=[vis],
         fields={"name": name, "return_type": ret},
     )
-    return _FakeTree(_make_span(source, source, "source_file", children=[use_node, fn_node]))
+    return _FakeTree(
+        _make_span(source, source, "source_file", children=[use_node, fn_node])
+    )
 
 
 def _build_java_tree(source: str) -> _FakeTree:

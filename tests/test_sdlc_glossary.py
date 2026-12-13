@@ -48,7 +48,11 @@ def case_glossary_flags_an_avoided_word_and_spares_the_canonical_one():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         _write(root, ".sdlc/requirements/entity-dictionary.md", VOCABULARY)
-        _write(root, "src/app.py", "def createEpic():\n    pass\n\ndef createFeature():\n    pass\n")
+        _write(
+            root,
+            "src/app.py",
+            "def createEpic():\n    pass\n\ndef createFeature():\n    pass\n",
+        )
         config, errors = parse_engine_config({"naming": {"enabled": True}})
         assert not errors
         report = CheckReport()
@@ -85,7 +89,9 @@ def case_glossary_flags_classes_parameters_and_locals():
             {"src/app.py": parse_file_symbols(root / "src/app.py")},
             report,
         )
-        messages = [item.message for item in report.findings if item.check == "naming-glossary"]
+        messages = [
+            item.message for item in report.findings if item.check == "naming-glossary"
+        ]
         assert len(messages) == 3, messages
         assert any("Class 'Epic'" in message for message in messages)
         assert any("Parameter 'epic_id'" in message for message in messages)
@@ -94,9 +100,9 @@ def case_glossary_flags_classes_parameters_and_locals():
 
 def case_dictionary_template_shows_the_vocabulary_table():
     """The template carries the section, so a new project can state its terms."""
-    template = (REPO_ROOT / "src" / "sdlc" / "assets" / "templates" / "entity-dictionary.md").read_text(
-        encoding="utf-8"
-    )
+    template = (
+        REPO_ROOT / "src" / "sdlc" / "assets" / "templates" / "entity-dictionary.md"
+    ).read_text(encoding="utf-8")
     assert "## Vocabulary" in template
     assert "| Use | Not |" in template
 
@@ -125,7 +131,9 @@ def case_glossary_findings_are_ratchetable():
         _write(root, ".sdlc/config.json", json.dumps({"naming": {"enabled": True}}))
         _write(root, ".sdlc/requirements/entity-dictionary.md", VOCABULARY)
         _write(root, "src/app.py", "def createEpic():\n    pass\n")
-        _write(root, ".sdlc/ratchet.json", json.dumps({"counts": {"naming-glossary": 1}}))
+        _write(
+            root, ".sdlc/ratchet.json", json.dumps({"counts": {"naming-glossary": 1}})
+        )
         suppressed = run_checks(root)
         assert not any(item.check == "naming-glossary" for item in suppressed.findings)
 

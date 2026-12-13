@@ -78,7 +78,13 @@ def run_review_workflow(
     report_rel = ""
     if write_report:
         report_rel = _write_review_report(
-            root, slug, verdict, provenance, report, judgement_checks, judgement_findings
+            root,
+            slug,
+            verdict,
+            provenance,
+            report,
+            judgement_checks,
+            judgement_findings,
         )
     exit_code = _map_verdict_to_exit_code(verdict)
     return ReviewResult(
@@ -110,7 +116,12 @@ def compute_review_verdict(
         str(item.get("status", "")).upper() != "PASS" for item in judgement_checks
     )
     is_independent = provenance.startswith("fresh-isolated")
-    if counts["warnings"] > 0 or has_partial or not judgement_checks or not is_independent:
+    if (
+        counts["warnings"] > 0
+        or has_partial
+        or not judgement_checks
+        or not is_independent
+    ):
         return VERDICT_COMMENT
     return VERDICT_APPROVE
 
@@ -180,7 +191,9 @@ def _collect_judgement(
     """Return `(checks, findings, provenance)` from a fresh isolated reviewer."""
     if deterministic_only:
         return [], [], "deterministic-only"
-    active_runner = runner or create_agent_runner(runner_name or engine_config.agent.runner)
+    active_runner = runner or create_agent_runner(
+        runner_name or engine_config.agent.runner
+    )
     agent_result = active_runner.run(
         AgentRequest(
             prompt=build_review_prompt(root, slug, engine_config.docs_root, report),
@@ -198,7 +211,8 @@ def _collect_judgement(
             {
                 "name": "Reviewer Execution",
                 "status": "PARTIAL",
-                "notes": agent_result.output[:300] or "Reviewer returned non-zero exit.",
+                "notes": agent_result.output[:300]
+                or "Reviewer returned non-zero exit.",
             }
         ]
     return checks, findings, agent_result.provenance
@@ -221,7 +235,9 @@ def _write_review_report(
     lines.extend(_render_compliance(judgement_checks))
     lines.extend(_render_findings(judgement_findings))
     lines.extend(["", "## Verdict", "- **%s**" % verdict, ""])
-    (report_dir / ("report-%s.md" % timestamp)).write_text("\n".join(lines), encoding="utf-8")
+    (report_dir / ("report-%s.md" % timestamp)).write_text(
+        "\n".join(lines), encoding="utf-8"
+    )
     return ".sdlc/reviews/%s/report-%s.md" % (slug, timestamp)
 
 
@@ -244,7 +260,12 @@ def _render_evidence(slug: str, provenance: str, report: CheckReport) -> List[st
 
 
 def _render_compliance(judgement_checks: List[Dict[str, str]]) -> List[str]:
-    lines = ["", "## Spec Compliance", "| Check | Status | Notes |", "|-------|--------|-------|"]
+    lines = [
+        "",
+        "## Spec Compliance",
+        "| Check | Status | Notes |",
+        "|-------|--------|-------|",
+    ]
     for item in judgement_checks:
         lines.append(
             "| %s | %s | %s |"

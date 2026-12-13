@@ -45,7 +45,9 @@ def case_shape_limits_apply_with_no_config_and_say_so():
     """A project with no config is measured, not excused: the shipped limits apply and the run says so."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        _seed(root, {"app/big.py": "".join("item_%d = %d\n" % (i, i) for i in range(320))})
+        _seed(
+            root, {"app/big.py": "".join("item_%d = %d\n" % (i, i) for i in range(320))}
+        )
         assert not (root / CONFIG_RELATIVE_PATH).exists()
         report = _check(root)
         lengths = [f for f in report.findings if f.check == "file-length"]
@@ -98,7 +100,9 @@ def case_animation_and_model_files_are_not_measured():
             },
         )
         report = _check(root)
-        assert not [f for f in report.findings if f.check == "file-length"], report.findings
+        assert not [
+            f for f in report.findings if f.check == "file-length"
+        ], report.findings
 
 
 if __name__ == "__main__":

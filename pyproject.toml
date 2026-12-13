@@ -18,6 +18,10 @@ sdlc = "sdlc.cli.app:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.black]
+line-length = 88
+target-version = ["py38"]
 [tool.setuptools.package-data]
 sdlc = [
     "assets/*.md",

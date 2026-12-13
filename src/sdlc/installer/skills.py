@@ -22,7 +22,11 @@ def list_shipped_skills() -> Tuple[Path, ...]:
         return ()
     return tuple(
         sorted(
-            (entry for entry in SKILLS_DIRECTORY.iterdir() if entry.is_dir() and entry.name.startswith("sdlc-")),
+            (
+                entry
+                for entry in SKILLS_DIRECTORY.iterdir()
+                if entry.is_dir() and entry.name.startswith("sdlc-")
+            ),
             key=lambda entry: entry.name,
         )
     )

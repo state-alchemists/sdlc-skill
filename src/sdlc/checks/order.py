@@ -23,7 +23,9 @@ def check_declaration_order(
 ) -> None:
     """Enforce public-above-private and optional caller-above-callee across languages."""
     shape = engine_config.shape
-    if not shape.enabled or not (shape.public_above_private or shape.caller_above_callee):
+    if not shape.enabled or not (
+        shape.public_above_private or shape.caller_above_callee
+    ):
         return
     severity = ERROR if shape.severity == "error" else WARNING
     for rel in source_files:

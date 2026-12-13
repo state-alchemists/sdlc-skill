@@ -58,7 +58,9 @@ IMPORT_TYPES = frozenset(
         "import_header",
     }
 )
-VARIABLE_TYPES = frozenset({"variable_declarator", "var_spec", "let_declaration", "property_declaration"})
+VARIABLE_TYPES = frozenset(
+    {"variable_declarator", "var_spec", "let_declaration", "property_declaration"}
+)
 
 
 def parse_treesitter_symbols(
@@ -117,7 +119,15 @@ def _walk_syntax_node(
     if node_type == "export_statement":
         for child in getattr(node, "children", ()):
             _walk_syntax_node(
-                child, language, grammar, source_bytes, owner, True, functions, names, imports
+                child,
+                language,
+                grammar,
+                source_bytes,
+                owner,
+                True,
+                functions,
+                names,
+                imports,
             )
         return
     if node_type in IMPORT_TYPES:
@@ -127,7 +137,15 @@ def _walk_syntax_node(
         next_owner = _collect_container_node(node, source_bytes, names) or owner
         for child in getattr(node, "children", ()):
             _walk_syntax_node(
-                child, language, grammar, source_bytes, next_owner, False, functions, names, imports
+                child,
+                language,
+                grammar,
+                source_bytes,
+                next_owner,
+                False,
+                functions,
+                names,
+                imports,
             )
         return
     if node_type in FUNCTION_TYPES:
@@ -142,11 +160,21 @@ def _walk_syntax_node(
         return
     for child in getattr(node, "children", ()):
         _walk_syntax_node(
-            child, language, grammar, source_bytes, owner, is_exported, functions, names, imports
+            child,
+            language,
+            grammar,
+            source_bytes,
+            owner,
+            is_exported,
+            functions,
+            names,
+            imports,
         )
 
 
-def _collect_container_node(node: Any, source_bytes: bytes, names: List[NameSymbol]) -> str:
+def _collect_container_node(
+    node: Any, source_bytes: bytes, names: List[NameSymbol]
+) -> str:
     node_type = getattr(node, "type", "")
     if node_type == "impl_item":
         type_child = get_field_child(node, "type")
@@ -198,7 +226,13 @@ def _collect_variable_node(
         if name:
             functions.append(
                 _build_function_symbol(
-                    value_child, name, owner, language, grammar, is_exported, source_bytes
+                    value_child,
+                    name,
+                    owner,
+                    language,
+                    grammar,
+                    is_exported,
+                    source_bytes,
                 )
             )
             names.extend(collect_parameter_names(value_child, source_bytes))

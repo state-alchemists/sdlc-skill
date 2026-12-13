@@ -23,12 +23,18 @@ def add_map_parser(sub: argparse._SubParsersAction) -> None:
     init = map_sub.add_parser("init", help="Install missing .sdlc/map/ assets.")
     init.add_argument("--root", default=".", help="Project root directory.")
     init.add_argument("--dry-run", action="store_true", help="Preview without writing.")
-    init.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
+    init.add_argument(
+        "--json", action="store_true", dest="as_json", help="Emit JSON output."
+    )
     init.set_defaults(handler=handle_map_init)
 
-    check = map_sub.add_parser("check", help="Run the map checkers and their self-test.")
+    check = map_sub.add_parser(
+        "check", help="Run the map checkers and their self-test."
+    )
     check.add_argument("--root", default=".", help="Project root directory.")
-    check.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
+    check.add_argument(
+        "--json", action="store_true", dest="as_json", help="Emit JSON output."
+    )
     check.set_defaults(handler=handle_map_check)
 
 

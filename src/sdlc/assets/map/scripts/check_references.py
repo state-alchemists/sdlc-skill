@@ -115,7 +115,9 @@ def is_path_shaped(token: str) -> bool:
     return "/" in token or bool(FILE_EXTENSION.search(token))
 
 
-def candidates(token: str, page: Path, anchors: tuple[Path, ...] = ()) -> tuple[Path, ...]:
+def candidates(
+    token: str, page: Path, anchors: tuple[Path, ...] = ()
+) -> tuple[Path, ...]:
     """Every place a claim could live, most specific first.
 
     A repository named on the line answers first. A repository that keeps its
@@ -126,7 +128,9 @@ def candidates(token: str, page: Path, anchors: tuple[Path, ...] = ()) -> tuple[
     direct: list[Path] = []
     head, _, rest = path.partition("/")
     if head in REPOS and rest:
-        direct.append(REPOS[head] / rest)  # the path is already rooted at the repository
+        direct.append(
+            REPOS[head] / rest
+        )  # the path is already rooted at the repository
     bases: list[Path] = []
     for anchor in anchors:
         bases.append(anchor)
@@ -156,7 +160,16 @@ def resolve(token: str, page: Path, anchors: tuple[Path, ...] = ()) -> Path | No
     return None
 
 
-SKIP = {".git", "__pycache__", "node_modules", "vendor", ".venv", "dist", "build", ".mypy_cache"}
+SKIP = {
+    ".git",
+    "__pycache__",
+    "node_modules",
+    "vendor",
+    ".venv",
+    "dist",
+    "build",
+    ".mypy_cache",
+}
 _INDEX: dict[Path, list[str]] = {}
 
 
@@ -208,7 +221,9 @@ def main() -> int:
                 token = match.group(1).strip()
                 without_citation = LINE_CITATION.sub("", token)
                 if without_citation != token and is_path_shaped(without_citation):
-                    numbered.append("%s:%d: %s" % (config.relative(page), number, token))
+                    numbered.append(
+                        "%s:%d: %s" % (config.relative(page), number, token)
+                    )
                 token = without_citation
                 if not is_path_shaped(token):
                     continue
@@ -228,9 +243,13 @@ def main() -> int:
                             % (config.relative(page), number, token, real)
                         )
                     else:
-                        missing.append("%s:%d: %s" % (config.relative(page), number, token))
+                        missing.append(
+                            "%s:%d: %s" % (config.relative(page), number, token)
+                        )
                 else:
-                    unanchored.append("%s:%d: %s" % (config.relative(page), number, token))
+                    unanchored.append(
+                        "%s:%d: %s" % (config.relative(page), number, token)
+                    )
 
     for entry in missing:
         print("MISSING " + entry)

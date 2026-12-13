@@ -72,7 +72,8 @@ def parse_semgrep_json(stdout: str) -> List[Dict[str, Any]]:
                 "path": str(item.get("path", "")).replace("\\", "/").lstrip("./"),
                 "line": int(start.get("line", 1) or 1),
                 "rule_id": str(item.get("check_id", "semgrep")),
-                "message": str(extra.get("message", "")).strip() or "Semgrep rule matched.",
+                "message": str(extra.get("message", "")).strip()
+                or "Semgrep rule matched.",
                 "severity": str(extra.get("severity", "WARNING")).upper(),
             }
         )
@@ -112,7 +113,9 @@ def _run_semgrep_scan(
     )
     for item in findings:
         severity = _resolve_finding_severity(config.severity, item["severity"])
-        location = "%s:%d" % (item["path"], item["line"]) if item["path"] else config.config
+        location = (
+            "%s:%d" % (item["path"], item["line"]) if item["path"] else config.config
+        )
         message = "[%s] %s" % (item["rule_id"], item["message"])
         _emit_finding(report, severity, "semgrep", message, location)
     if exit_code not in (0, 1) and not findings:

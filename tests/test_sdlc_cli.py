@@ -82,10 +82,12 @@ def case_installed_layout_scaffolds_with_bundled_assets():
         assert (project / ".sdlc" / "config.json").is_file()
         assert (project / ".sdlc" / "templates" / "spec.md").is_file()
         assert (project / ".sdlc" / "CONVENTIONS.md").is_file()
-        assert not (project / ".sdlc" / "tools").exists(), (
-            "the engine must not be copied into the project"
+        assert not (
+            project / ".sdlc" / "tools"
+        ).exists(), "the engine must not be copied into the project"
+        map_init = _run_sdlc(
+            site, project, "map", "init", "--root", str(project), "--json"
         )
-        map_init = _run_sdlc(site, project, "map", "init", "--root", str(project), "--json")
         assert map_init.returncode == 0, map_init.stdout + map_init.stderr
         assert (project / ".sdlc" / "map" / "MAP.md").is_file()
         assert (project / ".sdlc" / "map" / "scripts" / "run_checkers.py").is_file()
@@ -96,11 +98,15 @@ def case_installed_layout_checks_without_a_project_validator():
     with tempfile.TemporaryDirectory() as tmp:
         site, project = _simulate_installed_package(tmp)
         _run_sdlc(site, project, "init", "--root", str(project))
-        completed = _run_sdlc(site, project, "check", "--root", str(project), "--strict", "--json")
+        completed = _run_sdlc(
+            site, project, "check", "--root", str(project), "--strict", "--json"
+        )
         assert completed.returncode == 0, completed.stdout + completed.stderr
         payload = json.loads(completed.stdout)
         assert any(item["check"] == "no-specs" for item in payload["findings"]), payload
-        validated = _run_sdlc(site, project, "validate", "--root", str(project), "--json")
+        validated = _run_sdlc(
+            site, project, "validate", "--root", str(project), "--json"
+        )
         assert validated.returncode == 0, validated.stdout + validated.stderr
         assert "summary" in json.loads(validated.stdout)
         assert not (project / ".sdlc" / "tools").exists()
@@ -199,12 +205,16 @@ def case_feature_check_honors_ratchet_baseline_and_catches_regression():
             encoding="utf-8",
         )
         assert main(["ratchet", "update", "--root", str(root)]) == 0
-        assert main(["check", "--root", str(root), "--feature", "demo", "--strict"]) == 0
+        assert (
+            main(["check", "--root", str(root), "--feature", "demo", "--strict"]) == 0
+        )
         (root / "app" / "added.py").write_text(
             "\n".join("extra_%d = %d" % (idx, idx) for idx in range(8)) + "\n",
             encoding="utf-8",
         )
-        assert main(["check", "--root", str(root), "--feature", "demo", "--strict"]) == 2
+        assert (
+            main(["check", "--root", str(root), "--feature", "demo", "--strict"]) == 2
+        )
 
 
 def _simulate_installed_package(tmp):

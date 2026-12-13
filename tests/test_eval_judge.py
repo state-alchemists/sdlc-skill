@@ -24,11 +24,13 @@ def case_judged_severity_decides_fail_or_partial():
     judge = load_judge()
     verdicts = {"R1": (False, "spec.md:1 — quoted")}
     verdict, _ = judge.summarize_verdicts(
-        [{"id": "R1", "statement": "The spec cites the brief", "severity": "error"}], verdicts
+        [{"id": "R1", "statement": "The spec cites the brief", "severity": "error"}],
+        verdicts,
     )
     assert verdict == "FAIL", verdict
     verdict, _ = judge.summarize_verdicts(
-        [{"id": "R1", "statement": "The spec cites the brief", "severity": "warning"}], verdicts
+        [{"id": "R1", "statement": "The spec cites the brief", "severity": "warning"}],
+        verdicts,
     )
     assert verdict == "PARTIAL", verdict
 
@@ -57,9 +59,15 @@ def case_malformed_criteria_are_lint_problems():
     for criterion, expected in (
         ({"id": "lower", "statement": "A sentence of criteria"}, "bad id"),
         ({"id": "R1", "statement": "short"}, "statement"),
-        ({"id": "R1", "statement": "A sentence of criteria", "severity": "fatal"}, "severity"),
+        (
+            {"id": "R1", "statement": "A sentence of criteria", "severity": "fatal"},
+            "severity",
+        ),
         ({"id": "R1", "statement": "A sentence of criteria", "files": "a.md"}, "files"),
-        ({"id": "R1", "statement": "A sentence of criteria", "weight": 2}, "unknown key"),
+        (
+            {"id": "R1", "statement": "A sentence of criteria", "weight": 2},
+            "unknown key",
+        ),
     ):
         problems = runner.get_criterion_problems(criterion, 0, set())
         assert any(expected in problem for problem in problems), (criterion, problems)
@@ -72,7 +80,11 @@ def case_judge_without_a_verdict_or_evidence_fails():
     """Silence from the judge is a FAIL, not a pass by omission."""
     judge = load_judge()
     criteria = [
-        {"id": "R1", "statement": "The spec declares a Feature Key", "severity": "error"},
+        {
+            "id": "R1",
+            "statement": "The spec declares a Feature Key",
+            "severity": "error",
+        },
         {"id": "R2", "statement": "The spec cites the brief", "severity": "error"},
     ]
     verdicts = judge.parse_judge_reply(
@@ -97,7 +109,13 @@ def case_judge_without_an_endpoint_exits_two():
     with temporary_directory() as actual, without_judge_environment():
         with contextlib.redirect_stdout(io.StringIO()) as output:
             code = runner.main(
-                ["--case", "sdlc-spec/email-verification", "--actual", actual, "--judge"]
+                [
+                    "--case",
+                    "sdlc-spec/email-verification",
+                    "--actual",
+                    actual,
+                    "--judge",
+                ]
             )
     assert code == 2, code
     assert "SDLC_EVAL_JUDGE_URL" in output.getvalue(), output.getvalue()
@@ -109,7 +127,11 @@ def case_prompt_carries_the_case_and_the_output():
     with temporary_directory() as case_directory, temporary_directory() as actual:
         write_text(case_directory, "input.md", "Add email verification to signup")
         write_text(case_directory, "rubric.md", "Every REQ cites an AC")
-        write_text(actual, os.path.join(".sdlc", "specs", "x", "spec.md"), "REQ-001 (AC-001): SHALL")
+        write_text(
+            actual,
+            os.path.join(".sdlc", "specs", "x", "spec.md"),
+            "REQ-001 (AC-001): SHALL",
+        )
         prompt = judge.build_case_prompt(
             case_directory, actual, [{"id": "R1", "statement": "Every REQ cites an AC"}]
         )

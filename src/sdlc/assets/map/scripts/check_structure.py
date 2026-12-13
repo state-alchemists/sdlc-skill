@@ -60,7 +60,9 @@ def visible(path: Path) -> list[tuple[int, str]]:
     """
     kept: list[tuple[int, str]] = []
     fenced = False
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+    for number, line in enumerate(
+        path.read_text(encoding="utf-8").splitlines(), start=1
+    ):
         if FENCE.match(line):
             fenced = not fenced
             continue
@@ -148,7 +150,9 @@ def check_shape(problem) -> None:
             line[3:].strip() for _, line in visible(page) if line.startswith("## ")
         )
         if found != SECTIONS:
-            problem(f"SHAPE {name}: expected {', '.join(SECTIONS)}; found {', '.join(found) or 'none'}")
+            problem(
+                f"SHAPE {name}: expected {', '.join(SECTIONS)}; found {', '.join(found) or 'none'}"
+            )
 
 
 def check_generated(problem) -> None:
@@ -160,7 +164,9 @@ def check_generated(problem) -> None:
     """
     script = Path(__file__).resolve().parent / "collect_unknowns.py"
     if not script.is_file():
-        problem(f"NO GENERATOR {script.name} is missing, so the register cannot be checked")
+        problem(
+            f"NO GENERATOR {script.name} is missing, so the register cannot be checked"
+        )
         return
     result = subprocess.run(
         [sys.executable, str(script), "--check"], capture_output=True, text=True
@@ -169,13 +175,17 @@ def check_generated(problem) -> None:
         if line.startswith("STALE"):
             problem(line)
     if result.returncode != 0 and not result.stdout.strip():
-        problem(f"STALE {config.get('unknowns')} — the generator failed: {result.stderr.strip()[:120]}")
+        problem(
+            f"STALE {config.get('unknowns')} — the generator failed: {result.stderr.strip()[:120]}"
+        )
 
 
 def check_roots(problem) -> None:
     """A configured page root that is not there, so nothing was actually checked."""
     for path in config.missing_roots():
-        problem(f"MISSING ROOT {relative(path)} — map.json names a page root with no directory")
+        problem(
+            f"MISSING ROOT {relative(path)} — map.json names a page root with no directory"
+        )
 
 
 def main() -> int:

@@ -33,7 +33,8 @@ def check_document_sizes(
         if reason is not None:
             report.add_info(
                 "shape-exempt",
-                "doc-length suppressed (%d > %d lines): %s" % (line_count, limit, reason),
+                "doc-length suppressed (%d > %d lines): %s"
+                % (line_count, limit, reason),
                 relative,
             )
             continue
@@ -47,7 +48,9 @@ def check_document_sizes(
 
 
 def _collect_document_paths(root: Path, docs_root: str) -> List[str]:
-    candidates: List[Path] = [root / name for name in ROOT_DOCS if (root / name).is_file()]
+    candidates: List[Path] = [
+        root / name for name in ROOT_DOCS if (root / name).is_file()
+    ]
     for folder in (
         root / ".sdlc" / "specs",
         root / ".sdlc" / "requirements",

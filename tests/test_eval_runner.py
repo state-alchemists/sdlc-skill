@@ -179,7 +179,9 @@ def write_complete_case(case_directory):
     for name in ("input.md", "rubric.md"):
         open(os.path.join(case_directory, name), "w").close()
     with open(os.path.join(case_directory, "rubric.json"), "w") as file_handle:
-        json.dump({"criteria": [{"id": "R1", "statement": "The output exists"}]}, file_handle)
+        json.dump(
+            {"criteria": [{"id": "R1", "statement": "The output exists"}]}, file_handle
+        )
 
 
 def write_checks(case_directory, checks):

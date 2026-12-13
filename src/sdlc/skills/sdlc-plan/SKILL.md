@@ -1,12 +1,12 @@
 ---
 name: sdlc-plan
-description: "Elicit requirements and architecture: problem brief (US/AC/NFR), entity dictionary, ADRs, and architecture.md. Single-writer; merges on re-run."
+description: "Use when requirements and architecture for a feature set are still unwritten. Elicits the problem brief (US/AC/NFR), entity dictionary, ADRs, and architecture.md. Single-writer; merges on re-run."
 disable-model-invocation: true
 user-invocable: true
 ---
 # Skill: sdlc-plan
 
-Read `.sdlc/CONVENTIONS.md`, `.sdlc/rules.md`, `{docs_root}/{product,tech}.md`, and any existing `.sdlc/requirements/*` or `{docs_root}/adr/ADR-*.md`. Fill from `.sdlc/templates/`. Missing `.sdlc/templates/`? Stop and recommend `/sdlc-init`. On legacy paths, read in place and route to `/sdlc-adopt`.
+Read `.sdlc/CONVENTIONS.md`, `.sdlc/rules.md`, `{docs_root}/{product,tech}.md`, and any existing `.sdlc/requirements/*` or `{docs_root}/adr/ADR-*.md`. Fill from `.sdlc/templates/`; when the project has no copy, `sdlc show templates/<name>.md` prints the shipped one. On legacy paths, read in place and route to `/sdlc-adopt`.
 
 ## Workflow
 

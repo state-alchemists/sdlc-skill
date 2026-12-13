@@ -114,8 +114,13 @@ def collect_called_names(node: Any, source_bytes: bytes) -> Tuple[str, ...]:
     while stack:
         current = stack.pop()
         if getattr(current, "type", "") in CALL_NODE_TYPES:
-            callee = get_field_child(current, "function") or get_field_child(current, "name")
-            if callee is not None and getattr(callee, "type", "") in IDENTIFIER_NODE_TYPES:
+            callee = get_field_child(current, "function") or get_field_child(
+                current, "name"
+            )
+            if (
+                callee is not None
+                and getattr(callee, "type", "") in IDENTIFIER_NODE_TYPES
+            ):
                 callee_name = get_node_text(callee, source_bytes).strip()
                 if callee_name and callee_name not in called:
                     called.append(callee_name)
@@ -148,7 +153,11 @@ def collect_parameter_names(node: Any, source_bytes: bytes) -> List[NameSymbol]:
 def strip_quotes(text: str) -> str:
     """Remove surrounding single, double, or backtick quotes."""
     cleaned = text.strip()
-    if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in ("'", '"', "`"):
+    if (
+        len(cleaned) >= 2
+        and cleaned[0] == cleaned[-1]
+        and cleaned[0] in ("'", '"', "`")
+    ):
         return cleaned[1:-1]
     return cleaned
 
@@ -157,7 +166,12 @@ def _get_modifier_tokens(node: Any, source_bytes: bytes) -> set:
     tokens = set()
     for child in getattr(node, "children", ()):
         child_type = getattr(child, "type", "")
-        if "modifier" in child_type or child_type in ("accessibility_modifier", "public", "private", "protected"):
+        if "modifier" in child_type or child_type in (
+            "accessibility_modifier",
+            "public",
+            "private",
+            "protected",
+        ):
             tokens.update(get_node_text(child, source_bytes).split())
     return tokens
 

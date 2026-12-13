@@ -40,7 +40,9 @@ def case_a_file_with_a_nul_byte_is_skipped_not_fatal():
     """`ast.parse` raises ValueError on a NUL byte; the gate must still return a documented exit code."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        _seed_minimal_project(root, shape_config={"enabled": True, "max_function_lines": 500})
+        _seed_minimal_project(
+            root, shape_config={"enabled": True, "max_function_lines": 500}
+        )
         (root / "binary.py").write_bytes(b"def f():\n    pass\n\x00\n")
         report = run_checks(root, with_map_checkers=False)
         assert report.get_exit_code(strict=True) == EXIT_CLEAN, report.findings

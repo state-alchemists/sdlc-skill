@@ -15,7 +15,12 @@ from pathlib import Path
 
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = REPOSITORY_ROOT / "src" / "sdlc" / "assets" / "map" / "scripts"
-CHECKERS = ("check_references.py", "check_symbols.py", "check_structure.py", "collect_unknowns.py")
+CHECKERS = (
+    "check_references.py",
+    "check_symbols.py",
+    "check_structure.py",
+    "collect_unknowns.py",
+)
 GENERATOR = "collect_unknowns.py"
 
 FRONT = """# Demo
@@ -28,7 +33,7 @@ SOURCE = """def load_config(path):
 """
 
 # A project's own checker: it reads the tree, keeps a plant, and passes.
-PASSING_CHECKER = '''#!/usr/bin/env python3
+PASSING_CHECKER = """#!/usr/bin/env python3
 import sys
 
 if "--self-test" in sys.argv[1:]:
@@ -36,7 +41,7 @@ if "--self-test" in sys.argv[1:]:
     sys.exit(0)
 print("0 problems")
 sys.exit(0)
-'''
+"""
 
 PAGE = """# Thing
 
@@ -72,6 +77,7 @@ flowchart LR
 - **Nobody has tried a read-only mount.** Settle: run the suite against one.
 """
 
+
 def build_project(settings=None) -> Path:
     """A project that shares no folder name with this repository."""
     project = Path(tempfile.mkdtemp(prefix="sdlc-map-"))
@@ -81,7 +87,9 @@ def build_project(settings=None) -> Path:
         ignore=shutil.ignore_patterns("__pycache__"),
     )
     if settings is not None:
-        (project / ".sdlc" / "map" / "map.json").write_text(json.dumps(settings), encoding="utf-8")
+        (project / ".sdlc" / "map" / "map.json").write_text(
+            json.dumps(settings), encoding="utf-8"
+        )
     (project / "README.md").write_text(FRONT, encoding="utf-8")
     (project / "src").mkdir()
     (project / "src" / "app.py").write_text(SOURCE, encoding="utf-8")
@@ -94,7 +102,8 @@ def build_project(settings=None) -> Path:
 def run(project: Path, script: str, *arguments: str):
     """Run one checker inside the project, and return (exit code, its output)."""
     result = subprocess.run(
-        [sys.executable, str(project / ".sdlc" / "map" / "scripts" / script)] + list(arguments),
+        [sys.executable, str(project / ".sdlc" / "map" / "scripts" / script)]
+        + list(arguments),
         cwd=str(project),
         capture_output=True,
         text=True,

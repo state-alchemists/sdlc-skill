@@ -23,6 +23,7 @@ from sdlc.traceability.files import (
 )
 from sdlc.traceability.patterns import ANCHORED_TAG_PATTERNS_BY_KIND, TAG_TOKEN_PATTERN
 
+
 def collect_traceability_tags(root, config, report, excluded_patterns=()):
     """Walk the project, returning every traceability tag found in a comment.
 

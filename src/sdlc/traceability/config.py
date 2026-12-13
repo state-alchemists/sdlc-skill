@@ -29,6 +29,7 @@ from sdlc.traceability.patterns import (
     UNAMBIGUOUS_LEGACY_STEERING_NAMES,
 )
 
+
 def load_config(root, report):
     """Return the project configuration, merged over the built-in defaults.
 

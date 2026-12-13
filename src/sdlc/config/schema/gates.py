@@ -62,11 +62,19 @@ def _parse_semgrep_gate(section: Any, errors: List[str]) -> SemgrepGateConfig:
     return SemgrepGateConfig(
         enabled=_parse_semgrep_enabled(section.get("enabled", "auto"), errors),
         config=config_path,
-        run_tests=is_option_enabled(section, "gates.semgrep", "run_tests", True, errors),
-        severity=_parse_gate_severity(
-            section.get("severity", "auto"), "gates.semgrep", GATE_SEVERITIES, "auto", errors
+        run_tests=is_option_enabled(
+            section, "gates.semgrep", "run_tests", True, errors
         ),
-        extra_args=_parse_extra_args(section.get("extra_args", ()), "gates.semgrep", errors),
+        severity=_parse_gate_severity(
+            section.get("severity", "auto"),
+            "gates.semgrep",
+            GATE_SEVERITIES,
+            "auto",
+            errors,
+        ),
+        extra_args=_parse_extra_args(
+            section.get("extra_args", ()), "gates.semgrep", errors
+        ),
     )
 
 
@@ -91,7 +99,9 @@ def _parse_lizard_gate(section: Any, errors: List[str]) -> LizardGateConfig:
             "warning",
             errors,
         ),
-        extra_args=_parse_extra_args(section.get("extra_args", ()), "gates.lizard", errors),
+        extra_args=_parse_extra_args(
+            section.get("extra_args", ()), "gates.lizard", errors
+        ),
     )
 
 
@@ -115,10 +125,14 @@ def _parse_gate_severity(
     return default
 
 
-def _parse_extra_args(value: Any, section_name: str, errors: List[str]) -> Tuple[str, ...]:
+def _parse_extra_args(
+    value: Any, section_name: str, errors: List[str]
+) -> Tuple[str, ...]:
     if not value:
         return ()
-    if isinstance(value, (list, tuple)) and all(isinstance(item, str) for item in value):
+    if isinstance(value, (list, tuple)) and all(
+        isinstance(item, str) for item in value
+    ):
         return tuple(value)
     errors.append("%s.extra_args must be a list of strings." % section_name)
     return ()

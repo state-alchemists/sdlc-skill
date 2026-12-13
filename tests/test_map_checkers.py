@@ -23,7 +23,16 @@ import sys
 from pathlib import Path
 
 from harness import run_cases
-from map_fixtures import CHECKERS, GENERATOR, PAGE, PASSING_CHECKER, SCRIPTS, build_project, run
+from map_fixtures import (
+    CHECKERS,
+    GENERATOR,
+    PAGE,
+    PASSING_CHECKER,
+    SCRIPTS,
+    build_project,
+    run,
+)
+
 
 # --------------------------------------------------------------------------
 # Cases
@@ -47,7 +56,9 @@ def case_the_register_is_filed_under_the_projects_own_folders():
     code, output = run(project, GENERATOR)
     assert code == 0, output
     register = project / ".sdlc" / "map" / "unknowns"
-    assert (register / "systems.md").is_file(), sorted(p.name for p in register.glob("*.md"))
+    assert (register / "systems.md").is_file(), sorted(
+        p.name for p in register.glob("*.md")
+    )
     text = (register / "systems.md").read_text(encoding="utf-8")
     assert "Nobody has tried a read-only mount" in text
     assert "](../pages/systems/thing.md)" in text, text
@@ -104,7 +115,9 @@ def case_a_broken_link_and_a_stale_register_are_reported():
     assert run(project, GENERATOR)[0] == 0
     front = project / "README.md"
     front.write_text(
-        front.read_text(encoding="utf-8").replace(".sdlc/map/pages/systems/thing.md", ".sdlc/map/pages/oops.md"),
+        front.read_text(encoding="utf-8").replace(
+            ".sdlc/map/pages/systems/thing.md", ".sdlc/map/pages/oops.md"
+        ),
         encoding="utf-8",
     )
     page = project / ".sdlc" / "map" / "pages" / "systems" / "thing.md"
@@ -132,7 +145,14 @@ def case_a_page_root_that_is_absent_is_reported_instead_of_passing_clean():
 def case_the_checkers_name_no_folder_of_this_repository():
     """The pin. Every one of these tokens was in the shipped copies, and each
     made the gate wrong for a project that does not have that folder."""
-    forbidden = ("lcicd", "soda/", "bsim", "delivery-atlas", "reference/unknowns", "platform-ci")
+    forbidden = (
+        "lcicd",
+        "soda/",
+        "bsim",
+        "delivery-atlas",
+        "reference/unknowns",
+        "platform-ci",
+    )
     offenders = []
     for checker in CHECKERS + ("map_config.py", "run_checkers.py"):
         text = (SCRIPTS / checker).read_text(encoding="utf-8")

@@ -21,6 +21,7 @@ from sdlc.traceability.patterns import (
     VAGUE_TERM_PATTERN,
 )
 
+
 def check_ears_syntax(requirement_texts, location, report):
     """ears — every requirement uses canonical EARS with an uppercase SHALL.
 
@@ -90,16 +91,16 @@ def _get_ears_keyword_problem(requirement_id, text):
     """Return the message for a wrong or missing SHALL, or None when it is sound."""
     deprecated_hint = get_deprecated_ears_hint(text)
     if deprecated_hint:
-        return "%s uses deprecated EARS dialect (%s)." % (requirement_id, deprecated_hint)
+        return "%s uses deprecated EARS dialect (%s)." % (
+            requirement_id,
+            deprecated_hint,
+        )
     lowercase_keyword = LOWERCASE_EARS_KEYWORD_PATTERN.match(text)
     if lowercase_keyword:
-        return (
-            "%s opens with lowercase '%s' — EARS keywords are uppercase (%s)."
-            % (
-                requirement_id,
-                lowercase_keyword.group(1),
-                lowercase_keyword.group(1).upper(),
-            )
+        return "%s opens with lowercase '%s' — EARS keywords are uppercase (%s)." % (
+            requirement_id,
+            lowercase_keyword.group(1),
+            lowercase_keyword.group(1).upper(),
         )
     if not SHALL_PATTERN.search(text):
         if LOWERCASE_SHALL_PATTERN.search(text):

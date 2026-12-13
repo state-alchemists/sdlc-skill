@@ -76,7 +76,9 @@ def case_map_check_runs_both_gates_and_reports_the_worst_exit():
         empty = root / "empty"
         empty.mkdir()
         errors = io.StringIO()
-        with contextlib.redirect_stderr(errors), contextlib.redirect_stdout(io.StringIO()):
+        with contextlib.redirect_stderr(errors), contextlib.redirect_stdout(
+            io.StringIO()
+        ):
             code = main(["map", "check", "--root", str(empty)])
         assert code == 2
         assert "sdlc map init" in errors.getvalue()
@@ -107,9 +109,7 @@ def case_installed_scripts_write_the_register_under_sdlc_map():
             "%s/pages/systems/thing.md" % MAP,
             "# Thing\n\n## Unverified\n\n- **Nobody ran it.** Settle: run the suite.\n",
         )
-        completed = _run(
-            root, str(root / MAP / "scripts" / "collect_unknowns.py")
-        )
+        completed = _run(root, str(root / MAP / "scripts" / "collect_unknowns.py"))
         assert completed.returncode == 0, completed.stdout + completed.stderr
         assert (root / MAP / "unknowns" / "README.md").is_file()
 

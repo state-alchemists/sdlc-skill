@@ -31,9 +31,9 @@ def case_a_skipped_test_still_carries_its_covers_and_says_so():
         "pytestmark = pytest.mark.skip(reason='later')\n",  # skipped-cover-ok
     )
     assert has_finding(findings, check="skipped-cover", message="line 3"), findings
-    assert has_finding(findings, check="skipped-cover", message="REQ-001"), (
-        "the skipped-cover finding does not name the requirement the file covers"
-    )
+    assert has_finding(
+        findings, check="skipped-cover", message="REQ-001"
+    ), "the skipped-cover finding does not name the requirement the file covers"
     assert not has_finding(findings, check="trace-test"), (
         "a skipped test stopped counting as coverage — the finding is a warning, "
         "and turning it into a second failed build is not what was asked for"

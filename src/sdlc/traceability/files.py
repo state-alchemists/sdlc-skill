@@ -24,6 +24,7 @@ from sdlc.traceability.patterns import (
     SKIP_MARKER_ESCAPE,
 )
 
+
 def get_file_role(relative_path, config):
     """Classify a scanned file as source, test, or never-scanned.
 

@@ -12,7 +12,9 @@ from typing import List, Optional, Tuple
 from sdlc.checks.traceability import TraceabilityContext
 
 
-def collect_project_files(root: Path, context: TraceabilityContext) -> List[Tuple[str, str]]:
+def collect_project_files(
+    root: Path, context: TraceabilityContext
+) -> List[Tuple[str, str]]:
     """Return `(relative_path, role)` for every non-skipped source or test file."""
     validator = context.validator_module
     if validator is None:
@@ -24,7 +26,9 @@ def collect_project_files(root: Path, context: TraceabilityContext) -> List[Tupl
     unowned = config["layout"]["generated_globs"] + config["layout"]["vendored_globs"]
     results: List[Tuple[str, str]] = []
     for directory, subdirectories, filenames in os.walk(str(root)):
-        subdirectories[:] = sorted(name for name in subdirectories if name not in skip_directories)
+        subdirectories[:] = sorted(
+            name for name in subdirectories if name not in skip_directories
+        )
         for filename in sorted(filenames):
             if os.path.splitext(filename)[1].lower() in validator.SKIPPED_EXTENSIONS:
                 continue

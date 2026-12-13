@@ -12,6 +12,7 @@ from sdlc.traceability.ears import check_ears_syntax
 from sdlc.traceability.patterns import FEATURE_KEY_TOKEN_PATTERN, TEST_ID_PATTERN
 from sdlc.traceability.spec_parse import find_first_existing_path, parse_spec
 
+
 def check_spec_hygiene(
     root, spec_paths_by_slug, report, reported_slugs=None, config=None
 ):

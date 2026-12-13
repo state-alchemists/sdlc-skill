@@ -31,6 +31,7 @@ from sdlc.traceability.tags import (
     get_valid_tag_targets,
 )
 
+
 def main(argv=None):
     """Parse arguments, validate the project, emit the report, return an exit code."""
     parser = argparse.ArgumentParser(

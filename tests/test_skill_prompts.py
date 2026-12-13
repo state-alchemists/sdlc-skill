@@ -54,7 +54,9 @@ def case_no_skill_still_says_generated_from_spec():
 
 def case_every_transition_is_an_action_block():
     """Every skill references `Session handoff` and avoids prose `To continue:`."""
-    assert "Session handoff" in read_text(os.path.join(ASSETS_DIRECTORY, "CONVENTIONS.md"))
+    assert "Session handoff" in read_text(
+        os.path.join(ASSETS_DIRECTORY, "CONVENTIONS.md")
+    )
     offenders = []
     for skill_name, path in get_skill_paths():
         text = read_text(path)
@@ -85,28 +87,46 @@ def case_adopt_is_the_last_command_of_the_legacy_journey():
     for block in blocks:
         assert "/sdlc-init" not in block
     branch = [
-        line for line in init_text.splitlines() if line.lstrip().startswith("- **Legacy layout confirmed**")
+        line
+        for line in init_text.splitlines()
+        if line.lstrip().startswith("- **Legacy layout confirmed**")
     ]
     assert len(branch) == 1 and "parallel tree" in branch[0]
     assert "already under `.sdlc/`" in init_text.split("## Phase 2")[0]
     assert "Mode A tail" in adopt_text and ".sdlc/rules.md" in adopt_text
     assert "Phase 3b" in adopt_text and "Phase 5" in adopt_text
     assert "rules.md" in adopt_text.split("---")[1]
-    for label, text in (("sdlc-adopt", adopt_text), ("README.md", read_text("README.md"))):
-        assert "fills a structure" not in text and "does not create one" not in text, label
+    for label, text in (
+        ("sdlc-adopt", adopt_text),
+        ("README.md", read_text("README.md")),
+    ):
+        assert (
+            "fills a structure" not in text and "does not create one" not in text
+        ), label
 
 
 def case_a_written_checker_is_proved_by_making_it_fail():
     """`sdlc-tend` requires proof by failure, one-per-run cap, and `map.json` listing."""
     text = read_text(get_skill_path("sdlc-tend"))
-    for marker in ("never been seen failing", "Plant the violation", "One per run", "`checkers`", "map.json"):
+    for marker in (
+        "never been seen failing",
+        "Plant the violation",
+        "One per run",
+        "`checkers`",
+        "map.json",
+    ):
         assert marker in text, "sdlc-tend missing: %s" % marker
 
 
 def case_a_generated_checker_carries_its_own_plant():
     """`sdlc-tend` keeps `PLANT` and verifies both directions with `--self-test`."""
     text = read_text(get_skill_path("sdlc-tend"))
-    for marker in ("PLANT", "--self-test", "def violations(root", "Prove both directions"):
+    for marker in (
+        "PLANT",
+        "--self-test",
+        "def violations(root",
+        "Prove both directions",
+    ):
         assert marker in text, "sdlc-tend missing: %s" % marker
 
 
@@ -125,14 +145,18 @@ def case_writing_skills_read_the_annotation_reference():
 def case_templates_ask_for_a_date_not_a_date_format():
     """Templates ask for `{{TODAY}}`, not `{{YYYY-MM-DD}}`."""
     offenders = [
-        name for name, path in get_template_paths() if re.search(r"\{\{YYYY-MM-DD", read_text(path))
+        name
+        for name, path in get_template_paths()
+        if re.search(r"\{\{YYYY-MM-DD", read_text(path))
     ]
     assert not offenders, offenders
 
 
 def case_shipped_config_is_valid_json():
     """Shipped `config.json` parses cleanly with tag-role enforcement enabled."""
-    with open(os.path.join(ASSETS_DIRECTORY, "config.json"), encoding="utf-8") as handle:
+    with open(
+        os.path.join(ASSETS_DIRECTORY, "config.json"), encoding="utf-8"
+    ) as handle:
         config = json.load(handle)
     for section in ("layout", "headings", "comments", "gate", "scan"):
         assert section in config, section
@@ -176,7 +200,15 @@ def case_skill_descriptions_are_quoted_yaml_scalars():
 def case_annotation_covers_every_hazard_that_broke_a_file():
     """`ANNOTATION.md` documents every placement hazard that broke real files."""
     text = read_text(os.path.join(ASSETS_DIRECTORY, "ANNOTATION.md"))
-    for hazard in ("shebang", "PEP 263", "<?php", "prolog", "docstring", "generated", "Makefile"):
+    for hazard in (
+        "shebang",
+        "PEP 263",
+        "<?php",
+        "prolog",
+        "docstring",
+        "generated",
+        "Makefile",
+    ):
         assert hazard in text, hazard
     assert re.search(r"`\.css`|\.css", text) and "not a CSS comment" in text
 
@@ -184,21 +216,35 @@ def case_annotation_covers_every_hazard_that_broke_a_file():
 def case_review_asks_for_independence_confirmation():
     """`sdlc-review` checks independence across all contamination sources."""
     text = read_text(get_skill_path("sdlc-review"))
-    for marker in ("Independence gate", "this session", "/sdlc-implement", "/sdlc-quickfix", "Mode C"):
+    for marker in (
+        "Independence gate",
+        "this session",
+        "/sdlc-implement",
+        "/sdlc-quickfix",
+        "Mode C",
+    ):
         assert marker in text, marker
 
 
 def case_review_caps_verdict_without_fresh_context():
     """Contaminated review caps verdict at COMMENT; template records Review Context."""
     assert "cap the verdict at COMMENT" in read_text(get_skill_path("sdlc-review"))
-    assert "## Review Context" in read_text(os.path.join(TEMPLATES_DIRECTORY, "review-report.md"))
-    assert re.search(r"^## Review independence", read_text(os.path.join(ASSETS_DIRECTORY, "CONVENTIONS.md")), re.M)
+    assert "## Review Context" in read_text(
+        os.path.join(TEMPLATES_DIRECTORY, "review-report.md")
+    )
+    assert re.search(
+        r"^## Review independence",
+        read_text(os.path.join(ASSETS_DIRECTORY, "CONVENTIONS.md")),
+        re.M,
+    )
 
 
 def case_review_handoffs_reference_the_rule():
     """Implement and quickfix skills reference `Review independence`."""
     for skill_name in ("sdlc-implement", "sdlc-quickfix"):
-        assert "Review independence" in read_text(get_skill_path(skill_name)), skill_name
+        assert "Review independence" in read_text(
+            get_skill_path(skill_name)
+        ), skill_name
 
 
 def case_template_diagrams_parse_as_mermaid():
@@ -232,7 +278,10 @@ def case_skills_stay_concise_and_route_to_cli():
         ("sdlc-review", "sdlc review"),
         ("sdlc-quickfix", "sdlc promote"),
     ):
-        assert cmd in read_text(get_skill_path(skill_name)), "%s missing `%s`" % (skill_name, cmd)
+        assert cmd in read_text(get_skill_path(skill_name)), "%s missing `%s`" % (
+            skill_name,
+            cmd,
+        )
 
 
 def get_skill_paths():
@@ -251,7 +300,9 @@ def get_template_paths():
             continue
         for file_name in sorted(os.listdir(directory)):
             if file_name.endswith(".md"):
-                yield "%s/%s" % (skill_name, file_name), os.path.join(directory, file_name)
+                yield "%s/%s" % (skill_name, file_name), os.path.join(
+                    directory, file_name
+                )
 
 
 def get_skill_path(skill_name):
