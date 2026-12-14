@@ -16,7 +16,6 @@ from sdlc.artifacts.symbols.treesitter.nodes import (
     STRING_NODE_TYPES,
     collect_called_names,
     collect_nested_variables,
-    collect_parameter_names,
     compute_node_complexity,
     get_field_child,
     get_node_name,
@@ -24,6 +23,10 @@ from sdlc.artifacts.symbols.treesitter.nodes import (
     is_bool_return_node,
     is_symbol_public,
     strip_quotes,
+)
+from sdlc.artifacts.symbols.treesitter.parameters import (
+    collect_parameter_names,
+    collect_parameters,
 )
 from sdlc.artifacts.symbols.types import FunctionSymbol, NameSymbol, ParsedFileSymbols
 
@@ -283,7 +286,7 @@ def _build_function_symbol(
     cyclomatic, cognitive, max_nesting = compute_node_complexity(
         source_bytes, start_line, end_line
     )
-    params = collect_parameter_names(node, source_bytes)
+    params, bool_params = collect_parameters(node, source_bytes)
     return FunctionSymbol(
         name=name.lstrip("#"),
         kind="method" if owner else "function",
@@ -296,6 +299,7 @@ def _build_function_symbol(
         end_line=end_line,
         calls=collect_called_names(node, source_bytes),
         param_count=len(params),
+        bool_param_count=bool_params,
         cyclomatic=cyclomatic,
         cognitive=cognitive,
         max_nesting=max_nesting,

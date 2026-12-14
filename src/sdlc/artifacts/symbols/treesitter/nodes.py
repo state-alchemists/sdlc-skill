@@ -15,17 +15,6 @@ BOOL_TYPE_PATTERN = re.compile(r"\b(?:bool|boolean)\b", re.IGNORECASE)
 CALL_NODE_TYPES = frozenset(
     {"call_expression", "method_invocation", "invocation_expression"}
 )
-PARAMETER_NODE_TYPES = frozenset(
-    {
-        "formal_parameter",
-        "required_parameter",
-        "optional_parameter",
-        "parameter_declaration",
-        "parameter",
-        "simple_parameter",
-        "spread_parameter",
-    }
-)
 IDENTIFIER_NODE_TYPES = frozenset(
     {
         "identifier",
@@ -129,28 +118,6 @@ def collect_called_names(node: Any, source_bytes: bytes) -> Tuple[str, ...]:
     return tuple(called)
 
 
-def collect_parameter_names(node: Any, source_bytes: bytes) -> List[NameSymbol]:
-    """Extract parameter `NameSymbol`s from a function or method node."""
-    params_node = get_field_child(node, "parameters") or get_field_child(
-        node, "function_value_parameters"
-    )
-    if params_node is None:
-        return []
-    found: List[NameSymbol] = []
-    for child in getattr(params_node, "children", ()):
-        child_type = getattr(child, "type", "")
-        if child_type in IDENTIFIER_NODE_TYPES:
-            candidate = get_node_text(child, source_bytes).strip()
-        elif child_type in PARAMETER_NODE_TYPES:
-            candidate = _get_parameter_identifier(child, source_bytes)
-        else:
-            continue
-        if candidate and candidate not in ("self", "this", "_"):
-            line = getattr(child, "start_point", (0, 0))[0] + 1
-            found.append(NameSymbol(candidate, "parameter", line))
-    return found
-
-
 def collect_nested_variables(
     node: Any,
     source_bytes: bytes,
@@ -209,18 +176,6 @@ def _get_modifier_tokens(node: Any, source_bytes: bytes) -> set:
         ):
             tokens.update(get_node_text(child, source_bytes).split())
     return tokens
-
-
-def _get_parameter_identifier(parameter_node: Any, source_bytes: bytes) -> str:
-    name_child = get_field_child(parameter_node, "name") or get_field_child(
-        parameter_node, "pattern"
-    )
-    if name_child is not None:
-        return get_node_text(name_child, source_bytes).strip().lstrip(".")
-    for child in getattr(parameter_node, "children", ()):
-        if getattr(child, "type", "") in IDENTIFIER_NODE_TYPES:
-            return get_node_text(child, source_bytes).strip()
-    return ""
 
 
 def _has_bool_type_child(node: Any, source_bytes: bytes) -> bool:
