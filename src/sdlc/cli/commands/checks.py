@@ -87,21 +87,6 @@ def add_validate_parser(sub: argparse._SubParsersAction) -> None:
     p.add_argument(
         "--feature", default=None, help="Restrict findings to one feature slug."
     )
-    p.add_argument(
-        "--diff",
-        nargs="?",
-        const="HEAD",
-        default=None,
-        metavar="REF",
-        help="Check only files changed against REF (default: HEAD + untracked).",
-    )
-    p.add_argument(
-        "--paths",
-        action="append",
-        default=[],
-        metavar="PATH_OR_GLOB",
-        help="Restrict findings to matching paths or globs (repeatable).",
-    )
     p.add_argument("--strict", action="store_true", help="Exit 1 on warnings.")
     p.add_argument(
         "--exclude",

@@ -217,6 +217,18 @@ def case_feature_check_honors_ratchet_baseline_and_catches_regression():
         )
 
 
+def case_validate_rejects_unsupported_diff_and_paths_flags():
+    """`sdlc validate` rejects `--diff` and `--paths` instead of silently ignoring them."""
+    for flag_args in (["validate", "--diff", "HEAD"], ["validate", "--paths", "src/"]):
+        stderr = io.StringIO()
+        try:
+            with contextlib.redirect_stderr(stderr):
+                main(flag_args)
+            raise AssertionError("expected SystemExit(2) for %r" % (flag_args,))
+        except SystemExit as exc:
+            assert exc.code == 2, (flag_args, exc.code, stderr.getvalue())
+
+
 def _simulate_installed_package(tmp):
     """Return `(site_dir, project_dir)` for a copy of `src/sdlc` with no repo around it."""
     site = Path(tmp) / "site-packages"
