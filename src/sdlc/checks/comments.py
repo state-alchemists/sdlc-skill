@@ -7,20 +7,24 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import List, Optional, Set, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 from sdlc.checks.finding import CheckReport, ERROR, WARNING
+from sdlc.checks.opinions.comment_scan import (
+    extract_python_comment_lines,
+    find_block_excuse_comments,
+)
 from sdlc.checks.shape import find_shape_exemption
 from sdlc.checks.shape.report import emit
 from sdlc.config.schema import EngineConfig
-from sdlc.traceability.files import is_inside_string_literal
 
-SINGLE_LINE_COMMENT_RE = re.compile(r"^\s*(?:#|//)\s*(.+?)\s*$")
+SINGLE_LINE_COMMENT_RE = re.compile(r"^\s*(?:#|//|--)\s*(.+?)\s*$")
+RUSTDOC_LINE_RE = re.compile(r"^\s*//[/!]")
 EXEMPT_COMMENT_RE = re.compile(
     r"^(?:SPEC:|IMPLEMENTS:|COVERS:|@sdlc(?:-adr)?\b|!|-\*-|coding[:=]|"
     r"noqa\b|type:\s*ignore|pylint:|pyright:|mypy:|ruff:|lazy:|"
     r"eslint-disable|@ts-|nolint|go:generate|go:build|copyright\b|license\b|"
-    r"spdx-license-identifier|pragma:)",
+    r"spdx-license-identifier|pragma:|safety:|fmt:|isort:|black:|cspell:|noinspection)",
     re.IGNORECASE,
 )
 NARRATOR_COMMENT_RE = re.compile(
@@ -32,47 +36,10 @@ NARRATOR_COMMENT_RE = re.compile(
 )
 WORD_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 STOPWORDS = frozenset(
-    {
-        "the",
-        "a",
-        "an",
-        "to",
-        "of",
-        "in",
-        "on",
-        "for",
-        "with",
-        "from",
-        "by",
-        "is",
-        "are",
-        "be",
-        "if",
-        "it",
-        "this",
-        "that",
-        "and",
-        "or",
-        "as",
-        "at",
-        "def",
-        "return",
-        "const",
-        "let",
-        "var",
-        "func",
-        "function",
-        "true",
-        "false",
-        "none",
-        "null",
-        "self",
-        "cls",
-        "new",
-    }
+    "the a an to of in on for with from by is are be if it this that and or as at "
+    "def return const let var func function true false none null self cls new".split()
 )
 MIN_CODE_LINES_FOR_RATIO = 25
-
 EXCUSE_PHRASE_PATTERN = re.compile(
     r"\b(?:for\s+now|temporarily|temporary|workaround|should\s+be\s+fine|"
     r"probably(?:\s+fine)?|in\s+theory)\b",
@@ -87,46 +54,47 @@ def check_over_commenting(
     report: CheckReport,
 ) -> None:
     """Flag restating narrator comments and excessive non-tag comment density."""
-    shape = engine_config.shape
-    if not shape.enabled or (
-        not shape.check_restating_comments and shape.max_comment_ratio is None
+    cfg = engine_config.opinions.comments
+    if not cfg.enabled or (
+        not cfg.check_restating_comments and cfg.max_comment_ratio is None
     ):
         return
-    severity = ERROR if shape.severity == "error" else WARNING
+    severity = ERROR if cfg.severity == "error" else WARNING
     for rel in source_files:
-        reason = find_shape_exemption(rel, shape.allow)
-        try:
-            lines = (
-                (root / rel).read_text(encoding="utf-8", errors="replace").splitlines()
-            )
-        except OSError:
+        reason = find_shape_exemption(rel, cfg.allow)
+        lines = _read_lines(root, rel)
+        if not lines:
             continue
-        restating_hits, comment_lines, code_lines = scan_comment_lines(lines)
-        if shape.check_restating_comments and restating_hits:
+        restating_hits, comment_lines, code_lines = scan_comment_lines(
+            lines, is_python=rel.endswith(".py")
+        )
+        if cfg.check_restating_comments and restating_hits:
             _report_restating(rel, restating_hits, reason, severity, report)
-        if (
-            shape.max_comment_ratio is not None
-            and code_lines >= MIN_CODE_LINES_FOR_RATIO
-        ):
+        if cfg.max_comment_ratio is not None and code_lines >= MIN_CODE_LINES_FOR_RATIO:
             _report_density(
                 rel,
                 comment_lines,
                 code_lines,
-                shape.max_comment_ratio,
+                cfg.max_comment_ratio,
                 reason,
                 severity,
                 report,
             )
 
 
-def scan_comment_lines(lines: List[str]) -> Tuple[List[Tuple[int, str]], int, int]:
+def scan_comment_lines(
+    lines: List[str], is_python: bool = False
+) -> Tuple[List[Tuple[int, str]], int, int]:
     """Return `(restating_hits, non_tag_comment_count, code_line_count)`."""
+    if is_python:
+        py_comments = extract_python_comment_lines(lines)
+        if py_comments is not None:
+            return _scan_python_comments(lines, py_comments)
     restating: List[Tuple[int, str]] = []
     comment_count = 0
     code_count = 0
     for idx, line in enumerate(lines):
-        stripped = line.strip()
-        if not stripped:
+        if not line.strip() or RUSTDOC_LINE_RE.match(line):
             continue
         match = SINGLE_LINE_COMMENT_RE.match(line)
         if not match:
@@ -149,15 +117,17 @@ def check_excuse_comments(
     report: CheckReport,
 ) -> None:
     """Flag a comment that excuses the code instead of explaining a constraint."""
-    shape = engine_config.shape
-    if not shape.enabled or not shape.check_excuse_comments:
+    cfg = engine_config.opinions.comments
+    if not cfg.enabled or not cfg.check_excuse_comments:
         return
-    severity = ERROR if shape.severity == "error" else "warning"
+    severity = ERROR if cfg.severity == "error" else WARNING
     for relative in source_files:
-        hits = find_excuse_comments(_read_lines(root, relative))
+        hits = find_excuse_comments(
+            _read_lines(root, relative), is_python=relative.endswith(".py")
+        )
         if not hits:
             continue
-        reason = find_shape_exemption(relative, shape.allow)
+        reason = find_shape_exemption(relative, cfg.allow)
         if reason is not None:
             report.add_info(
                 "shape-exempt",
@@ -176,51 +146,66 @@ def check_excuse_comments(
             )
 
 
-def find_excuse_comments(lines: List[str]) -> List[Tuple[int, str]]:
+def find_excuse_comments(
+    lines: List[str], is_python: bool = False
+) -> List[Tuple[int, str]]:
     """Return `(line_number, phrase)` for line or block comments with an excuse."""
+    if is_python:
+        py_comments = extract_python_comment_lines(lines)
+        if py_comments is not None:
+            return _find_python_excuse_comments(py_comments)
     hits = _find_line_excuse_comments(lines)
-    hits.extend(_find_block_excuse_comments(lines))
+    hits.extend(find_block_excuse_comments(lines, EXCUSE_PHRASE_PATTERN))
     return sorted(hits)
 
 
+def _scan_python_comments(
+    lines: List[str], py_comments: Dict[int, str]
+) -> Tuple[List[Tuple[int, str]], int, int]:
+    restating: List[Tuple[int, str]] = []
+    comment_count = 0
+    code_count = 0
+    for idx, line in enumerate(lines):
+        lineno = idx + 1
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped.startswith("#") and lineno in py_comments:
+            body = py_comments[lineno]
+            if not body or EXEMPT_COMMENT_RE.match(body):
+                continue
+            comment_count += 1
+            next_code = _find_next_code_line(lines, idx + 1)
+            if next_code and _is_restating_comment(body, next_code):
+                restating.append((lineno, body))
+        else:
+            code_count += 1
+    return restating, comment_count, code_count
+
+
+def _find_python_excuse_comments(py_comments: Dict[int, str]) -> List[Tuple[int, str]]:
+    hits: List[Tuple[int, str]] = []
+    for lineno, body in sorted(py_comments.items()):
+        if body and not EXEMPT_COMMENT_RE.match(body):
+            excuse = EXCUSE_PHRASE_PATTERN.search(body)
+            if excuse:
+                hits.append((lineno, excuse.group(0)))
+    return hits
+
+
 def _find_line_excuse_comments(lines: List[str]) -> List[Tuple[int, str]]:
-    """Return excuse hits from `#` and `//` comments."""
     hits: List[Tuple[int, str]] = []
     for index, line in enumerate(lines):
+        if RUSTDOC_LINE_RE.match(line):
+            continue
         match = SINGLE_LINE_COMMENT_RE.match(line)
         if not match:
             continue
         body = match.group(1).strip()
-        if not body or EXEMPT_COMMENT_RE.match(body):
-            continue
-        excuse = EXCUSE_PHRASE_PATTERN.search(body)
-        if excuse:
-            hits.append((index + 1, excuse.group(0)))
-    return hits
-
-
-def _find_block_excuse_comments(lines: List[str]) -> List[Tuple[int, str]]:
-    """Return excuse hits from C-style `/* ... */` comments, including multi-line."""
-    hits: List[Tuple[int, str]] = []
-    text = "\n".join(lines)
-    offset = 0
-    while True:
-        start = text.find("/*", offset)
-        if start == -1:
-            break
-        line_start = text.rfind("\n", 0, start) + 1
-        line_end = text.find("\n", start)
-        line_text = text[line_start : len(text) if line_end == -1 else line_end]
-        if is_inside_string_literal(line_text, start - line_start):
-            offset = start + 2
-            continue
-        end = text.find("*/", start + 2)
-        if end == -1:
-            break
-        excuse = EXCUSE_PHRASE_PATTERN.search(text[start + 2 : end])
-        if excuse:
-            hits.append((text.count("\n", 0, start) + 1, excuse.group(0)))
-        offset = end + 2
+        if body and not EXEMPT_COMMENT_RE.match(body):
+            excuse = EXCUSE_PHRASE_PATTERN.search(body)
+            if excuse:
+                hits.append((index + 1, excuse.group(0)))
     return hits
 
 
@@ -240,7 +225,7 @@ def _report_restating(
         )
         return
     for lineno, text in restating_hits:
-        _emit(
+        emit(
             report,
             severity,
             "comment-restating",
@@ -269,7 +254,7 @@ def _report_density(
             rel,
         )
         return
-    _emit(
+    emit(
         report,
         severity,
         "comment-density",
@@ -296,8 +281,7 @@ def _is_restating_comment(comment_body: str, next_code: str) -> bool:
     code_tokens = _extract_meaningful_tokens(next_code)
     if not code_tokens:
         return False
-    overlap = len(comment_tokens & code_tokens) / float(len(comment_tokens))
-    return overlap >= 0.7
+    return (len(comment_tokens & code_tokens) / float(len(comment_tokens))) >= 0.7
 
 
 def _extract_meaningful_tokens(text: str) -> Set[str]:
@@ -309,17 +293,7 @@ def _extract_meaningful_tokens(text: str) -> Set[str]:
     return tokens
 
 
-def _emit(
-    report: CheckReport, severity: str, check: str, message: str, location: str
-) -> None:
-    if severity == ERROR:
-        report.add_error(check, message, location)
-    else:
-        report.add_warning(check, message, location)
-
-
 def _read_lines(root: Path, relative: str) -> List[str]:
-    """Return the file's lines, or none when it cannot be read."""
     try:
         return (
             (Path(root) / relative)

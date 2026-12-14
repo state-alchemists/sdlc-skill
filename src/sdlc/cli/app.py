@@ -20,6 +20,7 @@ from sdlc.cli.commands.checks import (
     add_ratchet_parser,
     add_validate_parser,
 )
+from sdlc.cli.commands.config import add_config_parser
 from sdlc.cli.commands.install import add_install_parser
 from sdlc.cli.commands.map import add_map_parser
 from sdlc.cli.commands.show import add_show_parser
@@ -48,6 +49,7 @@ def create_argument_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command")
     add_check_parser(sub)
     add_validate_parser(sub)
+    add_config_parser(sub)
     add_init_parser(sub)
     add_key_parser(sub)
     add_promote_parser(sub)

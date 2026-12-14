@@ -25,6 +25,12 @@ class FunctionSymbol:
     start_line: int
     end_line: int
     calls: Tuple[str, ...] = ()
+    decorators: Tuple[str, ...] = ()
+    param_count: int = 0
+    bool_param_count: int = 0
+    cyclomatic: int = 1
+    cognitive: int = 0
+    max_nesting: int = 0
 
     def get_line_count(self) -> int:
         return max(1, self.end_line - self.start_line + 1)

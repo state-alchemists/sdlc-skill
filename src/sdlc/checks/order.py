@@ -22,24 +22,24 @@ def check_declaration_order(
     report: CheckReport,
 ) -> None:
     """Enforce public-above-private and optional caller-above-callee across languages."""
-    shape = engine_config.shape
-    if not shape.enabled or not (
-        shape.public_above_private or shape.caller_above_callee
+    order = engine_config.opinions.order
+    if not order.enabled or not (
+        order.public_above_private or order.caller_above_callee
     ):
         return
-    severity = ERROR if shape.severity == "error" else WARNING
+    severity = ERROR if order.severity == "error" else WARNING
     for rel in source_files:
         parsed = symbols_by_path.get(rel)
         if parsed is None or not parsed.functions:
             continue
         violations = find_order_violations(
             parsed,
-            check_visibility=shape.public_above_private,
-            check_call_order=shape.caller_above_callee,
+            check_visibility=order.public_above_private,
+            check_call_order=order.caller_above_callee,
         )
         if not violations:
             continue
-        reason = find_shape_exemption(rel, shape.allow)
+        reason = find_shape_exemption(rel, order.allow)
         if reason is not None:
             report.add_info(
                 "shape-exempt",

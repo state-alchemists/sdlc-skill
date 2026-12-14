@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What the gate does in a project that has no `.sdlc/config.json`."""
+"""What the gate does in a project that has no `.sdlc/config.json`, or a partial/legacy one."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
 # COVERS: CLI:REQ-002, CLI:REQ-003, CLI:UT-014, CLI:UT-015, CLI:UT-016
@@ -19,6 +19,7 @@ from harness import run_cases
 from sdlc.checks.finding import EXIT_CLEAN, EXIT_WARNINGS
 from sdlc.checks.runner import run_checks
 from sdlc.config.loader import CONFIG_RELATIVE_PATH, load_engine_config
+from sdlc.config.schema import migrate_legacy_config_dict
 
 ASSET_CONFIG = json.loads(
     (REPO_ROOT / "src" / "sdlc" / "assets" / "config.json").read_text(encoding="utf-8")
@@ -59,32 +60,81 @@ def case_shape_limits_apply_with_no_config_and_say_so():
 
 
 def case_house_style_rules_stay_opt_in():
-    """Size and comment rules measure a project unasked; naming and declaration order are its own taste."""
+    """Size and comment rules measure a project unasked; naming, order, and complexity are opt-in."""
     with tempfile.TemporaryDirectory() as tmp:
         config, errors = load_engine_config(Path(tmp))
         assert not errors, errors
-        assert config.shape.enabled is True
-        assert config.naming.enabled is False
-        shipped = ASSET_CONFIG["shape"]
-        for key in (
-            "max_file_lines",
-            "max_function_lines",
-            "max_requirements_per_file",
-            "max_files_per_directory",
-            "max_requirements_per_spec",
-            "max_document_lines",
-            "max_comment_ratio",
-            "check_restating_comments",
-            "check_excuse_comments",
-        ):
-            assert getattr(config.shape, key) == shipped[key], (key, shipped[key])
-        for key in (
-            "public_above_private",
-            "caller_above_callee",
-            "enforce_layout_dependencies",
-            "check_import_cycles",
-        ):
-            assert getattr(config.shape, key) is False, key
+        assert config.opinions.lines.enabled is True
+        assert config.opinions.organization.enabled is True
+        assert config.opinions.comments.enabled is True
+        assert config.opinions.naming.enabled is False
+        assert config.opinions.order.enabled is False
+        assert config.opinions.complexity.enabled is False
+        shipped = ASSET_CONFIG["opinions"]
+        assert (
+            config.opinions.lines.max_file_lines == shipped["lines"]["max_file_lines"]
+        )
+        assert (
+            config.opinions.lines.max_function_lines
+            == shipped["lines"]["max_function_lines"]
+        )
+        assert (
+            config.opinions.lines.max_document_lines
+            == shipped["lines"]["max_document_lines"]
+        )
+        assert (
+            config.opinions.organization.max_files_per_directory
+            == shipped["organization"]["max_files_per_directory"]
+        )
+        assert (
+            config.opinions.comments.max_comment_ratio
+            == shipped["comments"]["max_comment_ratio"]
+        )
+        assert config.shape.public_above_private is False
+        assert config.shape.caller_above_callee is False
+        assert config.shape.enforce_layout_dependencies is False
+        assert config.shape.check_import_cycles is False
+
+
+def case_partial_config_preserves_unspecified_defaults():
+    """Tuning one threshold in `.sdlc/config.json` does not silently disable sibling checks."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _seed(
+            root,
+            {
+                ".sdlc/config.json": json.dumps(
+                    {"opinions": {"lines": {"max_file_lines": 400}}}
+                )
+            },
+        )
+        config, errors = load_engine_config(root)
+        assert not errors, errors
+        assert config.opinions.lines.max_file_lines == 400
+        assert config.opinions.lines.max_function_lines == 50
+        assert config.opinions.comments.check_excuse_comments is True
+        assert config.opinions.organization.max_files_per_directory == 10
+
+
+def case_legacy_shape_and_naming_config_migrates_cleanly():
+    """Legacy `shape` and `naming` keys migrate into `opinions` without losing overrides."""
+    legacy = {
+        "shape": {
+            "enabled": True,
+            "severity": "error",
+            "max_file_lines": 250,
+            "public_above_private": True,
+            "check_import_cycles": True,
+            "allow": {"legacy.py": "grandfathered"},
+        },
+        "naming": {"enabled": True, "severity": "warning"},
+    }
+    migrated = migrate_legacy_config_dict(legacy)
+    assert "shape" not in migrated and "naming" not in migrated
+    assert migrated["opinions"]["lines"]["max_file_lines"] == 250
+    assert migrated["opinions"]["order"]["public_above_private"] is True
+    assert migrated["opinions"]["organization"]["check_import_cycles"] is True
+    assert migrated["opinions"]["naming"]["enabled"] is True
 
 
 def case_animation_and_model_files_are_not_measured():

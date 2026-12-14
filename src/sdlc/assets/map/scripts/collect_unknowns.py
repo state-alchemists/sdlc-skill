@@ -185,6 +185,7 @@ def main() -> int:
             )
         for path in sorted(OUT.glob("*.md")) if OUT.exists() else []:
             if path not in written:
+                stale.append(path)
                 print(
                     f"STALE {config.relative(path)} — generated for a tier that has none left"
                 )

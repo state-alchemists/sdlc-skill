@@ -18,6 +18,7 @@ SKIP_DIRECTORIES = frozenset(
         ".hg",
         ".tox",
         ".venv",
+        ".worktrees",
         "build",
         "dist",
         "node_modules",

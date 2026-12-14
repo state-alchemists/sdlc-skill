@@ -81,7 +81,13 @@ def main() -> int:
     checked = 0
     for page in config.pages():
         lines = page.read_text(encoding="utf-8").splitlines()
+        fenced = False
         for number, line in enumerate(lines, start=1):
+            if refs.FENCE.match(line):
+                fenced = not fenced
+                continue
+            if fenced:
+                continue
             tokens = [m.group(1).strip() for m in refs.TOKEN.finditer(line)]
             files = {token: resolve(token, page) for token in tokens}
             files = {token: path for token, path in files.items() if path is not None}

@@ -6,22 +6,23 @@
 from __future__ import annotations
 
 import re
-from typing import List, Optional, Union
+from typing import List, Optional
 
-from sdlc.artifacts.symbols.braces import find_block_end
+from sdlc.artifacts.symbols.braces import find_block_end, merge_signature_line
+from sdlc.artifacts.symbols.complexity import compute_brace_complexity
 from sdlc.artifacts.symbols.types import FunctionSymbol, NameSymbol, ParsedFileSymbols
 
 CLASS_RE = re.compile(
     r"^(?:export\s+)?(?:default\s+)?(?:abstract\s+)?class\s+([A-Za-z_]\w*)"
 )
 FUNCTION_RE = re.compile(
-    r"^(export\s+)?(?:default\s+)?(?:async\s+)?function\s+([A-Za-z_$]\w*)\s*\([^)]*\)\s*(?::\s*([^{=]+))?\{"
+    r"^(export\s+)?(?:default\s+)?(?:async\s+)?function\s+([A-Za-z_$]\w*)\s*\(([^)]*)\)\s*(?::\s*([^{=]+))?\{"
 )
 ARROW_RE = re.compile(
-    r"^(export\s+)?const\s+([A-Za-z_$]\w*)\s*=\s*(?:async\s+)?\([^)]*\)\s*(?::\s*([^=]+))?=>\s*\{"
+    r"^(export\s+)?const\s+([A-Za-z_$]\w*)\s*=\s*(?:async\s+)?(?:\(([^)]*)\)\s*(?::\s*([^=]+))?=>|function\s*\(([^)]*)\)\s*(?::\s*([^{]+))?)\s*\{"
 )
 METHOD_RE = re.compile(
-    r"^(?:(public|protected|private)\s+)?(?:static\s+)?(?:async\s+)?(#?[A-Za-z_]\w*)\s*\([^)]*\)\s*(?::\s*([^{]+))?\{"
+    r"^(?:(public|protected|private)\s+)?(?:static\s+)?(?:async\s+)?(#?[A-Za-z_]\w*)\s*\(([^)]*)\)\s*(?::\s*([^{]+))?\{"
 )
 IMPORT_RE = re.compile(
     r"""(?:import\s+[^;]*?\s+from\s+|import\s+|require\s*\(\s*)['"]([^'"]+)['"]"""
@@ -33,7 +34,7 @@ NON_METHODS = frozenset(
 
 
 def parse_symbols(source: str) -> ParsedFileSymbols:
-    """Extract top-level functions, class methods, visibility, and imports."""
+    """Extract top-level functions, class methods, complexity, visibility, and imports."""
     lines = source.splitlines()
     functions: List[FunctionSymbol] = []
     names: List[NameSymbol] = []
@@ -52,19 +53,20 @@ def parse_symbols(source: str) -> ParsedFileSymbols:
             names.append(NameSymbol(current_class, "class", lineno))
             class_end = find_block_end(lines, index)
             continue
+        header = merge_signature_line(lines, index)
         match_variable = VARIABLE_RE.match(stripped)
-        if match_variable and not ARROW_RE.match(stripped):
+        if match_variable and not ARROW_RE.match(header):
             names.append(NameSymbol(match_variable.group(1), "variable", lineno))
         symbol = (
-            _build_class_method(stripped, current_class, lines, index)
+            _build_class_method(header, current_class, lines, index)
             if current_class
-            else _build_module_function(stripped, lines, index)
+            else _build_module_function(header, lines, index)
         )
         if symbol is not None:
             functions.append(symbol)
             names.extend(
                 NameSymbol(parameter, "parameter", lineno)
-                for parameter in _get_parameter_names(stripped)
+                for parameter in _get_parameter_names(header)
             )
     return ParsedFileSymbols(
         language="js_ts",
@@ -75,47 +77,92 @@ def parse_symbols(source: str) -> ParsedFileSymbols:
 
 
 def _build_module_function(
-    stripped: str, lines: List[str], index: int
+    header: str, lines: List[str], index: int
 ) -> Optional[FunctionSymbol]:
-    match = FUNCTION_RE.match(stripped) or ARROW_RE.match(stripped)
-    if not match:
-        return None
-    exported, name, returns = bool(match.group(1)), match.group(2), match.group(3) or ""
-    return FunctionSymbol(
-        name=name,
-        kind="function",
-        owner="",
-        is_public=exported and not name.startswith("_"),
-        returns_bool=_is_bool_return(returns),
-        start_line=index + 1,
-        end_line=find_block_end(lines, index),
+    match = FUNCTION_RE.match(header)
+    if match:
+        exported, name, raw_params, returns = (
+            bool(match.group(1)),
+            match.group(2),
+            match.group(3) or "",
+            match.group(4) or "",
+        )
+    else:
+        match = ARROW_RE.match(header)
+        if not match:
+            return None
+        exported = bool(match.group(1))
+        name = match.group(2)
+        raw_params = (
+            match.group(3) if match.group(3) is not None else (match.group(5) or "")
+        )
+        returns = match.group(4) or match.group(6) or ""
+    return _create_symbol(
+        name,
+        "function",
+        "",
+        exported and not name.startswith("_"),
+        returns,
+        raw_params,
+        lines,
+        index,
     )
 
 
 def _build_class_method(
-    stripped: str, owner: str, lines: List[str], index: int
+    header: str, owner: str, lines: List[str], index: int
 ) -> Optional[FunctionSymbol]:
-    match = METHOD_RE.match(stripped)
+    match = METHOD_RE.match(header)
     if not match or match.group(2) in NON_METHODS:
         return None
-    visibility, name, returns = (
+    visibility, name, raw_params, returns = (
         match.group(1) or "",
         match.group(2),
         match.group(3) or "",
+        match.group(4) or "",
     )
+    return _create_symbol(
+        name.lstrip("#"),
+        "method",
+        owner,
+        visibility != "private" and not name.startswith(("_", "#")),
+        returns,
+        raw_params,
+        lines,
+        index,
+    )
+
+
+def _create_symbol(
+    name: str,
+    kind: str,
+    owner: str,
+    is_public: bool,
+    returns: str,
+    raw_params: str,
+    lines: List[str],
+    index: int,
+) -> FunctionSymbol:
+    end_line = find_block_end(lines, index)
+    cyclomatic, cognitive, max_nesting = compute_brace_complexity(
+        lines, index, end_line
+    )
+    params = _get_parameter_names("(%s)" % raw_params)
+    bool_params = len(re.findall(r":\s*boolean\b", raw_params))
     return FunctionSymbol(
-        name=name.lstrip("#"),
-        kind="method",
+        name=name,
+        kind=kind,
         owner=owner,
-        is_public=visibility != "private" and not name.startswith(("_", "#")),
-        returns_bool=_is_bool_return(returns),
+        is_public=is_public,
+        returns_bool=bool(re.search(r"\bboolean\b", returns)),
         start_line=index + 1,
-        end_line=find_block_end(lines, index),
+        end_line=end_line,
+        param_count=len(params),
+        bool_param_count=bool_params,
+        cyclomatic=cyclomatic,
+        cognitive=cognitive,
+        max_nesting=max_nesting,
     )
-
-
-def _is_bool_return(returns: str) -> bool:
-    return bool(re.search(r"\bboolean\b", returns))
 
 
 def _get_parameter_names(line: str) -> List[str]:

@@ -8,7 +8,8 @@ from __future__ import annotations
 import re
 from typing import List, Optional, Tuple
 
-from sdlc.artifacts.symbols.braces import find_block_end
+from sdlc.artifacts.symbols.braces import find_block_end, merge_signature_line
+from sdlc.artifacts.symbols.complexity import compute_brace_complexity
 from sdlc.artifacts.symbols.types import FunctionSymbol, NameSymbol, ParsedFileSymbols
 
 FUNC_RE = re.compile(
@@ -21,7 +22,7 @@ QUOTED_IMPORT_RE = re.compile(r'^\s*(?:[A-Za-z_.]\w*\s+)?"([^"]+)"')
 
 
 def parse_symbols(source: str) -> ParsedFileSymbols:
-    """Extract functions, methods, receiver-based visibility, and imports."""
+    """Extract functions, methods, complexity, receiver-based visibility, and imports."""
     lines = source.splitlines()
     functions: List[FunctionSymbol] = []
     names: List[NameSymbol] = []
@@ -33,7 +34,7 @@ def parse_symbols(source: str) -> ParsedFileSymbols:
             in_import_block = True
             continue
         if in_import_block:
-            in_import_block, quoted = _read_import_line(stripped, imports)
+            in_import_block, _ = _read_import_line(stripped, imports)
             continue
         match_import = SINGLE_IMPORT_RE.match(line)
         if match_import:
@@ -45,7 +46,10 @@ def parse_symbols(source: str) -> ParsedFileSymbols:
         match_var = VAR_RE.match(stripped)
         if match_var:
             names.append(NameSymbol(match_var.group(1), "variable", index + 1))
-        match_function = FUNC_RE.match(stripped)
+        if not stripped.startswith("func "):
+            continue
+        header = merge_signature_line(lines, index)
+        match_function = FUNC_RE.match(header)
         symbol = _build_function_symbol(match_function, lines, index)
         if symbol is not None:
             functions.append(symbol)
@@ -73,11 +77,18 @@ def _build_function_symbol(
 ) -> Optional[FunctionSymbol]:
     if match is None:
         return None
-    receiver, name, returns = (
+    receiver, name, raw_params, returns = (
         match.group(1) or "",
         match.group(2),
+        match.group(3),
         match.group(4).strip(),
     )
+    end_line = find_block_end(lines, index)
+    cyclomatic, cognitive, max_nesting = compute_brace_complexity(
+        lines, index, end_line
+    )
+    param_names = _get_parameter_names(raw_params)
+    bool_params = len(re.findall(r"\bbool\b", raw_params))
     return FunctionSymbol(
         name=name,
         kind="method" if receiver else "function",
@@ -85,7 +96,12 @@ def _build_function_symbol(
         is_public=bool(name and name[0].isupper()),
         returns_bool=bool(re.search(r"\bbool\b", returns)),
         start_line=index + 1,
-        end_line=find_block_end(lines, index),
+        end_line=end_line,
+        param_count=len(param_names),
+        bool_param_count=bool_params,
+        cyclomatic=cyclomatic,
+        cognitive=cognitive,
+        max_nesting=max_nesting,
     )
 
 

@@ -13,6 +13,7 @@ from sdlc.artifacts.keys import claim_feature_key
 from sdlc.artifacts.promote import promote_quickfix_delta
 from sdlc.checks.finding import EXIT_CLEAN, EXIT_ERRORS
 from sdlc.cli.formatters import format_json_payload
+from sdlc.config.bootstrap import VALID_PRESETS, write_project_config
 from sdlc.config.tooling import get_tooling_recommendations
 from sdlc.workflow.init_project import run_init_scaffolding
 
@@ -23,6 +24,17 @@ def add_init_parser(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--root", default=".", help="Project root directory.")
     p.add_argument("--dry-run", action="store_true", help="Preview without writing.")
     p.add_argument(
+        "--config-only",
+        action="store_true",
+        help="Write only a stack-aware .sdlc/config.json without templates or docs.",
+    )
+    p.add_argument(
+        "--preset",
+        choices=VALID_PRESETS,
+        default="standard",
+        help="Opinion preset used with --config-only (minimal, standard, strict).",
+    )
+    p.add_argument(
         "--json", action="store_true", dest="as_json", help="Emit JSON output."
     )
     p.set_defaults(handler=handle_init)
@@ -31,6 +43,17 @@ def add_init_parser(sub: argparse._SubParsersAction) -> None:
 def handle_init(args: argparse.Namespace) -> int:
     """Scaffold missing artifacts and report the detected stack and linter advice."""
     root = Path(args.root).resolve()
+    if args.config_only:
+        ok, message, payload = write_project_config(
+            root, preset=args.preset, dry_run=args.dry_run
+        )
+        if args.as_json:
+            print(
+                format_json_payload({"ok": ok, "message": message, "config": payload})
+            )
+        else:
+            print(message, file=sys.stdout if ok else sys.stderr)
+        return EXIT_CLEAN if ok else EXIT_ERRORS
     result = run_init_scaffolding(root, dry_run=args.dry_run)
     if args.as_json:
         print(format_json_payload(result.to_dict()))

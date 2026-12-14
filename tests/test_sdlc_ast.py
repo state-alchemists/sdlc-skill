@@ -76,7 +76,8 @@ def case_dispatch_prefers_treesitter_and_falls_back_when_absent():
         fallback = parse_file_symbols(ts_path, parser_loader=lambda _: None)
         assert fallback.language == "js_ts"
         assert fallback.parser_backend == "heuristic"
-        assert fallback.functions == []
+        assert len(fallback.functions) == 1
+        assert fallback.functions[0].calls == ()
 
         tree = _build_ts_tree(source)
         ast_parsed = parse_file_symbols(

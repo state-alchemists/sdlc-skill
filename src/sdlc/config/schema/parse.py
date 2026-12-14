@@ -8,30 +8,31 @@ from __future__ import annotations
 from typing import Any, Dict, List, Tuple
 
 from sdlc.config.schema.coerce import (
-    parse_allow_map,
     is_option_enabled,
+    parse_allow_map,
     parse_optional_int,
-    parse_optional_ratio,
     parse_severity,
     parse_text,
     parse_word_list,
 )
 from sdlc.config.schema.gates import parse_gates_section
+from sdlc.config.schema.migrate import is_legacy_config_dict, migrate_legacy_config_dict
+from sdlc.config.schema.opinions import (
+    parse_comments_opinion,
+    parse_complexity_opinion,
+    parse_file_size_opinion,
+    parse_lines_opinion,
+    parse_order_opinion,
+    parse_organization_opinion,
+    parse_ratchet_section,
+)
+from sdlc.config.schema.opinions_naming import parse_naming_opinion
 from sdlc.config.schema.types import (
     AgentConfig,
     CommandsConfig,
     EngineConfig,
-    NamingConfig,
+    OpinionsConfig,
     ShapeConfig,
-)
-from sdlc.config.schema.words import (
-    DEFAULT_ALLOWED_ACTIONS,
-    DEFAULT_ALLOWED_SHORT_NAMES,
-    DEFAULT_BOOL_PREFIXES,
-    DEFAULT_BOOL_SUFFIXES,
-    DEFAULT_DENIED_CONTRACTIONS,
-    DEFAULT_DENIED_FILE_STEMS,
-    DEFAULT_DENIED_NAMES,
 )
 
 DEFAULT_DOCS_ROOT = ".sdlc/docs"
@@ -41,14 +42,24 @@ AGENT_RUNNERS = ("auto", "zrb", "claude", "codex", "agy")
 def parse_engine_config(raw: Dict[str, Any]) -> Tuple[EngineConfig, List[str]]:
     """Parse raw `.sdlc/config.json` dict into a typed EngineConfig and error list."""
     errors: List[str] = []
+    legacy = is_legacy_config_dict(raw)
+    normalized = migrate_legacy_config_dict(raw) if legacy else dict(raw)
+    shared_allow = parse_allow_map(normalized.get("allow", {}), "allow", errors)
+    opinions = _parse_opinions_section(normalized.get("opinions"), shared_allow, errors)
+    shape = _build_legacy_shape_view(opinions)
     return (
         EngineConfig(
-            docs_root=_parse_docs_root(raw, errors),
-            shape=_parse_shape_section(raw.get("shape"), errors),
-            naming=_parse_naming_section(raw.get("naming"), errors),
-            agent=_parse_agent_section(raw.get("agent"), errors),
-            commands=_parse_commands_section(raw.get("commands"), errors),
-            gates=parse_gates_section(raw.get("gates"), errors),
+            docs_root=_parse_docs_root(normalized, errors),
+            languages=_parse_languages(normalized.get("languages"), errors),
+            opinions=opinions,
+            shape=shape,
+            naming=opinions.naming,
+            ratchet=parse_ratchet_section(normalized.get("ratchet"), errors),
+            agent=_parse_agent_section(normalized.get("agent"), errors),
+            commands=_parse_commands_section(normalized.get("commands"), errors),
+            gates=parse_gates_section(normalized.get("gates"), errors),
+            allow=shared_allow,
+            is_legacy_schema=legacy,
             raw=dict(raw),
         ),
         errors,
@@ -70,108 +81,98 @@ def _parse_docs_root(raw: Dict[str, Any], errors: List[str]) -> str:
     return "/".join(parts)
 
 
-def _parse_shape_section(section: Any, errors: List[str]) -> ShapeConfig:
+def _parse_languages(section: Any, errors: List[str]) -> Tuple[str, ...]:
     if section is None:
-        return ShapeConfig(enabled=False)
+        return ("auto",)
+    if isinstance(section, list) and all(isinstance(item, str) for item in section):
+        cleaned = tuple(item.strip().lower() for item in section if item.strip())
+        return cleaned or ("auto",)
+    errors.append("languages must be a list of language names or ['auto'].")
+    return ("auto",)
+
+
+def _parse_opinions_section(
+    section: Any, shared_allow: Dict[str, str], errors: List[str]
+) -> OpinionsConfig:
+    if section is None:
+        return _apply_shared_allow(OpinionsConfig(), shared_allow)
     if not isinstance(section, dict):
-        errors.append("shape must be a JSON object.")
-        return ShapeConfig(enabled=False)
-    return ShapeConfig(
-        enabled=is_option_enabled(section, "shape", "enabled", True, errors),
-        severity=parse_severity(section, "shape", errors),
-        max_file_lines=parse_optional_int(section, "shape", "max_file_lines", errors),
-        max_function_lines=parse_optional_int(
-            section, "shape", "max_function_lines", errors
+        errors.append("opinions must be a JSON object.")
+        return _apply_shared_allow(OpinionsConfig(), shared_allow)
+    opinions = OpinionsConfig(
+        lines=parse_lines_opinion(section.get("lines"), errors),
+        file_size=parse_file_size_opinion(section.get("file_size"), errors),
+        complexity=parse_complexity_opinion(section.get("complexity"), errors),
+        organization=parse_organization_opinion(section.get("organization"), errors),
+        naming=parse_naming_opinion(section.get("naming"), errors),
+        order=parse_order_opinion(section.get("order"), errors),
+        comments=parse_comments_opinion(section.get("comments"), errors),
+    )
+    return _apply_shared_allow(opinions, shared_allow)
+
+
+def _apply_shared_allow(
+    opinions: OpinionsConfig, shared_allow: Dict[str, str]
+) -> OpinionsConfig:
+    if not shared_allow:
+        return opinions
+    from dataclasses import replace
+
+    return OpinionsConfig(
+        lines=replace(opinions.lines, allow={**shared_allow, **opinions.lines.allow}),
+        file_size=replace(
+            opinions.file_size, allow={**shared_allow, **opinions.file_size.allow}
         ),
-        max_requirements_per_file=parse_optional_int(
-            section, "shape", "max_requirements_per_file", errors
+        complexity=replace(
+            opinions.complexity, allow={**shared_allow, **opinions.complexity.allow}
         ),
-        max_files_per_directory=parse_optional_int(
-            section, "shape", "max_files_per_directory", errors
+        organization=replace(
+            opinions.organization,
+            allow={**shared_allow, **opinions.organization.allow},
         ),
-        max_requirements_per_spec=parse_optional_int(
-            section, "shape", "max_requirements_per_spec", errors
+        naming=replace(
+            opinions.naming, allow={**shared_allow, **opinions.naming.allow}
         ),
-        max_document_lines=parse_optional_int(
-            section, "shape", "max_document_lines", errors
+        order=replace(opinions.order, allow={**shared_allow, **opinions.order.allow}),
+        comments=replace(
+            opinions.comments, allow={**shared_allow, **opinions.comments.allow}
         ),
-        public_above_private=is_option_enabled(
-            section, "shape", "public_above_private", False, errors
-        ),
-        caller_above_callee=is_option_enabled(
-            section, "shape", "caller_above_callee", False, errors
-        ),
-        enforce_layout_dependencies=is_option_enabled(
-            section, "shape", "enforce_layout_dependencies", False, errors
-        ),
-        check_import_cycles=is_option_enabled(
-            section, "shape", "check_import_cycles", False, errors
-        ),
-        max_comment_ratio=parse_optional_ratio(
-            section, "shape", "max_comment_ratio", errors
-        ),
-        check_restating_comments=is_option_enabled(
-            section, "shape", "check_restating_comments", False, errors
-        ),
-        check_excuse_comments=is_option_enabled(
-            section, "shape", "check_excuse_comments", False, errors
-        ),
-        allow=parse_allow_map(section.get("allow", {}), "shape", errors),
     )
 
 
-def _parse_naming_section(section: Any, errors: List[str]) -> NamingConfig:
-    if section is None:
-        return NamingConfig(enabled=False)
-    if not isinstance(section, dict):
-        errors.append("naming must be a JSON object.")
-        return NamingConfig(enabled=False)
-    min_length = parse_optional_int(section, "naming", "min_identifier_length", errors)
-    max_length = parse_optional_int(section, "naming", "max_identifier_length", errors)
-    return NamingConfig(
-        enabled=is_option_enabled(section, "naming", "enabled", True, errors),
-        severity=parse_severity(section, "naming", errors),
-        enforce_bool_prefix=is_option_enabled(
-            section, "naming", "enforce_bool_prefix", True, errors
+def _build_legacy_shape_view(opinions: OpinionsConfig) -> ShapeConfig:
+    """Project `opinions` onto `ShapeConfig` so legacy callers remain consistent."""
+    lines = opinions.lines
+    org = opinions.organization
+    order = opinions.order
+    comments = opinions.comments
+    merged_allow = {
+        **comments.allow,
+        **order.allow,
+        **org.allow,
+        **lines.allow,
+    }
+    return ShapeConfig(
+        enabled=(lines.enabled or org.enabled or order.enabled or comments.enabled),
+        severity=lines.severity,
+        max_file_lines=lines.max_file_lines if lines.enabled else None,
+        max_function_lines=lines.max_function_lines if lines.enabled else None,
+        max_document_lines=lines.max_document_lines if lines.enabled else None,
+        max_files_per_directory=org.max_files_per_directory if org.enabled else None,
+        max_requirements_per_file=(
+            org.max_requirements_per_file if org.enabled else None
         ),
-        bool_prefixes=parse_word_list(
-            section, "naming", "bool_prefixes", DEFAULT_BOOL_PREFIXES, errors
+        max_requirements_per_spec=(
+            org.max_requirements_per_spec if org.enabled else None
         ),
-        bool_suffixes=parse_word_list(
-            section, "naming", "bool_suffixes", DEFAULT_BOOL_SUFFIXES, errors
-        ),
-        enforce_action_prefix=is_option_enabled(
-            section, "naming", "enforce_action_prefix", True, errors
-        ),
-        allowed_actions=parse_word_list(
-            section, "naming", "allowed_actions", DEFAULT_ALLOWED_ACTIONS, errors
-        ),
-        denied_file_stems=parse_word_list(
-            section, "naming", "denied_file_stems", DEFAULT_DENIED_FILE_STEMS, errors
-        ),
-        denied_names=parse_word_list(
-            section, "naming", "denied_names", DEFAULT_DENIED_NAMES, errors
-        ),
-        denied_contractions=parse_word_list(
-            section,
-            "naming",
-            "denied_contractions",
-            DEFAULT_DENIED_CONTRACTIONS,
-            errors,
-        ),
-        allowed_short_names=parse_word_list(
-            section,
-            "naming",
-            "allowed_short_names",
-            DEFAULT_ALLOWED_SHORT_NAMES,
-            errors,
-        ),
-        min_identifier_length=2 if min_length is None else min_length,
-        max_identifier_length=48 if max_length is None else max_length,
-        forbid_context_duplication=is_option_enabled(
-            section, "naming", "forbid_context_duplication", True, errors
-        ),
-        allow=parse_allow_map(section.get("allow", {}), "naming", errors),
+        public_above_private=order.enabled and order.public_above_private,
+        caller_above_callee=order.enabled and order.caller_above_callee,
+        enforce_layout_dependencies=org.enabled and org.enforce_layout_dependencies,
+        check_import_cycles=org.enabled and org.check_import_cycles,
+        max_comment_ratio=comments.max_comment_ratio if comments.enabled else None,
+        check_restating_comments=comments.enabled and comments.check_restating_comments,
+        check_excuse_comments=comments.enabled and comments.check_excuse_comments,
+        allow=merged_allow,
     )
 
 
@@ -185,8 +186,8 @@ def _parse_agent_section(section: Any, errors: List[str]) -> AgentConfig:
     if runner not in AGENT_RUNNERS:
         errors.append("agent.runner must be one of %s." % ", ".join(AGENT_RUNNERS))
         runner = "auto"
-    max_retries = parse_optional_int(section, "agent", "max_retries", errors)
-    max_depth = parse_optional_int(section, "agent", "max_depth", errors)
+    max_retries = parse_optional_int(section, "agent", "max_retries", errors, 2)
+    max_depth = parse_optional_int(section, "agent", "max_depth", errors, 1)
     model = section.get("model")
     if model is not None and not isinstance(model, str):
         errors.append("agent.model must be a string or null.")
@@ -208,5 +209,7 @@ def _parse_commands_section(section: Any, errors: List[str]) -> CommandsConfig:
     return CommandsConfig(
         test=parse_text(section, "test", errors),
         lint=parse_text(section, "lint", errors),
+        typecheck=parse_text(section, "typecheck", errors),
+        format_check=parse_text(section, "format_check", errors),
         runtime_verify=parse_text(section, "runtime_verify", errors),
     )

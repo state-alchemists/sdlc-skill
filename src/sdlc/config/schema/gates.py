@@ -37,10 +37,11 @@ class LizardGateConfig:
 class ExternalGatesConfig:
     semgrep: SemgrepGateConfig = field(default_factory=SemgrepGateConfig)
     lizard: LizardGateConfig = field(default_factory=LizardGateConfig)
+    checkers: Tuple[str, ...] = ()
 
 
 def parse_gates_section(section: Any, errors: List[str]) -> ExternalGatesConfig:
-    """Parse `.sdlc/config.json` -> `gates` into typed Semgrep and Lizard configs."""
+    """Parse `.sdlc/config.json` -> `gates` into typed Semgrep, Lizard, and checker configs."""
     if section is None:
         return ExternalGatesConfig()
     if not isinstance(section, dict):
@@ -49,6 +50,7 @@ def parse_gates_section(section: Any, errors: List[str]) -> ExternalGatesConfig:
     return ExternalGatesConfig(
         semgrep=_parse_semgrep_gate(section.get("semgrep"), errors),
         lizard=_parse_lizard_gate(section.get("lizard"), errors),
+        checkers=_parse_extra_args(section.get("checkers", ()), "gates", errors),
     )
 
 

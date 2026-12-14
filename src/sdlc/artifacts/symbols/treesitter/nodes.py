@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 from typing import Any, List, Optional, Tuple
 
+from sdlc.artifacts.symbols.complexity import compute_brace_complexity
 from sdlc.artifacts.symbols.types import NameSymbol
 
 BOOL_TYPE_PATTERN = re.compile(r"\b(?:bool|boolean)\b", re.IGNORECASE)
@@ -148,6 +149,40 @@ def collect_parameter_names(node: Any, source_bytes: bytes) -> List[NameSymbol]:
             line = getattr(child, "start_point", (0, 0))[0] + 1
             found.append(NameSymbol(candidate, "parameter", line))
     return found
+
+
+def collect_nested_variables(
+    node: Any,
+    source_bytes: bytes,
+    function_types: Any,
+    container_types: Any,
+    variable_types: Any,
+) -> List[NameSymbol]:
+    """Collect local variable declarations inside a function body."""
+    found: List[NameSymbol] = []
+    stack = list(getattr(node, "children", ()))
+    while stack:
+        current = stack.pop()
+        ctype = getattr(current, "type", "")
+        if ctype in function_types or ctype in container_types:
+            continue
+        if ctype in variable_types:
+            val = get_field_child(current, "value")
+            if val is None or getattr(val, "type", "") != "arrow_function":
+                vname = get_node_name(current, source_bytes)
+                if vname:
+                    line = getattr(current, "start_point", (0, 0))[0] + 1
+                    found.append(NameSymbol(vname, "variable", line))
+        stack.extend(getattr(current, "children", ()))
+    return found
+
+
+def compute_node_complexity(
+    source_bytes: bytes, start_line: int, end_line: int
+) -> Tuple[int, int, int]:
+    """Estimate `(cyclomatic, cognitive, max_nesting)` for a syntax node span."""
+    lines = source_bytes.decode("utf-8", errors="replace").splitlines()
+    return compute_brace_complexity(lines, max(0, start_line - 1), end_line)
 
 
 def strip_quotes(text: str) -> str:

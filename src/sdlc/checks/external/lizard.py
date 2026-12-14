@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Callable, Iterable, List, Optional, Tuple
 
 from sdlc.checks.finding import CheckReport, CommandGateResult, ERROR, WARNING
+from sdlc.checks.shape.exempt import find_shape_exemption
 from sdlc.config.loader import CONFIG_RELATIVE_PATH
 from sdlc.config.schema.gates import LizardGateConfig
 from sdlc.config.tooling import get_install_hint
@@ -29,6 +30,7 @@ def run_lizard_gate(
     report: CheckReport,
     command_runner: Optional[CommandRunner] = None,
     program_finder: Optional[Callable[[str], Optional[str]]] = None,
+    allow: Optional[dict] = None,
 ) -> None:
     """Run Lizard over `root` when `gates.lizard.enabled` is true."""
     if not config.enabled:
@@ -56,12 +58,7 @@ def run_lizard_gate(
             output=combined[:600],
         )
     )
-    severity = ERROR if config.severity == "error" else WARNING
-    for location, message in warnings:
-        if severity == ERROR:
-            report.add_error("lizard-complexity", message, location)
-        else:
-            report.add_warning("lizard-complexity", message, location)
+    _emit_lizard_warnings(warnings, config.severity, allow or {}, report)
     if exit_code != 0 and not warnings:
         report.add_error(
             "lizard",
@@ -105,6 +102,23 @@ def parse_lizard_warnings(output: str) -> List[Tuple[str, str]]:
         location = "%s:%s" % (path, match.group("line"))
         parsed.append((location, match.group("message").strip()))
     return parsed
+
+
+def _emit_lizard_warnings(
+    warnings: List[Tuple[str, str]],
+    configured_severity: str,
+    exempt_map: dict,
+    report: CheckReport,
+) -> None:
+    severity = ERROR if configured_severity == "error" else WARNING
+    for location, message in warnings:
+        rel_path = location.split(":", 1)[0]
+        if exempt_map and find_shape_exemption(rel_path, exempt_map) is not None:
+            continue
+        if severity == ERROR:
+            report.add_error("lizard-complexity", message, location)
+        else:
+            report.add_warning("lizard-complexity", message, location)
 
 
 def _normalize_relative_path(raw_path: str) -> str:

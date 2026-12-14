@@ -24,7 +24,7 @@ SKIPPED_DIRECTORIES = set(
     ".git .sdlc node_modules vendor third_party dist build __pycache__ .venv venv"
     " .mypy_cache .pytest_cache .ruff_cache target .next .nuxt .svelte-kit .turbo"
     " coverage htmlcov .tox .terraform .gradle .cache .idea .vscode Pods"
-    " DerivedData .zrb".split()
+    " DerivedData .zrb .worktrees".split()
 )
 
 
@@ -67,7 +67,7 @@ EXPECTED_ROLE_BY_KIND = {"IMPLEMENTS": ROLE_SOURCE, "COVERS": ROLE_TEST}
 # `src/contest/` stays source. `features` is deliberately absent: `src/features/`
 # is a component directory more often than a Cucumber suite.
 DEFAULT_TEST_DIRECTORY_NAMES = (
-    "tests test spec specs __tests__ testing e2e cypress"
+    "tests test tests-js spec specs __tests__ testing e2e cypress"
     " integration-tests integration_tests".split()
 )
 

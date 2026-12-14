@@ -49,10 +49,12 @@ PREFIX_ROOTS = config.get("prefix_roots")
 SUBROOTS = config.get("subroots")
 
 TOKEN = re.compile(r"`([^`\n]+)`")
+FENCE = re.compile(r"^\s*```")
 URL = re.compile(r"https?://[^\s)\]|]+")
 LINE_CITATION = re.compile(r":\d+([,-]\d+)*$")
 NOT_A_PATH = ("http://", "https://")
 FILE_EXTENSION = re.compile(r"\.[A-Za-z0-9]{1,6}$")
+FORBID_LINE_CITATIONS = bool(config.get("forbid_line_citations"))
 
 
 def anchors_for(line: str) -> tuple[Path, ...]:
@@ -215,12 +217,22 @@ def main() -> int:
     checked = 0
     for page in config.pages():
         text = page.read_text(encoding="utf-8")
+        fenced = False
         for number, line in enumerate(text.splitlines(), start=1):
+            if FENCE.match(line):
+                fenced = not fenced
+                continue
+            if fenced:
+                continue
             anchors = anchors_for(line)
             for match in TOKEN.finditer(line):
                 token = match.group(1).strip()
                 without_citation = LINE_CITATION.sub("", token)
-                if without_citation != token and is_path_shaped(without_citation):
+                if (
+                    FORBID_LINE_CITATIONS
+                    and without_citation != token
+                    and is_path_shaped(without_citation)
+                ):
                     numbered.append(
                         "%s:%d: %s" % (config.relative(page), number, token)
                     )
