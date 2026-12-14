@@ -5,8 +5,6 @@
 
 from __future__ import annotations
 
-import json
-import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -21,6 +19,7 @@ from sdlc.traceability.spec_parse import get_spec_paths_by_slug
 from sdlc.workflow.isolation import check_review_isolation, get_worktree_fingerprint
 from sdlc.workflow.review_prompt import (
     build_review_prompt,
+    parse_reviewer_json,
     render_review_report_markdown,
     write_review_report_file,
 )
@@ -28,7 +27,6 @@ from sdlc.workflow.review_prompt import (
 VERDICT_APPROVE = "APPROVE"
 VERDICT_COMMENT = "COMMENT"
 VERDICT_REQUEST_CHANGES = "REQUEST CHANGES"
-JSON_FENCE_PATTERN = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL)
 
 
 @dataclass
@@ -71,9 +69,11 @@ def run_review_workflow(
 ) -> ReviewResult:
     """Run deterministic gates, invoke an isolated reviewer, and map verdict in Python."""
     root = Path(root)
-    mode, slug, effective_diff = _resolve_review_mode(
+    mode, slug, effective_diff, unknown_error = _resolve_review_mode(
         root, raw_slug, diff_ref, only_paths
     )
+    if unknown_error is not None:
+        return _build_unknown_feature_result(slug or str(raw_slug), unknown_error)
     engine_config, _ = load_engine_config(root)
     report = run_checks(
         root,
@@ -138,30 +138,6 @@ def compute_review_verdict(
     return VERDICT_APPROVE
 
 
-def parse_reviewer_json(output: str) -> Dict[str, List[Dict[str, str]]]:
-    """Extract structured checks and findings JSON from reviewer output."""
-    text = output.strip()
-    if not text:
-        return {"checks": [], "findings": []}
-    candidates = [text]
-    fenced = JSON_FENCE_PATTERN.search(text)
-    if fenced:
-        candidates.insert(0, fenced.group(1))
-    for candidate in candidates:
-        try:
-            data = json.loads(candidate)
-        except ValueError:
-            continue
-        if isinstance(data, dict):
-            checks = data.get("checks", [])
-            findings = data.get("findings", [])
-            return {
-                "checks": [c for c in checks if isinstance(c, dict)],
-                "findings": [f for f in findings if isinstance(f, dict)],
-            }
-    return {"checks": [], "findings": []}
-
-
 def _build_review_result(
     root: Path,
     mode: str,
@@ -202,22 +178,48 @@ def _build_review_result(
     )
 
 
+def _build_unknown_feature_result(slug: str, error_message: str) -> ReviewResult:
+    report = CheckReport()
+    report.add_error("unknown-feature", error_message, ".sdlc/specs/")
+    markdown = render_review_report_markdown(
+        slug, "invalid-feature", VERDICT_REQUEST_CHANGES, report, [], [], mode="spec"
+    )
+    return ReviewResult(
+        slug=slug,
+        mode="spec",
+        verdict=VERDICT_REQUEST_CHANGES,
+        provenance="invalid-feature",
+        report_path="",
+        report_markdown=markdown,
+        exit_code=EXIT_ERRORS,
+        checks=report,
+    )
+
+
 def _resolve_review_mode(
     root: Path,
     raw_slug: Optional[str],
     diff_ref: Optional[str],
     only_paths: Optional[Sequence[str]],
-) -> Tuple[str, Optional[str], Optional[str]]:
+) -> Tuple[str, Optional[str], Optional[str], Optional[str]]:
     specs = get_spec_paths_by_slug(str(root))
     if raw_slug and not diff_ref and not only_paths:
         slug = create_feature_slug(raw_slug)
+        if slug in specs:
+            return "spec", slug, None, None
         if specs:
-            return "spec", slug, None
-        return "diff", slug, "HEAD"
+            known = ", ".join(sorted(specs))
+            return (
+                "spec",
+                slug,
+                None,
+                "No spec found for feature '%s' (known features: %s)." % (slug, known),
+            )
+        return "diff", slug, "HEAD", None
     effective_diff = (
         diff_ref if diff_ref is not None else (None if only_paths else "HEAD")
     )
-    return "diff", None, effective_diff
+    return "diff", None, effective_diff, None
 
 
 def _should_write_report(root: Path, mode: str, write_report: Optional[bool]) -> bool:

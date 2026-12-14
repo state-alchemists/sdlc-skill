@@ -10,7 +10,7 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 from sdlc.checks.finding import CheckReport, CommandGateResult, ERROR, INFO, WARNING
 from sdlc.config.loader import CONFIG_RELATIVE_PATH
@@ -27,9 +27,12 @@ def run_semgrep_gate(
     report: CheckReport,
     command_runner: Optional[CommandRunner] = None,
     program_finder: Optional[Callable[[str], Optional[str]]] = None,
+    scope_files: Optional[Set[str]] = None,
 ) -> None:
     """Run Semgrep scan and optional `--test` suite when the gate is active."""
     if not _is_semgrep_active(root, config):
+        return
+    if scope_files is not None and not scope_files:
         return
     finder = program_finder or shutil.which
     if finder("semgrep") is None:
@@ -43,8 +46,12 @@ def run_semgrep_gate(
             report.add_warning("tool-missing", message, CONFIG_RELATIVE_PATH)
         return
     runner = command_runner or _run_subprocess
-    _run_semgrep_scan(root, config, runner, report)
-    if config.run_tests and _has_semgrep_test_fixtures(root, config.config):
+    _run_semgrep_scan(root, config, runner, report, scope_files=scope_files)
+    if (
+        scope_files is None
+        and config.run_tests
+        and _has_semgrep_test_fixtures(root, config.config)
+    ):
         _run_semgrep_tests(root, config, runner, report)
 
 
@@ -93,16 +100,23 @@ def _run_semgrep_scan(
     config: SemgrepGateConfig,
     runner: CommandRunner,
     report: CheckReport,
+    scope_files: Optional[Set[str]] = None,
 ) -> None:
+    targets = sorted(scope_files) if scope_files is not None else ["."]
     command = (
         ["semgrep", "--config", config.config, "--metrics=off", "--json", "--quiet"]
         + list(config.extra_args)
-        + ["."]
+        + targets
     )
     exit_code, stdout, stderr = runner(command, root)
-    findings = parse_semgrep_json(stdout)
+    raw_findings = parse_semgrep_json(stdout)
+    findings = (
+        [item for item in raw_findings if item["path"] in scope_files]
+        if scope_files is not None
+        else raw_findings
+    )
     combined = (stdout + "\n" + stderr).strip()
-    gate_exit = 0 if (exit_code in (0, 1) or findings) else exit_code
+    gate_exit = 0 if (exit_code in (0, 1) or raw_findings) else exit_code
     report.add_command_gate(
         CommandGateResult(
             name="semgrep",
@@ -118,7 +132,7 @@ def _run_semgrep_scan(
         )
         message = "[%s] %s" % (item["rule_id"], item["message"])
         _emit_finding(report, severity, "semgrep", message, location)
-    if exit_code not in (0, 1) and not findings:
+    if exit_code not in (0, 1) and not raw_findings:
         report.add_error(
             "semgrep",
             "semgrep exited %d: %s" % (exit_code, (stderr or stdout).strip()[:300]),

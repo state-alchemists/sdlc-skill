@@ -27,6 +27,7 @@ def run_external_gates(
     report: CheckReport,
     command_runner: Optional[CommandRunner] = None,
     program_finder: Optional[Callable[[str], Optional[str]]] = None,
+    scope_files: Optional[Set[str]] = None,
 ) -> None:
     """Execute active optional external gates (`semgrep`, `lizard`, `checkers`) over `root`."""
     gates = engine_config.gates
@@ -37,6 +38,7 @@ def run_external_gates(
         report,
         command_runner=command_runner,
         program_finder=program_finder,
+        scope_files=scope_files,
     )
     run_lizard_gate(
         root,
@@ -46,8 +48,9 @@ def run_external_gates(
         command_runner=command_runner,
         program_finder=program_finder,
         allow=engine_config.opinions.complexity.allow,
+        scope_files=scope_files,
     )
-    if gates.checkers:
+    if gates.checkers and scope_files is None:
         _run_custom_checkers(
             root, gates.checkers, report, command_runner=command_runner
         )

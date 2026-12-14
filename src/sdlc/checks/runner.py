@@ -88,6 +88,7 @@ def run_checks(
         report,
         only_feature,
         is_scoped,
+        scope_set,
         with_external_gates,
         apply_ratchet_baseline,
         with_map_checkers,
@@ -205,6 +206,7 @@ def _run_post_gates(
     report: CheckReport,
     only_feature: Optional[str],
     is_scoped: bool,
+    scope_set: Optional[Set[str]],
     with_external_gates: bool,
     apply_ratchet_baseline: bool,
     with_map_checkers: bool,
@@ -215,7 +217,7 @@ def _run_post_gates(
         _report_lint_advice(root, getattr(engine_config, "commands"), report)
         _report_ast_backend_advice(symbols_by_path, report)
     if with_external_gates:
-        run_external_gates(root, engine_config, context, report)
+        run_external_gates(root, engine_config, context, report, scope_files=scope_set)
     if apply_ratchet_baseline and not is_scoped:
         partial = frozenset({"spec-size", "doc-length"}) if only_feature else None
         apply_ratchet(

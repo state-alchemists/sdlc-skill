@@ -20,11 +20,17 @@ sys.path.insert(0, str(REPO_ROOT / "tests"))
 
 from harness import run_cases
 from sdlc.agents.any_runner import AgentRequest, AgentResult, AnyAgentRunner
-from sdlc.checks.finding import EXIT_CLEAN, EXIT_ERRORS, EXIT_WARNINGS
+from sdlc.checks.external.runner import run_external_gates
+from sdlc.checks.finding import CheckReport, EXIT_CLEAN, EXIT_ERRORS, EXIT_WARNINGS
 from sdlc.checks.ratchet import write_ratchet_baseline
 from sdlc.checks.runner import run_checks
 from sdlc.cli.app import main
-from sdlc.workflow.review import VERDICT_APPROVE, run_review_workflow
+from sdlc.config.loader import load_engine_config
+from sdlc.workflow.review import (
+    VERDICT_APPROVE,
+    VERDICT_REQUEST_CHANGES,
+    run_review_workflow,
+)
 
 
 class _StaticRunner(AnyAgentRunner):
@@ -330,6 +336,97 @@ def case_tight_ratchet_warns_on_unused_headroom_and_standalone_checkers_run():
         gate_names = {g.name for g in tight_report.command_gates}
         assert "checker:.sdlc/checkers/check_demo.py" in gate_names
         assert "checker:.sdlc/checkers/check_demo.py --self-test" in gate_names
+
+
+def case_scoped_checks_restrict_external_gates_and_skip_whole_repo_checkers():
+    """Diff/path-scoped runs scope Semgrep/Lizard to target files and skip whole-repo checkers."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _write(root / ".sdlc" / "semgrep" / "rules.yml", "rules: []\n")
+        _write(
+            root / ".sdlc" / "checkers" / "check_fail.py", "import sys\nsys.exit(1)\n"
+        )
+        _write_config(
+            root,
+            {
+                "gates": {
+                    "semgrep": {"enabled": True},
+                    "lizard": {"enabled": True},
+                    "checkers": [".sdlc/checkers/check_fail.py"],
+                }
+            },
+        )
+        _write(root / "src" / "changed.py", "def get_item():\n    return 1\n")
+        _write(root / "src" / "unchanged.py", "def get_other():\n    return 2\n")
+        engine_config, errors = load_engine_config(root)
+        assert not errors, errors
+        seen_commands = []
+
+        def fake_runner(cmd, _cwd):
+            seen_commands.append(cmd)
+            if cmd[0] == "semgrep":
+                payload = {
+                    "results": [
+                        {
+                            "path": "src/unchanged.py",
+                            "start": {"line": 1},
+                            "check_id": "rule.unchanged",
+                            "extra": {"message": "old", "severity": "ERROR"},
+                        }
+                    ]
+                }
+                return 0, json.dumps(payload), ""
+            return (
+                1,
+                "src/unchanged.py:1: warning: get_other has 20 CCN\n",
+                "",
+            )
+
+        scoped_report = CheckReport()
+        run_external_gates(
+            root,
+            engine_config,
+            None,
+            scoped_report,
+            command_runner=fake_runner,
+            program_finder=lambda name: "/usr/bin/%s" % name,
+            scope_files={"src/changed.py"},
+        )
+        assert len(seen_commands) == 2, seen_commands
+        assert seen_commands[0][-1] == "src/changed.py", seen_commands[0]
+        assert seen_commands[1][-1] == "src/changed.py", seen_commands[1]
+        assert not scoped_report.findings, scoped_report.findings
+
+        path_report = run_checks(
+            root,
+            only_paths=["src/changed.py"],
+            with_map_checkers=False,
+            with_external_gates=True,
+        )
+        assert not [
+            f for f in path_report.findings if f.check == "custom-checker"
+        ], path_report.findings
+
+
+def case_review_rejects_unknown_slug_when_specs_exist_without_spawning_reviewer():
+    """Misspelled feature slug fails fast with `unknown-feature` instead of reviewing whole repo."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _write(
+            root / ".sdlc" / "specs" / "auth" / "spec.md",
+            "# Feature Spec: Auth\n\n**Feature Key:** AUTH\n\n## Requirements\n"
+            "- `REQ-001`: The system SHALL authenticate users.\n",
+        )
+        runner = _StaticRunner('{"checks": [], "findings": []}')
+        result = run_review_workflow(
+            root, "misspelled-feature", runner=runner, with_tests=False
+        )
+        assert result.verdict == VERDICT_REQUEST_CHANGES, result
+        assert result.exit_code == EXIT_ERRORS, result
+        assert result.provenance == "invalid-feature", result
+        assert runner.prompts == [], "reviewer should not be invoked for unknown slug"
+        assert any(f.check == "unknown-feature" for f in result.checks.findings)
+        assert not (root / ".sdlc" / "reviews" / "misspelled-feature").exists()
 
 
 def _write(path: Path, text: str) -> None:

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import re
 import subprocess
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
@@ -17,6 +18,7 @@ from sdlc.config.loader import get_bundled_assets_root
 
 MAX_DIFF_CHARS = 12000
 MAX_GUIDE_CHARS = 3500
+JSON_FENCE_PATTERN = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL)
 
 
 def build_review_prompt(
@@ -55,6 +57,30 @@ def render_review_report_markdown(
     lines.extend(_render_findings(judgement_findings))
     lines.extend(["", "## Verdict", "- **%s**" % verdict, ""])
     return "\n".join(lines)
+
+
+def parse_reviewer_json(output: str) -> Dict[str, List[Dict[str, str]]]:
+    """Extract structured checks and findings JSON from reviewer output."""
+    text = output.strip()
+    if not text:
+        return {"checks": [], "findings": []}
+    candidates = [text]
+    fenced = JSON_FENCE_PATTERN.search(text)
+    if fenced:
+        candidates.insert(0, fenced.group(1))
+    for candidate in candidates:
+        try:
+            data = json.loads(candidate)
+        except ValueError:
+            continue
+        if isinstance(data, dict):
+            checks = data.get("checks", [])
+            findings = data.get("findings", [])
+            return {
+                "checks": [c for c in checks if isinstance(c, dict)],
+                "findings": [f for f in findings if isinstance(f, dict)],
+            }
+    return {"checks": [], "findings": []}
 
 
 def write_review_report_file(root: Path, slug: str, markdown: str) -> str:
