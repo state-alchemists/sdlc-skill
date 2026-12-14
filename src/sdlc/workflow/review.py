@@ -82,6 +82,18 @@ def run_review_workflow(
         diff_ref=effective_diff if mode == "diff" else None,
         only_paths=only_paths if mode == "diff" else None,
     )
+    if any(finding.check == "diff-scope" for finding in report.findings):
+        return _build_review_result(
+            root,
+            mode,
+            slug,
+            effective_diff,
+            "invalid-diff-scope",
+            report,
+            [],
+            [],
+            False,
+        )
     fingerprint = None if deterministic_only else get_worktree_fingerprint(root)
     judgement_checks, judgement_findings, provenance = _collect_judgement(
         root,
@@ -203,6 +215,7 @@ def _resolve_review_mode(
     only_paths: Optional[Sequence[str]],
 ) -> Tuple[str, Optional[str], Optional[str], Optional[str]]:
     specs = get_spec_paths_by_slug(str(root))
+    git_default = "HEAD" if (root / ".git").exists() else None
     if raw_slug and not diff_ref and not only_paths:
         slug = create_feature_slug(raw_slug)
         if slug in specs:
@@ -215,9 +228,9 @@ def _resolve_review_mode(
                 None,
                 "No spec found for feature '%s' (known features: %s)." % (slug, known),
             )
-        return "diff", slug, "HEAD", None
+        return "diff", slug, git_default, None
     effective_diff = (
-        diff_ref if diff_ref is not None else (None if only_paths else "HEAD")
+        diff_ref if diff_ref is not None else (None if only_paths else git_default)
     )
     return "diff", None, effective_diff, None
 

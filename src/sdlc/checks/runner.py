@@ -26,7 +26,7 @@ from sdlc.checks.shape import (
     check_declared_layouts,
     collect_project_files,
     filter_scanned_files,
-    get_changed_files,
+    resolve_changed_files,
 )
 from sdlc.checks.traceability import run_traceability_check
 from sdlc.config.loader import CONFIG_RELATIVE_PATH, load_engine_config
@@ -57,16 +57,16 @@ def run_checks(
 ) -> CheckReport:
     """Execute all deterministic gates over `root` and return a unified CheckReport."""
     report = CheckReport()
-    engine_config, config_errors = load_engine_config(root)
-    for message in config_errors:
-        report.add_error("config", message, CONFIG_RELATIVE_PATH)
-    _report_config_status(root, engine_config, report)
+    engine_config = _load_and_report_config(root, report)
+    changed_files, scope_failed = _resolve_diff_scope(root, diff_ref, report)
+    if scope_failed:
+        return report
     is_scoped = diff_ref is not None or bool(only_paths)
     context = run_traceability_check(
         root, report, only_feature=only_feature, raw_config=engine_config.raw
     )
     all_scanned = collect_project_files(root, context)
-    scanned, scope_set = _apply_file_scope(root, all_scanned, diff_ref, only_paths)
+    scanned, scope_set = _apply_file_scope(all_scanned, changed_files, only_paths)
     symbols_by_path = _parse_source_symbols(root, scanned, all_scanned, engine_config)
     _run_opinion_gates(
         root,
@@ -232,19 +232,37 @@ def _run_post_gates(
         _run_configured_command_gates(root, getattr(engine_config, "commands"), report)
 
 
+def _resolve_diff_scope(
+    root: Path, diff_ref: Optional[str], report: CheckReport
+) -> Tuple[Optional[Set[str]], bool]:
+    if diff_ref is None:
+        return None, False
+    changed_files, scope_error = resolve_changed_files(root, diff_ref)
+    if scope_error is not None:
+        report.add_error("diff-scope", scope_error, "")
+        return None, True
+    return changed_files, False
+
+
 def _apply_file_scope(
-    root: Path,
     all_scanned: List[Tuple[str, str]],
-    diff_ref: Optional[str],
+    changed_files: Optional[Set[str]],
     only_paths: Optional[Sequence[str]],
 ) -> Tuple[List[Tuple[str, str]], Optional[Set[str]]]:
-    if diff_ref is None and not only_paths:
+    if changed_files is None and not only_paths:
         return all_scanned, None
-    changed = get_changed_files(root, diff_ref) if diff_ref is not None else None
     scoped = filter_scanned_files(
-        all_scanned, changed_files=changed, path_globs=only_paths
+        all_scanned, changed_files=changed_files, path_globs=only_paths
     )
     return scoped, {rel for rel, _ in scoped}
+
+
+def _load_and_report_config(root: Path, report: CheckReport) -> object:
+    engine_config, config_errors = load_engine_config(root)
+    for message in config_errors:
+        report.add_error("config", message, CONFIG_RELATIVE_PATH)
+    _report_config_status(root, engine_config, report)
+    return engine_config
 
 
 def _report_config_status(
@@ -284,7 +302,11 @@ def _parse_source_symbols(
     targets = [
         rel for rel, role in (all_scanned if full else scanned) if role == "source"
     ]
-    return {rel: parse_file_symbols(root / rel) for rel in targets}
+    scope_nested = opinions.complexity.scope_nested_functions
+    return {
+        rel: parse_file_symbols(root / rel, scope_nested=scope_nested)
+        for rel in targets
+    }
 
 
 def _needs_full_graph(engine_config: object) -> bool:

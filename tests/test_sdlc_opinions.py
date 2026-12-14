@@ -429,6 +429,45 @@ def case_review_rejects_unknown_slug_when_specs_exist_without_spawning_reviewer(
         assert not (root / ".sdlc" / "reviews" / "misspelled-feature").exists()
 
 
+def case_complexity_honors_scope_nested_functions_toggle():
+    """`scope_nested_functions: false` counts nested helper branches in the enclosing function."""
+    source = (
+        "def run_outer(value):\n"
+        "    def _branch(item):\n"
+        "        if item > 2:\n"
+        "            return 2\n"
+        "        if item > 1:\n"
+        "            return 1\n"
+        "        return 0\n"
+        "    return _branch(value)\n"
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _write(root / "nested.py", source)
+        for scope_nested, expect_finding in ((True, False), (False, True)):
+            _write_config(
+                root,
+                {
+                    "opinions": {
+                        "complexity": {
+                            "enabled": True,
+                            "max_cyclomatic": 2,
+                            "scope_nested_functions": scope_nested,
+                        }
+                    }
+                },
+            )
+            report = run_checks(
+                root, with_map_checkers=False, with_external_gates=False
+            )
+            matches = [
+                f
+                for f in report.findings
+                if f.check == "complexity-cyclomatic" and "run_outer" in f.message
+            ]
+            assert bool(matches) is expect_finding, (scope_nested, report.findings)
+
+
 def _write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")

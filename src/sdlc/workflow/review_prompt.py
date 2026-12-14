@@ -8,15 +8,14 @@ from __future__ import annotations
 import datetime
 import json
 import re
-import subprocess
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
 from sdlc.checks.finding import CheckReport
 from sdlc.config.bootstrap import detect_canonical_languages
 from sdlc.config.loader import get_bundled_assets_root
+from sdlc.workflow.review_diff import MAX_DIFF_CHARS, read_review_diff
 
-MAX_DIFF_CHARS = 12000
 MAX_GUIDE_CHARS = 3500
 JSON_FENCE_PATTERN = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL)
 
@@ -138,7 +137,7 @@ def _build_diff_review_prompt(
 ) -> str:
     scope_desc = _describe_scope(diff_ref, only_paths)
     project_guide = _read_project_guide(root)
-    diff_excerpt = _read_git_diff(root, diff_ref, only_paths)
+    diff_excerpt = read_review_diff(root, diff_ref, only_paths, MAX_DIFF_CHARS)
     guides = _load_language_guides_summary(languages)
     return "\n".join(
         [
@@ -195,24 +194,6 @@ def _read_project_guide(root: Path) -> str:
             text = path.read_text(encoding="utf-8", errors="replace").strip()
             return "PROJECT GUIDE (%s):\n%s\n" % (name, text[:3000])
     return ""
-
-
-def _read_git_diff(
-    root: Path, diff_ref: Optional[str], only_paths: Optional[Sequence[str]]
-) -> str:
-    if not (root / ".git").exists():
-        return ""
-    cmd = ["git", "diff", diff_ref or "HEAD"]
-    if only_paths:
-        cmd.append("--")
-        cmd.extend(only_paths)
-    completed = subprocess.run(cmd, cwd=str(root), capture_output=True, text=True)
-    if completed.returncode != 0:
-        return ""
-    text = completed.stdout.strip()
-    if len(text) > MAX_DIFF_CHARS:
-        return text[:MAX_DIFF_CHARS] + "\n... (diff truncated)"
-    return text
 
 
 def _describe_scope(

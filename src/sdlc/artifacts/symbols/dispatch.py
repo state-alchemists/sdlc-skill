@@ -26,6 +26,7 @@ from sdlc.artifacts.symbols.types import (
 def parse_file_symbols(
     file_path: Path,
     parser_loader: Optional[Callable[[str], Optional[Any]]] = None,
+    scope_nested: bool = True,
 ) -> ParsedFileSymbols:
     """Extract functions, methods, visibility, bool returns, and imports from a source file."""
     try:
@@ -34,7 +35,7 @@ def parse_file_symbols(
         return ParsedFileSymbols(language="unknown", parser_backend="other")
     suffix = file_path.suffix.lower()
     if suffix == ".py":
-        return parse_python_symbols(source, str(file_path))
+        return parse_python_symbols(source, str(file_path), scope_nested=scope_nested)
     treesitter_result = parse_treesitter_symbols(
         file_path, source, parser_loader=parser_loader
     )

@@ -270,6 +270,73 @@ def case_implement_preserves_uncommitted_sdlc_files_while_reverting_agent_edits(
         assert not (root / ".sdlc" / "rogue.md").exists()
 
 
+def case_diff_review_prompt_includes_untracked_files_and_fails_on_bad_ref():
+    """Diff review includes untracked files in prompt and fails fast on invalid `--diff` ref."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "base.py").write_text(
+            "def get_base():\n    return 1\n", encoding="utf-8"
+        )
+        subprocess.run(["git", "init", "-q"], cwd=str(root), check=True)
+        subprocess.run(
+            ["git", "config", "user.email", "test@example.com"],
+            cwd=str(root),
+            check=True,
+        )
+        subprocess.run(
+            ["git", "config", "user.name", "Test"], cwd=str(root), check=True
+        )
+        subprocess.run(["git", "add", "."], cwd=str(root), check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "seed"], cwd=str(root), check=True)
+
+        (root / "new_feature.py").write_text(
+            "def compute_total(amount):\n    return amount + 42\n", encoding="utf-8"
+        )
+        (root / "ignored_by_scope.py").write_text("SECRET = 99\n", encoding="utf-8")
+        prompts = []
+
+        def _record(req: AgentRequest, _attempt: int) -> AgentResult:
+            prompts.append(req.prompt)
+            return AgentResult(
+                0,
+                json.dumps(
+                    {
+                        "checks": [
+                            {"name": "Correctness", "status": "PASS", "notes": "ok"}
+                        ],
+                        "findings": [],
+                    }
+                ),
+                "mock",
+                "fresh-isolated-mock",
+            )
+
+        scoped = run_review_workflow(
+            root,
+            runner=_ScriptedRunner(_record),
+            with_tests=False,
+            diff_ref="HEAD",
+            only_paths=["new_feature.py"],
+        )
+        assert scoped.verdict == VERDICT_APPROVE, scoped.to_dict()
+        assert len(prompts) == 1
+        assert "+++ b/new_feature.py" in prompts[0], prompts[0]
+        assert "+    return amount + 42" in prompts[0], prompts[0]
+        assert "ignored_by_scope.py" not in prompts[0], prompts[0]
+
+        prompts.clear()
+        invalid = run_review_workflow(
+            root,
+            runner=_ScriptedRunner(_record),
+            with_tests=False,
+            diff_ref="does-not-exist",
+        )
+        assert invalid.verdict == VERDICT_REQUEST_CHANGES, invalid.to_dict()
+        assert invalid.exit_code == EXIT_ERRORS, invalid.to_dict()
+        assert prompts == [], "reviewer should not run for invalid diff ref"
+        assert any(f.check == "diff-scope" for f in invalid.checks.findings)
+
+
 def _init_git_project(root: Path, with_code: bool = False) -> None:
     (root / ".sdlc" / "specs" / "demo").mkdir(parents=True)
     (root / "app").mkdir()

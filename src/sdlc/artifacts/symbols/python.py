@@ -13,7 +13,9 @@ from sdlc.artifacts.symbols.complexity import compute_python_complexity
 from sdlc.artifacts.symbols.types import FunctionSymbol, NameSymbol, ParsedFileSymbols
 
 
-def parse_symbols(source: str, filename: str = "") -> ParsedFileSymbols:
+def parse_symbols(
+    source: str, filename: str = "", scope_nested: bool = True
+) -> ParsedFileSymbols:
     """Extract module and class functions, visibility via `__all__`, complexity, and imports."""
     try:
         tree = ast.parse(source, filename=filename)
@@ -23,9 +25,11 @@ def parse_symbols(source: str, filename: str = "") -> ParsedFileSymbols:
     functions: List[FunctionSymbol] = []
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            functions.append(_build_module_function(node, exported))
+            functions.append(
+                _build_module_function(node, exported, scope_nested=scope_nested)
+            )
         elif isinstance(node, ast.ClassDef):
-            functions.extend(_build_class_methods(node))
+            functions.extend(_build_class_methods(node, scope_nested=scope_nested))
     return ParsedFileSymbols(
         language="python",
         functions=functions,
@@ -37,22 +41,32 @@ def parse_symbols(source: str, filename: str = "") -> ParsedFileSymbols:
 
 
 def _build_module_function(
-    node: Union[ast.FunctionDef, ast.AsyncFunctionDef], exported: Optional[Set[str]]
+    node: Union[ast.FunctionDef, ast.AsyncFunctionDef],
+    exported: Optional[Set[str]],
+    scope_nested: bool = True,
 ) -> FunctionSymbol:
     is_public = (
         node.name in exported if exported is not None else not node.name.startswith("_")
     )
-    return _build_function_record(node, "function", "", is_public)
+    return _build_function_record(
+        node, "function", "", is_public, scope_nested=scope_nested
+    )
 
 
-def _build_class_methods(node: ast.ClassDef) -> List[FunctionSymbol]:
+def _build_class_methods(
+    node: ast.ClassDef, scope_nested: bool = True
+) -> List[FunctionSymbol]:
     methods: List[FunctionSymbol] = []
     for item in node.body:
         if not isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
         methods.append(
             _build_function_record(
-                item, "method", node.name, not item.name.startswith("_")
+                item,
+                "method",
+                node.name,
+                not item.name.startswith("_"),
+                scope_nested=scope_nested,
             )
         )
     return methods
@@ -63,8 +77,11 @@ def _build_function_record(
     kind: str,
     owner: str,
     is_public: bool,
+    scope_nested: bool = True,
 ) -> FunctionSymbol:
-    cyclomatic, cognitive, max_nesting = compute_python_complexity(node)
+    cyclomatic, cognitive, max_nesting = compute_python_complexity(
+        node, scope_nested=scope_nested
+    )
     params = [
         arg for arg in _get_function_arguments(node) if arg.arg not in ("self", "cls")
     ]

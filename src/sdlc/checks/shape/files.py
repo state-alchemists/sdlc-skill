@@ -58,30 +58,65 @@ def to_relative(root: Path, path: Path) -> str:
 
 def get_changed_files(root: Path, diff_ref: str = "HEAD") -> Optional[Set[str]]:
     """Return repo-relative POSIX paths changed vs `diff_ref` (plus untracked for HEAD)."""
-    if not (Path(root) / ".git").exists():
-        return None
-    changed: Set[str] = set()
-    diff_cmd = ["git", "diff", "--name-only", diff_ref]
-    completed = subprocess.run(diff_cmd, cwd=str(root), capture_output=True, text=True)
+    changed, _ = resolve_changed_files(root, diff_ref)
+    return changed
+
+
+def resolve_changed_files(
+    root: Path, diff_ref: str = "HEAD"
+) -> Tuple[Optional[Set[str]], Optional[str]]:
+    """Return `(changed_paths, error_message)` for `diff_ref` (plus untracked for HEAD)."""
+    root_path = Path(root)
+    if not (root_path / ".git").exists():
+        return (
+            None,
+            "Cannot resolve --diff '%s': no Git repository found at %s."
+            % (diff_ref, root_path),
+        )
+    try:
+        completed = subprocess.run(
+            ["git", "diff", "--name-only", diff_ref],
+            cwd=str(root_path),
+            capture_output=True,
+            text=True,
+        )
+    except OSError as error:
+        return None, "Cannot resolve --diff '%s': %s" % (diff_ref, error)
     if completed.returncode != 0:
-        return None
+        detail = (completed.stderr or completed.stdout).strip()
+        suffix = ": %s" % detail if detail else ""
+        return None, "Invalid git diff reference '%s'%s" % (diff_ref, suffix)
+    changed: Set[str] = set()
     for line in completed.stdout.splitlines():
         cleaned = line.strip().replace("\\", "/")
         if cleaned:
             changed.add(cleaned)
     if diff_ref == "HEAD":
-        untracked = subprocess.run(
+        changed.update(list_untracked_files(root_path))
+    return changed, None
+
+
+def list_untracked_files(root: Path) -> List[str]:
+    """Return sorted repo-relative POSIX paths of untracked non-ignored files."""
+    if not (Path(root) / ".git").exists():
+        return []
+    try:
+        completed = subprocess.run(
             ["git", "ls-files", "--others", "--exclude-standard"],
             cwd=str(root),
             capture_output=True,
             text=True,
         )
-        if untracked.returncode == 0:
-            for line in untracked.stdout.splitlines():
-                cleaned = line.strip().replace("\\", "/")
-                if cleaned:
-                    changed.add(cleaned)
-    return changed
+    except OSError:
+        return []
+    if completed.returncode != 0:
+        return []
+    files = [
+        line.strip().replace("\\", "/")
+        for line in completed.stdout.splitlines()
+        if line.strip()
+    ]
+    return sorted(set(files))
 
 
 def filter_scanned_files(
@@ -97,12 +132,13 @@ def filter_scanned_files(
         filtered = [
             (rel, role)
             for rel, role in filtered
-            if any(_is_matching_scope_pattern(rel, pat) for pat in path_globs)
+            if any(is_matching_scope_pattern(rel, pat) for pat in path_globs)
         ]
     return filtered
 
 
-def _is_matching_scope_pattern(relative: str, pattern: str) -> bool:
+def is_matching_scope_pattern(relative: str, pattern: str) -> bool:
+    """Return whether `relative` matches a scoped directory, path glob, or basename."""
     norm = pattern.replace("\\", "/").strip("/")
     if not norm:
         return True
