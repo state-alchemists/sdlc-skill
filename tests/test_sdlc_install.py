@@ -26,8 +26,8 @@ from sdlc.installer.skills import SKILLS_DIRECTORY, list_shipped_skills
 def case_install_copies_every_shipped_skill():
     """Each shipped skill lands in the harness directory with its SKILL.md."""
     with tempfile.TemporaryDirectory() as home:
-        _make_harness_home(Path(home), "claude")
         with _home(home):
+            _make_harness_home("claude")
             code, output = _run(["install", "--harness", "claude"])
         target = Path(home) / ".claude" / "skills"
         assert code == 0, output
@@ -62,8 +62,8 @@ def case_list_names_the_harnesses_and_writes_nothing():
 def case_unknown_harness_exits_two_without_writing():
     """A name the table does not know is refused before anything is created."""
     with tempfile.TemporaryDirectory() as home:
-        _make_harness_home(Path(home), "claude")
         with _home(home):
+            _make_harness_home("claude")
             code, output = _run(["install", "--harness", "claude,nosuch"])
         assert code == 2, (code, output)
         assert "Unknown harness: nosuch" in output, output
@@ -102,8 +102,8 @@ def case_package_ships_its_skills_in_the_wheel():
     assert not (REPO_ROOT / "skills").exists()
 
 
-def _make_harness_home(home, harness_id):
-    """Create a harness's own home, which is what auto-detection reads."""
+def _make_harness_home(harness_id):
+    """Create a harness's own home inside the active `$HOME`, which auto-detection reads."""
     from sdlc.installer.registry import read_harness_directory
 
     directory = read_harness_directory(harness_id)

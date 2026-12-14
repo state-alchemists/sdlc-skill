@@ -24,6 +24,21 @@ def add_check_parser(sub: argparse._SubParsersAction) -> None:
     p.add_argument(
         "--feature", default=None, help="Restrict findings to one feature slug."
     )
+    p.add_argument(
+        "--diff",
+        nargs="?",
+        const="HEAD",
+        default=None,
+        metavar="REF",
+        help="Check only files changed against REF (default: HEAD + untracked).",
+    )
+    p.add_argument(
+        "--paths",
+        action="append",
+        default=[],
+        metavar="PATH_OR_GLOB",
+        help="Restrict findings to matching paths or globs (repeatable).",
+    )
     p.add_argument("--strict", action="store_true", help="Exit 1 on warnings.")
     p.add_argument(
         "--with-tests", action="store_true", help="Run configured test/lint gates."
@@ -51,6 +66,8 @@ def handle_check(args: argparse.Namespace) -> int:
         with_tests=args.with_tests,
         with_map_checkers=not args.no_map,
         with_external_gates=not args.no_external,
+        diff_ref=args.diff,
+        only_paths=args.paths or None,
     )
     if args.feature is None:
         report_garden_debt(Path(args.root).resolve(), report)

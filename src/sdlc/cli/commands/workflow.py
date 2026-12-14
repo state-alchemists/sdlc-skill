@@ -63,10 +63,31 @@ def handle_implement(args: argparse.Namespace) -> int:
 def add_review_parser(sub: argparse._SubParsersAction) -> None:
     """Register `sdlc review`."""
     p = sub.add_parser(
-        "review", help="Run deterministic checks + fresh isolated review."
+        "review",
+        help="Run deterministic checks + fresh isolated review (spec or diff mode).",
     )
-    p.add_argument("slug", help="Feature slug.")
+    p.add_argument(
+        "slug",
+        nargs="?",
+        default=None,
+        help="Optional feature slug (omit for zero-artifact diff/path review).",
+    )
     p.add_argument("--root", default=".", help="Project root directory.")
+    p.add_argument(
+        "--diff",
+        nargs="?",
+        const="HEAD",
+        default=None,
+        metavar="REF",
+        help="Review files changed against REF (default: HEAD + untracked).",
+    )
+    p.add_argument(
+        "--paths",
+        action="append",
+        default=[],
+        metavar="PATH_OR_GLOB",
+        help="Review specific paths or globs (repeatable).",
+    )
     p.add_argument(
         "--runner", default=None, help="Runner: auto, zrb, claude, codex, agy."
     )
@@ -75,6 +96,9 @@ def add_review_parser(sub: argparse._SubParsersAction) -> None:
     )
     p.add_argument(
         "--no-tests", action="store_true", help="Skip configured shell test gates."
+    )
+    p.add_argument(
+        "--write", action="store_true", help="Write review report under .sdlc/reviews/."
     )
     p.add_argument(
         "--no-write", action="store_true", help="Do not write review report file."
@@ -87,24 +111,30 @@ def add_review_parser(sub: argparse._SubParsersAction) -> None:
 
 def handle_review(args: argparse.Namespace) -> int:
     """Run the review workflow and print its verdict and provenance."""
+    write_flag = True if args.write else (False if args.no_write else None)
     result = run_review_workflow(
         Path(args.root).resolve(),
         args.slug,
         runner_name=args.runner,
         deterministic_only=args.deterministic_only,
         with_tests=not args.no_tests,
-        write_report=not args.no_write,
+        write_report=write_flag,
+        diff_ref=args.diff,
+        only_paths=args.paths or None,
     )
     if args.as_json:
         print(format_json_payload(result.to_dict()))
     else:
         print(
-            "review %s: %s (provenance=%s, report=%s)"
+            "review %s [%s]: %s (provenance=%s, report=%s)"
             % (
                 result.slug,
+                result.mode,
                 result.verdict,
                 result.provenance,
-                result.report_path or "none",
+                result.report_path or "stdout",
             )
         )
+        if not result.report_path and result.report_markdown:
+            print("\n" + result.report_markdown)
     return result.exit_code

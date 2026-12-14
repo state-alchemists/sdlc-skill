@@ -15,13 +15,18 @@ from sdlc.artifacts.symbols.treesitter.loader import (
 from sdlc.artifacts.symbols.treesitter.nodes import (
     STRING_NODE_TYPES,
     collect_called_names,
-    collect_parameter_names,
+    collect_nested_variables,
+    compute_node_complexity,
     get_field_child,
     get_node_name,
     get_node_text,
     is_bool_return_node,
     is_symbol_public,
     strip_quotes,
+)
+from sdlc.artifacts.symbols.treesitter.parameters import (
+    collect_parameter_names,
+    collect_parameters,
 )
 from sdlc.artifacts.symbols.types import FunctionSymbol, NameSymbol, ParsedFileSymbols
 
@@ -152,6 +157,11 @@ def _walk_syntax_node(
         _collect_function_node(
             node, language, grammar, source_bytes, owner, is_exported, functions, names
         )
+        names.extend(
+            collect_nested_variables(
+                node, source_bytes, FUNCTION_TYPES, CONTAINER_TYPES, VARIABLE_TYPES
+            )
+        )
         return
     if node_type in VARIABLE_TYPES:
         _collect_variable_node(
@@ -271,6 +281,12 @@ def _build_function_symbol(
     is_exported: bool,
     source_bytes: bytes,
 ) -> FunctionSymbol:
+    start_line = getattr(node, "start_point", (0, 0))[0] + 1
+    end_line = getattr(node, "end_point", (0, 0))[0] + 1
+    cyclomatic, cognitive, max_nesting = compute_node_complexity(
+        source_bytes, start_line, end_line
+    )
+    params, bool_params = collect_parameters(node, source_bytes)
     return FunctionSymbol(
         name=name.lstrip("#"),
         kind="method" if owner else "function",
@@ -279,9 +295,14 @@ def _build_function_symbol(
             node, name, language, grammar, owner, is_exported, source_bytes
         ),
         returns_bool=is_bool_return_node(node, source_bytes),
-        start_line=getattr(node, "start_point", (0, 0))[0] + 1,
-        end_line=getattr(node, "end_point", (0, 0))[0] + 1,
+        start_line=start_line,
+        end_line=end_line,
         calls=collect_called_names(node, source_bytes),
+        param_count=len(params),
+        bool_param_count=bool_params,
+        cyclomatic=cyclomatic,
+        cognitive=cognitive,
+        max_nesting=max_nesting,
     )
 
 

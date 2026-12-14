@@ -39,32 +39,44 @@ def parse_allow_map(raw_allow: Any, prefix: str, errors: List[str]) -> Dict[str,
 
 
 def parse_optional_int(
-    section: Dict[str, Any], prefix: str, key: str, errors: List[str]
+    section: Dict[str, Any],
+    prefix: str,
+    key: str,
+    errors: List[str],
+    default: Optional[int] = None,
 ) -> Optional[int]:
-    """Return a positive integer, or None when absent."""
-    if key not in section or section[key] is None:
-        return None
+    """Return a positive integer, `default` when absent, or None when explicitly null."""
+    if key not in section:
+        return default
     value = section[key]
+    if value is None:
+        return None
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
         errors.append("%s.%s must be a positive integer." % (prefix, key))
-        return None
+        return default
     return value
 
 
 def parse_optional_ratio(
-    section: Dict[str, Any], prefix: str, key: str, errors: List[str]
+    section: Dict[str, Any],
+    prefix: str,
+    key: str,
+    errors: List[str],
+    default: Optional[float] = None,
 ) -> Optional[float]:
-    """Return a number in (0, 1], or None when absent."""
-    if key not in section or section[key] is None:
-        return None
+    """Return a number in (0, 1], `default` when absent, or None when explicitly null."""
+    if key not in section:
+        return default
     value = section[key]
+    if value is None:
+        return None
     if (
         isinstance(value, bool)
         or not isinstance(value, (int, float))
         or not (0 < value <= 1)
     ):
         errors.append("%s.%s must be a number in (0, 1]." % (prefix, key))
-        return None
+        return default
     return float(value)
 
 

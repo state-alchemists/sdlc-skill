@@ -55,11 +55,16 @@ def load_config(root, report):
         report_config(report, "Must hold a JSON object.")
         return config
 
-    engine_sections = frozenset(("shape", "naming", "agent", "commands", "gates"))
+    engine_dict_sections = frozenset(
+        "shape naming opinions ratchet allow agent commands gates".split()
+    )
     for section_name, section in sorted(declared.items()):
-        if section_name in engine_sections:
+        if section_name in engine_dict_sections:
             if not isinstance(section, dict):
                 report_config(report, "Section '%s' must be an object." % section_name)
+        elif section_name == "languages":
+            if not is_list_of_strings(section):
+                report_config(report, "Section 'languages' must be a list of strings.")
         elif section_name not in config:
             report_config(
                 report,

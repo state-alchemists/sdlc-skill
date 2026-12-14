@@ -1,4 +1,4 @@
-"""Multi-language dependency-direction (`Code Layout` Depends on) & import-cycle GATE."""
+"""Multi-language dependency-direction (config layers or spec Code Layout) & import-cycle GATE."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
 # IMPLEMENTS: CLI:REQ-004, CLI:NFR-001
@@ -6,16 +6,22 @@
 from __future__ import annotations
 
 import collections
+import fnmatch
 import os
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
 from sdlc.artifacts.layout import get_code_layout_dependencies
-from sdlc.checks.finding import CheckReport, ERROR, WARNING
-from sdlc.checks.shape import find_shape_exemption
 from sdlc.artifacts.symbols import ParsedFileSymbols
+from sdlc.checks.finding import CheckReport, ERROR, WARNING
+from sdlc.checks.opinions.import_resolve import (
+    build_module_index,
+    resolve_internal_imports,
+)
+from sdlc.checks.shape import find_shape_exemption
+from sdlc.checks.shape.report import emit
 from sdlc.checks.traceability import TraceabilityContext
-from sdlc.config.schema import EngineConfig
+from sdlc.config.schema import EngineConfig, LayerRuleConfig
 
 
 def check_architecture_layers(
@@ -26,20 +32,25 @@ def check_architecture_layers(
     symbols_by_path: Dict[str, ParsedFileSymbols],
     report: CheckReport,
     only_feature: Optional[str] = None,
+    scope_files: Optional[Set[str]] = None,
 ) -> None:
-    """Enforce declared `Code Layout` dependency direction and detect import cycles."""
-    shape = engine_config.shape
-    if not shape.enabled or not (
-        shape.enforce_layout_dependencies or shape.check_import_cycles
+    """Enforce declared config/spec layer dependencies and detect import cycles."""
+    org = engine_config.opinions.organization
+    if not org.enabled or not (
+        org.enforce_layout_dependencies or org.check_import_cycles or org.layers
     ):
         return
-    severity = ERROR if shape.severity == "error" else WARNING
+    severity = ERROR if org.severity == "error" else WARNING
     graph = build_internal_import_graph(source_files, symbols_by_path)
-    if shape.check_import_cycles:
-        _report_import_cycles(graph, shape.allow, severity, report)
-    if shape.enforce_layout_dependencies:
+    if org.check_import_cycles:
+        _report_import_cycles(graph, org.allow, scope_files, severity, report)
+    if org.layers:
+        _report_config_layer_violations(
+            org.layers, graph, org.allow, scope_files, severity, report
+        )
+    if org.enforce_layout_dependencies:
         _report_layout_dependency_violations(
-            root, context, graph, shape.allow, severity, report, only_feature
+            context, graph, org.allow, scope_files, severity, report, only_feature
         )
 
 
@@ -47,37 +58,41 @@ def build_internal_import_graph(
     source_files: List[str], symbols_by_path: Dict[str, ParsedFileSymbols]
 ) -> Dict[str, Set[str]]:
     """Build adjacency map of `source_rel_path -> {imported_internal_rel_paths}`."""
-    module_index = _build_module_index(source_files)
+    module_index, dir_files = build_module_index(source_files)
     graph: Dict[str, Set[str]] = {rel: set() for rel in source_files}
     for rel in source_files:
         parsed = symbols_by_path.get(rel)
         if parsed is None:
             continue
         for imp in parsed.imports:
-            resolved = _resolve_internal_import(rel, imp, parsed.language, module_index)
-            if resolved and resolved != rel:
-                graph[rel].add(resolved)
+            for resolved in resolve_internal_imports(
+                rel, imp, parsed.language, module_index, dir_files
+            ):
+                if resolved and resolved != rel:
+                    graph[rel].add(resolved)
     return graph
 
 
 def _report_import_cycles(
     graph: Dict[str, Set[str]],
     allow: Dict[str, str],
+    scope_files: Optional[Set[str]],
     severity: str,
     report: CheckReport,
 ) -> None:
     visited: Set[str] = set()
     reported_cycles: Set[Tuple[str, ...]] = set()
     for start in sorted(graph):
-        if start in visited:
-            continue
-        _walk_import_cycles(start, graph, visited, [], set(), reported_cycles)
+        if start not in visited:
+            _walk_import_cycles(start, graph, visited, [], set(), reported_cycles)
     for cycle in sorted(reported_cycles):
+        if scope_files is not None and not any(node in scope_files for node in cycle):
+            continue
         location = cycle[0]
         if find_shape_exemption(location, allow) is not None:
             continue
         chain = " -> ".join(list(cycle) + [cycle[0]])
-        _emit(
+        emit(
             report,
             severity,
             "import-cycle",
@@ -86,11 +101,45 @@ def _report_import_cycles(
         )
 
 
+def _report_config_layer_violations(
+    layers: Tuple[LayerRuleConfig, ...],
+    graph: Dict[str, Set[str]],
+    allow: Dict[str, str],
+    scope_files: Optional[Set[str]],
+    severity: str,
+    report: CheckReport,
+) -> None:
+    allowed_by_name = {
+        layer.name: set(layer.depends_on) | {layer.name} for layer in layers
+    }
+    for src_file, targets in sorted(graph.items()):
+        if scope_files is not None and src_file not in scope_files:
+            continue
+        if find_shape_exemption(src_file, allow) is not None:
+            continue
+        src_layer = _find_config_layer(src_file, layers)
+        if src_layer is None:
+            continue
+        allowed = allowed_by_name[src_layer]
+        for dst_file in sorted(targets):
+            dst_layer = _find_config_layer(dst_file, layers)
+            if dst_layer is None or dst_layer in allowed:
+                continue
+            emit(
+                report,
+                severity,
+                "layer-dependency",
+                "'%s' (layer %s) imports '%s' (layer %s), which is not in depends_on."
+                % (src_file, src_layer, dst_file, dst_layer),
+                src_file,
+            )
+
+
 def _report_layout_dependency_violations(
-    root: Path,
     context: TraceabilityContext,
     graph: Dict[str, Set[str]],
     allow: Dict[str, str],
+    scope_files: Optional[Set[str]],
     severity: str,
     report: CheckReport,
     only_feature: Optional[str],
@@ -98,9 +147,8 @@ def _report_layout_dependency_violations(
     for slug, spec in sorted(context.specs_by_slug.items()):
         if only_feature and slug != only_feature:
             continue
-        spec_path = Path(spec["path"])
         try:
-            spec_text = spec_path.read_text(encoding="utf-8")
+            spec_text = Path(spec["path"]).read_text(encoding="utf-8")
         except OSError:
             continue
         deps_by_row = get_code_layout_dependencies(spec_text)
@@ -108,6 +156,8 @@ def _report_layout_dependency_violations(
             continue
         rows = sorted(deps_by_row.keys(), key=len, reverse=True)
         for src_file, targets in sorted(graph.items()):
+            if scope_files is not None and src_file not in scope_files:
+                continue
             src_row = _find_layout_row(src_file, rows)
             if src_row is None or find_shape_exemption(src_file, allow) is not None:
                 continue
@@ -116,7 +166,7 @@ def _report_layout_dependency_violations(
                 dst_row = _find_layout_row(dst_file, rows)
                 if dst_row is None or dst_row == src_row or dst_row in allowed:
                     continue
-                _emit(
+                emit(
                     report,
                     severity,
                     "layout-dependency",
@@ -126,45 +176,16 @@ def _report_layout_dependency_violations(
                 )
 
 
-def _build_module_index(source_files: List[str]) -> Dict[str, str]:
-    index: Dict[str, str] = {}
-    for rel in source_files:
-        norm = rel.replace("\\", "/")
-        stem = os.path.splitext(norm)[0]
-        index[norm] = norm
-        index[stem] = norm
-        if stem.endswith("/__init__"):
-            pkg = stem[: -len("/__init__")]
-            index[pkg] = norm
-            index[pkg.replace("/", ".")] = norm
-        dotted = stem.replace("/", ".")
-        index[dotted] = norm
-        if dotted.startswith("src."):
-            short = dotted[4:]
-            index[short] = norm
-            if short.endswith(".__init__"):
-                index[short[: -len(".__init__")]] = norm
-    return index
-
-
-def _resolve_internal_import(
-    src_rel: str, raw_import: str, language: str, module_index: Dict[str, str]
-) -> Optional[str]:
-    if language == "python":
-        return module_index.get(raw_import)
-    if language == "js_ts" and raw_import.startswith("."):
-        base_dir = os.path.dirname(src_rel)
-        joined = os.path.normpath(os.path.join(base_dir, raw_import)).replace("\\", "/")
-        for candidate in (joined, joined + "/index"):
-            if candidate in module_index:
-                return module_index[candidate]
-    if language == "go":
-        parts = raw_import.strip("/").split("/")
-        for idx in range(len(parts)):
-            suffix = "/".join(parts[idx:])
-            for key, target in module_index.items():
-                if key.startswith(suffix + "/") and target.endswith(".go"):
-                    return target
+def _find_config_layer(rel: str, layers: Tuple[LayerRuleConfig, ...]) -> Optional[str]:
+    for layer in layers:
+        for pattern in layer.paths:
+            norm = pattern.replace("\\", "/")
+            if norm.endswith("/**") and rel.startswith(norm[:-2]):
+                return layer.name
+            if norm.endswith("/") and rel.startswith(norm):
+                return layer.name
+            if fnmatch.fnmatchcase(rel, norm):
+                return layer.name
     return None
 
 
@@ -184,8 +205,7 @@ def _walk_import_cycles(
             idx = stack.index(neighbor)
             cycle = tuple(stack[idx:])
             min_idx = cycle.index(min(cycle))
-            canonical = cycle[min_idx:] + cycle[:min_idx]
-            reported.add(canonical)
+            reported.add(cycle[min_idx:] + cycle[:min_idx])
         elif neighbor not in visited:
             _walk_import_cycles(neighbor, graph, visited, stack, on_stack, reported)
     stack.pop()
@@ -194,9 +214,7 @@ def _walk_import_cycles(
 
 def _find_layout_row(rel: str, rows_longest_first: List[str]) -> Optional[str]:
     for row in rows_longest_first:
-        if row.endswith("/") and rel.startswith(row):
-            return row
-        if rel == row:
+        if (row.endswith("/") and rel.startswith(row)) or rel == row:
             return row
     return None
 
@@ -214,12 +232,3 @@ def _resolve_allowed_rows(
             ):
                 allowed.add(row)
     return allowed
-
-
-def _emit(
-    report: CheckReport, severity: str, check: str, message: str, location: str
-) -> None:
-    if severity == ERROR:
-        report.add_error(check, message, location)
-    else:
-        report.add_warning(check, message, location)

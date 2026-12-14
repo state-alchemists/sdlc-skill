@@ -13,7 +13,7 @@ import subprocess
 import time
 import uuid
 from dataclasses import dataclass
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from sdlc.agents.any_runner import (
     AgentRequest,
@@ -26,6 +26,7 @@ from sdlc.agents.any_runner import (
 DEFAULT_AGENT_IDLE_SECONDS = 300
 AGENT_IDLE_ENV = "SDLC_AGENT_IDLE_TIMEOUT"
 AGENT_TIMEOUT_EXIT_CODE = 124
+MAX_ARGV_PROMPT_CHARS = 32000
 
 
 def create_agent_runner(preference: str = "auto") -> AnyAgentRunner:
@@ -61,10 +62,10 @@ class SubprocessAgentRunner(AnyAgentRunner):
                 runner_name=self._binary,
                 provenance="unavailable",
             )
-        cmd = _build_cli_command(self._binary, resolved, request)
+        cmd, stdin_text = _build_cli_command(self._binary, resolved, request)
         env = dict(os.environ)
         env[SDLC_DEPTH_ENV] = str(get_recursion_depth() + 1)
-        outcome = _run_command(cmd, request.working_dir, env)
+        outcome = _run_command(cmd, request.working_dir, env, stdin_text=stdin_text)
         if outcome.timed_out:
             return AgentResult(
                 exit_code=AGENT_TIMEOUT_EXIT_CODE,
@@ -102,7 +103,10 @@ def describe_agent_idle_seconds() -> int:
 
 
 def _run_command(
-    cmd: List[str], working_dir: Any, env: Dict[str, str]
+    cmd: List[str],
+    working_dir: Any,
+    env: Dict[str, str],
+    stdin_text: Optional[str] = None,
 ) -> CommandOutcome:
     """Run one agent command and stop it once it has printed nothing for too long."""
     idle_seconds = describe_agent_idle_seconds()
@@ -110,10 +114,18 @@ def _run_command(
         cmd,
         cwd=str(working_dir),
         env=env,
+        stdin=subprocess.PIPE if stdin_text is not None else None,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         start_new_session=True,
     )
+    if stdin_text is not None and process.stdin is not None:
+        try:
+            process.stdin.write(stdin_text.encode("utf-8"))
+        except BrokenPipeError:
+            pass
+        finally:
+            process.stdin.close()
     stdout_bytes, stderr_bytes, is_idle = _read_until_silence(process, idle_seconds)
     if is_idle:
         _stop_process_group(process)
@@ -199,19 +211,22 @@ def _get_provenance(binary: str, fresh_session: bool) -> str:
 
 def _build_cli_command(
     binary: str, resolved_path: str, request: AgentRequest
-) -> List[str]:
+) -> Tuple[List[str], Optional[str]]:
+    use_stdin = len(request.prompt) > MAX_ARGV_PROMPT_CHARS
     if binary == "claude":
-        cmd = [resolved_path, "-p", request.prompt]
+        cmd = [resolved_path, "-p", "-" if use_stdin else request.prompt]
         if request.fresh_session:
             cmd.append("--no-session-persistence")
+        if request.read_only:
+            cmd.extend(["--disallowedTools", "Write,Edit,MultiEdit,NotebookEdit"])
         if request.model:
             cmd.extend(["--model", request.model])
-        return cmd
+        return cmd, (request.prompt if use_stdin else None)
     if binary == "codex":
-        cmd = [resolved_path, "exec", request.prompt]
+        cmd = [resolved_path, "exec", "-" if use_stdin else request.prompt]
         if request.read_only:
             cmd.extend(["--sandbox", "read-only"])
-        return cmd
+        return cmd, (request.prompt if use_stdin else None)
     if binary == "zrb":
         session_name = "%s-%s" % (request.session_label, uuid.uuid4().hex[:8])
         cmd = [
@@ -228,5 +243,5 @@ def _build_cli_command(
         ]
         if request.model:
             cmd.extend(["--model", request.model])
-        return cmd
-    return [resolved_path, request.prompt]
+        return cmd, None
+    return [resolved_path, request.prompt], None

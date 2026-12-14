@@ -3,8 +3,9 @@
     ".sdlc/map/pages"
   ],
   "unknowns": ".sdlc/map/unknowns",
-  "readme": "README.md",
+  "readme": ".sdlc/map/pages/README.md",
   "line_cap": 150,
+  "forbid_line_citations": true,
   "sections": [
     "In one paragraph",
     "How it works",

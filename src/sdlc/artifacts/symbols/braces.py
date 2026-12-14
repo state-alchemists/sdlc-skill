@@ -31,3 +31,20 @@ def strip_inline_quotes(line: str) -> str:
     """Drop a trailing line comment and every string literal, so braces in text do not count."""
     no_comment = line.split("//", 1)[0]
     return STRING_LITERAL_RE.sub("", no_comment)
+
+
+def merge_signature_line(lines: List[str], start_index: int, max_span: int = 6) -> str:
+    """Join a multi-line function header until `{` or `;` appears (at most `max_span` lines)."""
+    head = lines[start_index].strip()
+    if "{" in head or ";" in head or "(" not in head:
+        return head
+    parts = [head]
+    end = min(len(lines), start_index + max_span)
+    for idx in range(start_index + 1, end):
+        piece = lines[idx].strip()
+        if not piece or piece.startswith("//"):
+            continue
+        parts.append(piece)
+        if "{" in piece or ";" in piece:
+            break
+    return " ".join(parts)

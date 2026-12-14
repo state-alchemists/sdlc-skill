@@ -4,6 +4,6 @@
 # IMPLEMENTS: CLI:REQ-003
 
 from sdlc.artifacts.symbols.dispatch import parse_file_symbols
-from sdlc.artifacts.symbols.types import FunctionSymbol, ParsedFileSymbols
+from sdlc.artifacts.symbols.types import FunctionSymbol, NameSymbol, ParsedFileSymbols
 
-__all__ = ["FunctionSymbol", "ParsedFileSymbols", "parse_file_symbols"]
+__all__ = ["FunctionSymbol", "NameSymbol", "ParsedFileSymbols", "parse_file_symbols"]

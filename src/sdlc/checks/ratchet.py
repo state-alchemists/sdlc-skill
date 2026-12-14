@@ -16,14 +16,28 @@ RATCHET_RELATIVE_PATH = ".sdlc/ratchet.json"
 RATCHETABLE_CHECKS = frozenset(
     {
         "file-length",
+        "test-file-length",
+        "line-length",
+        "doc-line-citation",
+        "file-size-bytes",
         "function-length",
         "file-requirements",
         "dir-fanout",
+        "flat-prefix-cluster",
+        "import-proximity",
+        "path-stutter",
+        "test-mirror",
         "spec-size",
         "doc-length",
         "decl-order",
         "layout-dependency",
+        "layer-dependency",
         "import-cycle",
+        "complexity-cyclomatic",
+        "complexity-cognitive",
+        "complexity-nesting",
+        "complexity-params",
+        "complexity-bool-param",
         "comment-restating",
         "comment-density",
         "comment-excuse",
@@ -35,6 +49,9 @@ RATCHETABLE_CHECKS = frozenset(
         "naming-action-prefix",
         "naming-context-dup",
         "naming-glossary",
+        "naming-variable",
+        "naming-casing",
+        "naming-verb-synonym",
         "lizard-complexity",
         "semgrep",
     }
@@ -72,6 +89,7 @@ def apply_ratchet(
     root: Path,
     report: CheckReport,
     partial_checks: Optional[AbstractSet[str]] = None,
+    tight: bool = False,
 ) -> None:
     """Suppress ratcheted warnings at/below baseline; error on any regression."""
     baseline, errors = load_ratchet_baseline(root)
@@ -88,6 +106,7 @@ def apply_ratchet(
             counts.get(check_name, 0),
             baseline.get(check_name, 0),
             check_name in skipped_improvements,
+            tight,
             report,
         ):
             suppressed_checks.add(check_name)
@@ -128,6 +147,7 @@ def _should_suppress_check(
     current: int,
     allowed: int,
     is_partial: bool,
+    tight: bool,
     report: CheckReport,
 ) -> bool:
     """Record regression or baseline status for one check; return True to suppress warnings."""
@@ -146,18 +166,22 @@ def _should_suppress_check(
             RATCHET_RELATIVE_PATH,
         )
         if current < allowed and not is_partial:
-            report.add_info(
-                "ratchet-improved",
-                "%s dropped from %d to %d — run `sdlc ratchet update` to lock it in."
-                % (check_name, allowed, current),
-                RATCHET_RELATIVE_PATH,
-            )
+            _report_ratchet_improvement(check_name, allowed, current, tight, report)
         return True
     if allowed > 0 and not is_partial:
-        report.add_info(
-            "ratchet-improved",
-            "%s dropped from %d to 0 — run `sdlc ratchet update` to lock it in."
-            % (check_name, allowed),
-            RATCHET_RELATIVE_PATH,
-        )
+        _report_ratchet_improvement(check_name, allowed, 0, tight, report)
     return False
+
+
+def _report_ratchet_improvement(
+    check_name: str, allowed: int, current: int, tight: bool, report: CheckReport
+) -> None:
+    msg = "%s dropped from %d to %d — run `sdlc ratchet update` to lock it in." % (
+        check_name,
+        allowed,
+        current,
+    )
+    if tight:
+        report.add_warning("ratchet-loose", msg, RATCHET_RELATIVE_PATH)
+    else:
+        report.add_info("ratchet-improved", msg, RATCHET_RELATIVE_PATH)

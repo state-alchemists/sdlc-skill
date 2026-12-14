@@ -27,6 +27,7 @@ sdlc = [
     "assets/*.md",
     "assets/*.json",
     "assets/templates/*.md",
+    "assets/languages/*.md",
     "assets/map/*.md",
     "assets/map/*.json",
     "assets/map/templates/*.md",

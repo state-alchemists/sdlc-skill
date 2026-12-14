@@ -1,50 +1,94 @@
-"""Document length across the SDLC artifact tree."""
+"""Document length and optional line-citation checks across the project docs."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
 # IMPLEMENTS: CLI:REQ-002
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
-from typing import List, Set
+from typing import Any, List, Set
 
 from sdlc.checks.finding import CheckReport
 from sdlc.checks.shape.exempt import find_shape_exemption
 from sdlc.checks.shape.files import count_lines, to_relative
 from sdlc.checks.shape.report import emit
-from sdlc.config.schema import ShapeConfig
 
 ROOT_DOCS = ("README.md", "AGENTS.md")
 EXCLUDED_DOC_FILENAMES = frozenset({"CONVENTIONS.md", "ANNOTATION.md"})
+LINE_CITATION_RE = re.compile(r"`([A-Za-z0-9_./-]+\.[A-Za-z0-9]{1,6}:\d+(?:-\d+)?)`")
+FENCE_RE = re.compile(r"^\s*```")
 
 
 def check_document_sizes(
-    root: Path, docs_root: str, shape: ShapeConfig, severity: str, report: CheckReport
+    root: Path, docs_root: str, lines_cfg: Any, severity: str, report: CheckReport
 ) -> None:
-    """Report SDLC documents longer than `max_document_lines`."""
-    limit = shape.max_document_lines
-    if limit is None:
+    """Report SDLC documents over `max_document_lines` and optional line citations."""
+    limit = getattr(lines_cfg, "max_document_lines", None)
+    forbid_citations = getattr(lines_cfg, "forbid_line_citations_in_docs", False)
+    allow = getattr(lines_cfg, "allow", {})
+    if limit is None and not forbid_citations:
         return
     for relative in _collect_document_paths(root, docs_root):
-        line_count = count_lines(root / relative)
-        if line_count is None or line_count <= limit:
-            continue
-        reason = find_shape_exemption(relative, shape.allow)
-        if reason is not None:
-            report.add_info(
-                "shape-exempt",
-                "doc-length suppressed (%d > %d lines): %s"
-                % (line_count, limit, reason),
-                relative,
-            )
-            continue
-        emit(
-            report,
-            severity,
-            "doc-length",
-            "Document has %d lines (limit %d)." % (line_count, limit),
+        reason = find_shape_exemption(relative, allow)
+        if limit is not None:
+            _check_one_document_length(root, relative, limit, reason, severity, report)
+        if forbid_citations and reason is None:
+            _check_doc_line_citations(root, relative, severity, report)
+
+
+def _check_one_document_length(
+    root: Path,
+    relative: str,
+    limit: int,
+    reason: Any,
+    severity: str,
+    report: CheckReport,
+) -> None:
+    line_count = count_lines(root / relative)
+    if line_count is None or line_count <= limit:
+        return
+    if reason is not None:
+        report.add_info(
+            "shape-exempt",
+            "doc-length suppressed (%d > %d lines): %s" % (line_count, limit, reason),
             relative,
         )
+        return
+    emit(
+        report,
+        severity,
+        "doc-length",
+        "Document has %d lines (limit %d)." % (line_count, limit),
+        relative,
+    )
+
+
+def _check_doc_line_citations(
+    root: Path, relative: str, severity: str, report: CheckReport
+) -> None:
+    try:
+        lines = (
+            (root / relative).read_text(encoding="utf-8", errors="replace").splitlines()
+        )
+    except OSError:
+        return
+    fenced = False
+    for number, line in enumerate(lines, start=1):
+        if FENCE_RE.match(line):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        for match in LINE_CITATION_RE.finditer(line):
+            emit(
+                report,
+                severity,
+                "doc-line-citation",
+                "Document cites a line number ('%s'); cite a symbol name instead so it does not drift."
+                % match.group(1),
+                "%s:%d" % (relative, number),
+            )
 
 
 def _collect_document_paths(root: Path, docs_root: str) -> List[str]:

@@ -13,12 +13,22 @@ from sdlc.checks.finding import EXIT_CLEAN, EXIT_ERRORS
 from sdlc.checks.runner import MAP_RUNNER_RELATIVE_PATH, run_map_checkers
 from sdlc.cli.formatters import format_json_payload
 from sdlc.map.installer import run_map_installation
+from sdlc.map.survey import format_survey_text, collect_repository_survey
 
 
 def add_map_parser(sub: argparse._SubParsersAction) -> None:
-    """Register `sdlc map init` and `sdlc map check`."""
-    p = sub.add_parser("map", help="Install and run the project's code map checkers.")
+    """Register `sdlc map init`, `sdlc map check`, and `sdlc map survey`."""
+    p = sub.add_parser("map", help="Install, survey, and check the project's code map.")
     map_sub = p.add_subparsers(dest="map_command")
+
+    survey = map_sub.add_parser(
+        "survey", help="Read-only survey of entry points, tree, docs, and tooling."
+    )
+    survey.add_argument("--root", default=".", help="Project root directory.")
+    survey.add_argument(
+        "--json", action="store_true", dest="as_json", help="Emit JSON output."
+    )
+    survey.set_defaults(handler=handle_map_survey)
 
     init = map_sub.add_parser("init", help="Install missing .sdlc/map/ assets.")
     init.add_argument("--root", default=".", help="Project root directory.")
@@ -36,6 +46,16 @@ def add_map_parser(sub: argparse._SubParsersAction) -> None:
         "--json", action="store_true", dest="as_json", help="Emit JSON output."
     )
     check.set_defaults(handler=handle_map_check)
+
+
+def handle_map_survey(args: argparse.Namespace) -> int:
+    """Print a deterministic read-only survey of the target repository."""
+    survey = collect_repository_survey(Path(args.root).resolve())
+    if args.as_json:
+        print(format_json_payload(survey))
+    else:
+        print(format_survey_text(survey))
+    return EXIT_CLEAN
 
 
 def handle_map_init(args: argparse.Namespace) -> int:

@@ -5,12 +5,9 @@
 
 from __future__ import annotations
 
-import datetime
-import json
-import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from sdlc.agents.any_runner import AgentRequest, AnyAgentRunner
 from sdlc.agents.cli_runner import create_agent_runner
@@ -18,15 +15,18 @@ from sdlc.artifacts.keys import create_feature_slug
 from sdlc.checks.finding import CheckReport, EXIT_CLEAN, EXIT_ERRORS, EXIT_WARNINGS
 from sdlc.checks.runner import run_checks
 from sdlc.config.loader import load_engine_config
-from sdlc.workflow.isolation import (
-    check_review_isolation,
-    get_worktree_fingerprint,
+from sdlc.traceability.spec_parse import get_spec_paths_by_slug
+from sdlc.workflow.isolation import check_review_isolation, get_worktree_fingerprint
+from sdlc.workflow.review_prompt import (
+    build_review_prompt,
+    parse_reviewer_json,
+    render_review_report_markdown,
+    write_review_report_file,
 )
 
 VERDICT_APPROVE = "APPROVE"
 VERDICT_COMMENT = "COMMENT"
 VERDICT_REQUEST_CHANGES = "REQUEST CHANGES"
-JSON_FENCE_PATTERN = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL)
 
 
 @dataclass
@@ -37,12 +37,15 @@ class ReviewResult:
     report_path: str
     exit_code: int
     checks: CheckReport
+    mode: str = "spec"
+    report_markdown: str = ""
     judgement_checks: List[Dict[str, str]] = field(default_factory=list)
     judgement_findings: List[Dict[str, str]] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
             "slug": self.slug,
+            "mode": self.mode,
             "verdict": self.verdict,
             "provenance": self.provenance,
             "report_path": self.report_path,
@@ -55,47 +58,68 @@ class ReviewResult:
 
 def run_review_workflow(
     root: Path,
-    raw_slug: str,
+    raw_slug: Optional[str] = None,
     runner: Optional[AnyAgentRunner] = None,
     runner_name: Optional[str] = None,
     deterministic_only: bool = False,
     with_tests: bool = True,
-    write_report: bool = True,
+    write_report: Optional[bool] = None,
+    diff_ref: Optional[str] = None,
+    only_paths: Optional[Sequence[str]] = None,
 ) -> ReviewResult:
     """Run deterministic gates, invoke an isolated reviewer, and map verdict in Python."""
-    slug = create_feature_slug(raw_slug)
+    root = Path(root)
+    mode, slug, effective_diff, unknown_error = _resolve_review_mode(
+        root, raw_slug, diff_ref, only_paths
+    )
+    if unknown_error is not None:
+        return _build_unknown_feature_result(slug or str(raw_slug), unknown_error)
     engine_config, _ = load_engine_config(root)
-    report = run_checks(root, only_feature=slug, with_tests=with_tests)
+    report = run_checks(
+        root,
+        only_feature=slug if mode == "spec" else None,
+        with_tests=with_tests,
+        diff_ref=effective_diff if mode == "diff" else None,
+        only_paths=only_paths if mode == "diff" else None,
+    )
+    if any(finding.check == "diff-scope" for finding in report.findings):
+        return _build_review_result(
+            root,
+            mode,
+            slug,
+            effective_diff,
+            "invalid-diff-scope",
+            report,
+            [],
+            [],
+            False,
+        )
     fingerprint = None if deterministic_only else get_worktree_fingerprint(root)
     judgement_checks, judgement_findings, provenance = _collect_judgement(
-        root, slug, engine_config, report, runner, runner_name, deterministic_only
+        root,
+        slug if mode == "spec" else None,
+        engine_config,
+        report,
+        runner,
+        runner_name,
+        deterministic_only,
+        effective_diff if mode == "diff" else None,
+        only_paths if mode == "diff" else None,
     )
     if not deterministic_only:
         judgement_checks, provenance = check_review_isolation(
             root, fingerprint, judgement_checks, provenance
         )
-    verdict = compute_review_verdict(report, judgement_checks, provenance)
-    report_rel = ""
-    if write_report:
-        report_rel = _write_review_report(
-            root,
-            slug,
-            verdict,
-            provenance,
-            report,
-            judgement_checks,
-            judgement_findings,
-        )
-    exit_code = _map_verdict_to_exit_code(verdict)
-    return ReviewResult(
-        slug=slug,
-        verdict=verdict,
-        provenance=provenance,
-        report_path=report_rel,
-        exit_code=exit_code,
-        checks=report,
-        judgement_checks=judgement_checks,
-        judgement_findings=judgement_findings,
+    return _build_review_result(
+        root,
+        mode,
+        slug,
+        effective_diff,
+        provenance,
+        report,
+        judgement_checks,
+        judgement_findings,
+        write_report,
     )
 
 
@@ -126,67 +150,109 @@ def compute_review_verdict(
     return VERDICT_APPROVE
 
 
-def build_review_prompt(
-    root: Path, slug: str, docs_root: str, report: CheckReport
-) -> str:
-    """Build the isolated review prompt carrying pre-executed verification evidence."""
-    rules_path = root / ".sdlc" / "rules.md"
-    rules_text = (
-        rules_path.read_text(encoding="utf-8").strip()
-        if rules_path.is_file()
-        else "No rules file present."
+def _build_review_result(
+    root: Path,
+    mode: str,
+    slug: Optional[str],
+    effective_diff: Optional[str],
+    provenance: str,
+    report: CheckReport,
+    judgement_checks: List[Dict[str, str]],
+    judgement_findings: List[Dict[str, str]],
+    write_report: Optional[bool],
+) -> ReviewResult:
+    verdict = compute_review_verdict(report, judgement_checks, provenance)
+    target_label = slug or (effective_diff or "changes")
+    markdown = render_review_report_markdown(
+        target_label,
+        provenance,
+        verdict,
+        report,
+        judgement_checks,
+        judgement_findings,
+        mode=mode,
     )
-    evidence_json = json.dumps(report.to_dict(strict=True), indent=2)
-    return "\n".join(
-        [
-            'Review feature "%s" against its spec. You are read-only.' % slug,
-            "READ: .sdlc/specs/%s/spec.md, %s/architecture.md, .sdlc/CONVENTIONS.md § Code shape"
-            % (slug, docs_root),
-            "",
-            "PROJECT RULES (.sdlc/rules.md):",
-            rules_text,
-            "",
-            "DETERMINISTIC VERIFICATION EVIDENCE (already executed):",
-            evidence_json,
-            "",
-            'Return ONLY a JSON object: {"checks": [{"name": "...", "status": "PASS|FAIL|PARTIAL", "notes": "file:line evidence"}], "findings": [{"severity": "HIGH|MEDIUM|LOW", "file": "...", "issue": "...", "consequence": "...", "how_to_detect": "...", "gate_candidate": "linter/checker or none"}]}',
-            "Cover: Correctness, Entity Fidelity, ADR Compliance, Rules Compliance, Test Coverage, Code Shape (S-I-D + A/HC/LC naming, public-above-private, no restating comments).",
-        ]
+    should_write = _should_write_report(root, mode, write_report)
+    report_rel = (
+        write_review_report_file(root, slug or "diff", markdown) if should_write else ""
+    )
+    return ReviewResult(
+        slug=target_label,
+        mode=mode,
+        verdict=verdict,
+        provenance=provenance,
+        report_path=report_rel,
+        report_markdown=markdown,
+        exit_code=_map_verdict_to_exit_code(verdict),
+        checks=report,
+        judgement_checks=judgement_checks,
+        judgement_findings=judgement_findings,
     )
 
 
-def parse_reviewer_json(output: str) -> Dict[str, List[Dict[str, str]]]:
-    """Extract structured checks and findings JSON from reviewer output."""
-    text = output.strip()
-    if not text:
-        return {"checks": [], "findings": []}
-    candidates = [text]
-    fenced = JSON_FENCE_PATTERN.search(text)
-    if fenced:
-        candidates.insert(0, fenced.group(1))
-    for candidate in candidates:
-        try:
-            data = json.loads(candidate)
-        except ValueError:
-            continue
-        if isinstance(data, dict):
-            checks = data.get("checks", [])
-            findings = data.get("findings", [])
-            return {
-                "checks": [c for c in checks if isinstance(c, dict)],
-                "findings": [f for f in findings if isinstance(f, dict)],
-            }
-    return {"checks": [], "findings": []}
+def _build_unknown_feature_result(slug: str, error_message: str) -> ReviewResult:
+    report = CheckReport()
+    report.add_error("unknown-feature", error_message, ".sdlc/specs/")
+    markdown = render_review_report_markdown(
+        slug, "invalid-feature", VERDICT_REQUEST_CHANGES, report, [], [], mode="spec"
+    )
+    return ReviewResult(
+        slug=slug,
+        mode="spec",
+        verdict=VERDICT_REQUEST_CHANGES,
+        provenance="invalid-feature",
+        report_path="",
+        report_markdown=markdown,
+        exit_code=EXIT_ERRORS,
+        checks=report,
+    )
+
+
+def _resolve_review_mode(
+    root: Path,
+    raw_slug: Optional[str],
+    diff_ref: Optional[str],
+    only_paths: Optional[Sequence[str]],
+) -> Tuple[str, Optional[str], Optional[str], Optional[str]]:
+    specs = get_spec_paths_by_slug(str(root))
+    git_default = "HEAD" if (root / ".git").exists() else None
+    if raw_slug and not diff_ref and not only_paths:
+        slug = create_feature_slug(raw_slug)
+        if slug in specs:
+            return "spec", slug, None, None
+        if specs:
+            known = ", ".join(sorted(specs))
+            return (
+                "spec",
+                slug,
+                None,
+                "No spec found for feature '%s' (known features: %s)." % (slug, known),
+            )
+        return "diff", slug, git_default, None
+    effective_diff = (
+        diff_ref if diff_ref is not None else (None if only_paths else git_default)
+    )
+    return "diff", None, effective_diff, None
+
+
+def _should_write_report(root: Path, mode: str, write_report: Optional[bool]) -> bool:
+    if write_report is not None:
+        return write_report
+    if mode == "spec":
+        return True
+    return (root / ".sdlc" / "reviews").is_dir()
 
 
 def _collect_judgement(
     root: Path,
-    slug: str,
+    slug: Optional[str],
     engine_config: Any,
     report: CheckReport,
     runner: Optional[AnyAgentRunner],
     runner_name: Optional[str],
     deterministic_only: bool,
+    diff_ref: Optional[str],
+    only_paths: Optional[Sequence[str]],
 ) -> Tuple[List[Dict[str, str]], List[Dict[str, str]], str]:
     """Return `(checks, findings, provenance)` from a fresh isolated reviewer."""
     if deterministic_only:
@@ -194,14 +260,22 @@ def _collect_judgement(
     active_runner = runner or create_agent_runner(
         runner_name or engine_config.agent.runner
     )
+    prompt = build_review_prompt(
+        root,
+        slug,
+        engine_config.docs_root,
+        report,
+        diff_ref=diff_ref,
+        only_paths=only_paths,
+    )
     agent_result = active_runner.run(
         AgentRequest(
-            prompt=build_review_prompt(root, slug, engine_config.docs_root, report),
+            prompt=prompt,
             working_dir=root,
             fresh_session=True,
             read_only=True,
             model=engine_config.agent.model,
-            session_label="review-%s" % slug,
+            session_label="review-%s" % (slug or "diff"),
         )
     )
     parsed = parse_reviewer_json(agent_result.output)
@@ -216,88 +290,6 @@ def _collect_judgement(
             }
         ]
     return checks, findings, agent_result.provenance
-
-
-def _write_review_report(
-    root: Path,
-    slug: str,
-    verdict: str,
-    provenance: str,
-    report: CheckReport,
-    judgement_checks: List[Dict[str, str]],
-    judgement_findings: List[Dict[str, str]],
-) -> str:
-    timestamp = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H-%M-%SZ")
-    report_dir = root / ".sdlc" / "reviews" / slug
-    report_dir.mkdir(parents=True, exist_ok=True)
-    lines = ["# Review Report: %s" % slug, ""]
-    lines.extend(_render_evidence(slug, provenance, report))
-    lines.extend(_render_compliance(judgement_checks))
-    lines.extend(_render_findings(judgement_findings))
-    lines.extend(["", "## Verdict", "- **%s**" % verdict, ""])
-    (report_dir / ("report-%s.md" % timestamp)).write_text(
-        "\n".join(lines), encoding="utf-8"
-    )
-    return ".sdlc/reviews/%s/report-%s.md" % (slug, timestamp)
-
-
-def _render_evidence(slug: str, provenance: str, report: CheckReport) -> List[str]:
-    counts = report.get_counts()
-    lines = [
-        "## Review Context",
-        "Provenance: `%s`. Verdict computed deterministically in Python." % provenance,
-        "",
-        "## Verification Evidence",
-        "| Gate | Command | Result |",
-        "|------|---------|--------|",
-        "| Deterministic checks | `sdlc check --feature %s --strict` | %d errors, %d warnings, %d info |"
-        % (slug, counts["errors"], counts["warnings"], counts["info"]),
-    ]
-    for gate in report.command_gates:
-        status = "PASS" if gate.is_passing() else "FAIL (exit %d)" % gate.exit_code
-        lines.append("| %s | `%s` | %s |" % (gate.name, gate.command, status))
-    return lines
-
-
-def _render_compliance(judgement_checks: List[Dict[str, str]]) -> List[str]:
-    lines = [
-        "",
-        "## Spec Compliance",
-        "| Check | Status | Notes |",
-        "|-------|--------|-------|",
-    ]
-    for item in judgement_checks:
-        lines.append(
-            "| %s | %s | %s |"
-            % (
-                item.get("name", "Check"),
-                item.get("status", "PARTIAL"),
-                item.get("notes", ""),
-            )
-        )
-    return lines
-
-
-def _render_findings(judgement_findings: List[Dict[str, str]]) -> List[str]:
-    lines = [
-        "",
-        "## Findings",
-        "| Severity | File | Issue | If you merge this | How you would find out | Gate candidate |",
-        "|----------|------|-------|-------------------|------------------------|----------------|",
-    ]
-    for item in judgement_findings:
-        lines.append(
-            "| %s | %s | %s | %s | %s | %s |"
-            % (
-                item.get("severity", "MEDIUM"),
-                item.get("file", ""),
-                item.get("issue", ""),
-                item.get("consequence", ""),
-                item.get("how_to_detect", ""),
-                item.get("gate_candidate", "none"),
-            )
-        )
-    return lines
 
 
 def _map_verdict_to_exit_code(verdict: str) -> int:

@@ -9,6 +9,16 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, Optional, Tuple
 
 from sdlc.config.schema.gates import ExternalGatesConfig
+from sdlc.config.schema.opinions_types import (
+    CommentsOpinionConfig,
+    ComplexityOpinionConfig,
+    FileSizeOpinionConfig,
+    LayerRuleConfig,
+    LinesOpinionConfig,
+    OrderOpinionConfig,
+    OrganizationOpinionConfig,
+    RatchetConfig,
+)
 from sdlc.config.schema.words import (
     DEFAULT_ALLOWED_ACTIONS,
     DEFAULT_ALLOWED_SHORT_NAMES,
@@ -56,7 +66,26 @@ class NamingConfig:
     min_identifier_length: int = 2
     max_identifier_length: int = 48
     forbid_context_duplication: bool = True
+    forbid_contractions: bool = True
+    check_file_stems: bool = True
+    check_variables_and_params: bool = False
+    enforce_language_casing: bool = False
+    one_verb_per_meaning: bool = False
+    language_idiom_exemptions: bool = True
     allow: Dict[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class OpinionsConfig:
+    lines: LinesOpinionConfig = field(default_factory=LinesOpinionConfig)
+    file_size: FileSizeOpinionConfig = field(default_factory=FileSizeOpinionConfig)
+    complexity: ComplexityOpinionConfig = field(default_factory=ComplexityOpinionConfig)
+    organization: OrganizationOpinionConfig = field(
+        default_factory=OrganizationOpinionConfig
+    )
+    naming: NamingConfig = field(default_factory=NamingConfig)
+    order: OrderOpinionConfig = field(default_factory=OrderOpinionConfig)
+    comments: CommentsOpinionConfig = field(default_factory=CommentsOpinionConfig)
 
 
 @dataclass(frozen=True)
@@ -71,15 +100,40 @@ class AgentConfig:
 class CommandsConfig:
     test: str = ""
     lint: str = ""
+    typecheck: str = ""
+    format_check: str = ""
     runtime_verify: str = ""
 
 
 @dataclass(frozen=True)
 class EngineConfig:
     docs_root: str = ".sdlc/docs"
+    languages: Tuple[str, ...] = ("auto",)
+    opinions: OpinionsConfig = field(default_factory=OpinionsConfig)
     shape: ShapeConfig = field(default_factory=ShapeConfig)
     naming: NamingConfig = field(default_factory=NamingConfig)
+    ratchet: RatchetConfig = field(default_factory=RatchetConfig)
     agent: AgentConfig = field(default_factory=AgentConfig)
     commands: CommandsConfig = field(default_factory=CommandsConfig)
     gates: ExternalGatesConfig = field(default_factory=ExternalGatesConfig)
+    allow: Dict[str, str] = field(default_factory=dict)
+    is_legacy_schema: bool = False
     raw: Dict[str, Any] = field(default_factory=dict)
+
+
+__all__ = [
+    "AgentConfig",
+    "CommandsConfig",
+    "CommentsOpinionConfig",
+    "ComplexityOpinionConfig",
+    "EngineConfig",
+    "FileSizeOpinionConfig",
+    "LayerRuleConfig",
+    "LinesOpinionConfig",
+    "NamingConfig",
+    "OpinionsConfig",
+    "OrderOpinionConfig",
+    "OrganizationOpinionConfig",
+    "RatchetConfig",
+    "ShapeConfig",
+]

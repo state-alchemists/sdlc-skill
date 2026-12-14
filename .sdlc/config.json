@@ -1,4 +1,5 @@
 {
+  "languages": ["python"],
   "layout": {
     "test_directory_names": [],
     "test_stem_patterns": [],
@@ -9,7 +10,11 @@
     "vendored_globs": []
   },
   "commands": {
-    "test": "bin/test.sh"
+    "test": "bin/test.sh",
+    "lint": "",
+    "typecheck": "",
+    "format_check": "black --check src evals tests",
+    "runtime_verify": ""
   },
   "headings": {
     "test_plan": [],
@@ -25,39 +30,108 @@
     "scan_directories": [],
     "max_file_bytes": 2097152
   },
-  "shape": {
-    "enabled": true,
-    "severity": "warning",
-    "max_file_lines": 300,
-    "max_function_lines": 50,
-    "max_requirements_per_file": 10,
-    "max_files_per_directory": 10,
-    "max_requirements_per_spec": 10,
-    "max_document_lines": 250,
-    "public_above_private": true,
-    "caller_above_callee": true,
-    "enforce_layout_dependencies": true,
-    "check_import_cycles": true,
-    "max_comment_ratio": 0.25,
-    "check_restating_comments": true,
-    "allow": {
-      ".sdlc/specs/validator/spec.md": "Legacy 25-REQ validator spec; new specs stay <= 10 REQs",
-      ".sdlc/specs/skill-prompts/spec.md": "Legacy 15-REQ skill-prompts spec; new specs stay <= 10 REQs",
-      "src/sdlc/assets/map/scripts/*": "Legacy map checkers keep main() at bottom; tracked separately"
+  "opinions": {
+    "lines": {
+      "enabled": true,
+      "severity": "warning",
+      "max_file_lines": 300,
+      "max_test_file_lines": 500,
+      "max_function_lines": 50,
+      "max_document_lines": 250,
+      "max_line_length": null,
+      "exclude_module_docstring": false,
+      "forbid_line_citations_in_docs": false,
+      "allow": {
+        ".sdlc/specs/validator/spec.md": "Legacy 25-REQ validator spec; new specs stay <= 10 REQs",
+        ".sdlc/specs/skill-prompts/spec.md": "Legacy 15-REQ skill-prompts spec; new specs stay <= 10 REQs",
+        "src/sdlc/assets/map/scripts/*": "Legacy map checkers keep main() at bottom; tracked separately"
+      }
     },
-    "check_excuse_comments": true
-  },
-  "naming": {
-    "enabled": true,
-    "severity": "warning",
-    "enforce_bool_prefix": true,
-    "enforce_action_prefix": true,
-    "forbid_context_duplication": true,
-    "min_identifier_length": 2,
-    "max_identifier_length": 48,
-    "allow": {
-      "evals/run.py": "Legacy eval runner; renamed separately",
-      "src/sdlc/assets/map/scripts/*": "Legacy map checkers; renamed separately"
+    "file_size": {
+      "enabled": true,
+      "severity": "warning",
+      "max_file_bytes": 32768,
+      "max_test_file_bytes": 65536,
+      "allow": {}
+    },
+    "complexity": {
+      "enabled": false,
+      "severity": "warning",
+      "max_cyclomatic": 14,
+      "max_cognitive": 18,
+      "max_nesting_depth": 4,
+      "max_parameters": 8,
+      "forbid_bool_parameters": false,
+      "scope_nested_functions": true,
+      "allow": {}
+    },
+    "organization": {
+      "enabled": true,
+      "severity": "warning",
+      "max_files_per_directory": 10,
+      "max_requirements_per_file": 10,
+      "max_requirements_per_spec": 10,
+      "detect_flat_prefix_clusters": false,
+      "min_cluster_size": 3,
+      "check_import_proximity": false,
+      "forbid_path_stutter": true,
+      "require_mirrored_tests": false,
+      "enforce_layout_dependencies": true,
+      "check_import_cycles": true,
+      "layers": [],
+      "allow": {
+        ".sdlc/specs/validator/spec.md": "Legacy 25-REQ validator spec; new specs stay <= 10 REQs",
+        ".sdlc/specs/skill-prompts/spec.md": "Legacy 15-REQ skill-prompts spec; new specs stay <= 10 REQs"
+      }
+    },
+    "naming": {
+      "enabled": true,
+      "severity": "warning",
+      "enforce_bool_prefix": true,
+      "enforce_action_prefix": true,
+      "forbid_context_duplication": true,
+      "forbid_contractions": true,
+      "check_file_stems": true,
+      "check_variables_and_params": false,
+      "enforce_language_casing": false,
+      "one_verb_per_meaning": false,
+      "language_idiom_exemptions": true,
+      "min_identifier_length": 2,
+      "max_identifier_length": 48,
+      "allow": {
+        "evals/run.py": "Legacy eval runner; renamed separately",
+        "src/sdlc/assets/map/scripts/*": "Legacy map checkers; renamed separately"
+      }
+    },
+    "order": {
+      "enabled": true,
+      "severity": "warning",
+      "public_above_private": true,
+      "caller_above_callee": true,
+      "allow": {
+        "src/sdlc/assets/map/scripts/*": "Legacy map checkers keep main() at bottom; tracked separately"
+      }
+    },
+    "comments": {
+      "enabled": true,
+      "severity": "warning",
+      "max_comment_ratio": 0.25,
+      "check_restating_comments": true,
+      "check_excuse_comments": true,
+      "allow": {}
     }
-  }
+  },
+  "ratchet": {
+    "tight": false
+  },
+  "gates": {
+    "semgrep": {
+      "enabled": "auto"
+    },
+    "lizard": {
+      "enabled": false
+    },
+    "checkers": []
+  },
+  "allow": {}
 }

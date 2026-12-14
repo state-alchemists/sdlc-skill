@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -15,7 +16,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT / "tests"))
 
 from harness import run_cases
-from sdlc.checks.finding import EXIT_CLEAN
+from sdlc.checks.finding import EXIT_CLEAN, EXIT_ERRORS
 from sdlc.checks.runner import run_checks
 from test_sdlc_checks import _seed_minimal_project
 
@@ -85,6 +86,45 @@ def case_a_tool_cache_is_not_scanned_as_source():
         offenders = [f for f in report.findings if ".ruff_cache" in f.location]
         assert not offenders, offenders
         assert report.get_exit_code(strict=True) == EXIT_CLEAN, report.findings
+
+
+def case_invalid_diff_ref_reports_error_instead_of_scanning_full_repo():
+    """Invalid `--diff` ref or missing `.git` reports `diff-scope` error without scanning repo."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _seed_minimal_project(root, shape_config={"enabled": True, "max_file_lines": 5})
+        (root / "oversized.py").write_text("value = 1\n" * 10, encoding="utf-8")
+
+        no_git = run_checks(
+            root,
+            diff_ref="HEAD",
+            with_map_checkers=False,
+            with_external_gates=False,
+        )
+        assert no_git.get_exit_code(strict=False) == EXIT_ERRORS, no_git.findings
+        assert any(f.check == "diff-scope" for f in no_git.findings), no_git.findings
+        assert not [f for f in no_git.findings if f.check == "file-length"]
+
+        subprocess.run(["git", "init", "-q"], cwd=str(root), check=True)
+        subprocess.run(
+            ["git", "config", "user.email", "t@e.com"], cwd=str(root), check=True
+        )
+        subprocess.run(["git", "config", "user.name", "T"], cwd=str(root), check=True)
+        subprocess.run(["git", "add", "."], cwd=str(root), check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=str(root), check=True)
+
+        bad_ref = run_checks(
+            root,
+            diff_ref="does-not-exist",
+            with_map_checkers=False,
+            with_external_gates=False,
+        )
+        assert bad_ref.get_exit_code(strict=False) == EXIT_ERRORS, bad_ref.findings
+        assert any(
+            f.check == "diff-scope" and "does-not-exist" in f.message
+            for f in bad_ref.findings
+        ), bad_ref.findings
+        assert not [f for f in bad_ref.findings if f.check == "file-length"]
 
 
 if __name__ == "__main__":

@@ -75,6 +75,7 @@ DEFAULTS = {
     "unknowns": ".sdlc/map/unknowns",
     "readme": "README.md",
     "line_cap": 150,
+    "forbid_line_citations": True,
     "sections": list(SECTIONS),
     "checkers": [],
     "shapeless": {},
