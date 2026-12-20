@@ -155,5 +155,71 @@ def case_animation_and_model_files_are_not_measured():
         ], report.findings
 
 
+def _assert_verb_is_an_action_prefix(verb: str) -> None:
+    """A function named `<verb>_...` must not be flagged by `naming-action-prefix`."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _seed(
+            root,
+            {
+                ".sdlc/config.json": json.dumps(
+                    {"opinions": {"naming": {"enabled": True}}}
+                ),
+                "app/work.py": "def %s_report():\n    return 1\n" % verb,
+            },
+        )
+        flagged = [
+            f for f in _check(root).findings if f.check == "naming-action-prefix"
+        ]
+        assert not flagged, "%r is a real verb but was flagged: %s" % (verb, flagged)
+
+
+def case_naming_accepts_generate_as_an_action_verb():
+    _assert_verb_is_an_action_prefix("generate")
+
+
+def case_naming_accepts_persist_as_an_action_verb():
+    _assert_verb_is_an_action_prefix("persist")
+
+
+def case_naming_accepts_flush_as_an_action_verb():
+    _assert_verb_is_an_action_prefix("flush")
+
+
+def case_naming_accepts_setup_as_an_action_verb():
+    _assert_verb_is_an_action_prefix("setup")
+
+
+def case_naming_accepts_coerce_as_an_action_verb():
+    _assert_verb_is_an_action_prefix("coerce")
+
+
+def case_naming_accepts_wait_as_an_action_verb():
+    _assert_verb_is_an_action_prefix("wait")
+
+
+def case_naming_accepts_import_as_an_action_verb():
+    _assert_verb_is_an_action_prefix("import")
+
+
+def case_naming_still_flags_a_noun_prefix():
+    """Widening the verb list must not turn the check off: a noun is still flagged."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _seed(
+            root,
+            {
+                ".sdlc/config.json": json.dumps(
+                    {"opinions": {"naming": {"enabled": True}}}
+                ),
+                "app/work.py": "def invoice_total():\n    return 1\n",
+            },
+        )
+        flagged = [
+            f for f in _check(root).findings if f.check == "naming-action-prefix"
+        ]
+        assert flagged, "a noun-first function name was not flagged"
+
+
 if __name__ == "__main__":
     sys.exit(run_cases(globals()))
