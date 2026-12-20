@@ -38,12 +38,12 @@ machine with no `sdlc` yet can install the skills that will call it.
 /sdlc-plan                 # problem brief + entity dictionary + ADRs + architecture
 
 # Per feature
-/sdlc-spec <feature>       # EARS spec + Code Layout + test plan (`sdlc key claim`)
+/sdlc-spec <feature>       # EARS spec + Code Layout + test plan (`sdlc spec new`)
 sdlc implement <slug>      # bounded coding loop + `.sdlc/` guard + `sdlc check --strict`
 sdlc review <slug>         # deterministic gates + fresh isolated review + Python verdict
 
 # Maintenance & brownfield
-/sdlc-quickfix <slug>      # 1–3 REQ delta + `sdlc promote <delta> --yes`
+/sdlc-quickfix <slug>      # 1–3 REQ delta (`sdlc spec delta`) + `sdlc promote <delta> --yes`
 /sdlc-adopt                # relocate legacy `.sdlc/`, reverse-engineer specs, annotate
 /sdlc-map                  # map unfamiliar code + install drift checkers
 /sdlc-tend                 # re-run checkers, triage drift, write at most 1 PLANT checker
@@ -56,7 +56,7 @@ Every command supports `--json` for outer AI agents (`zrb chat`, `agy`, `claude`
 | Command | What it enforces |
 |---|---|
 | `sdlc --version` | Prints the package version, or says the tree is an uninstalled checkout. |
-| `sdlc init [--dry-run] [--json]` | Copies missing `.sdlc/` scaffolding from the package, never overwrites an existing file, and detects stack/linters. |
+| `sdlc init [--dry-run] [--no-baseline] [--json]` | Copies missing `.sdlc/` scaffolding from the package, never overwrites an existing file, and detects stack/linters. In a project that already has source files and no `.sdlc/ratchet.json` it also records the shape baseline (what `sdlc ratchet update` writes), so existing lint debt does not fail `sdlc implement`; `--no-baseline` skips that. `--dry-run` prints `would create:` and the paths. |
 | `sdlc key claim <KEY> <slug>` | Atomically creates `.sdlc/keys/<KEY>` and rejects collisions. |
 | `sdlc validate [--feature <slug>] [--strict] [--json] [--verbose] [--relax-tag-roles]` | Traceability, EARS, ID hygiene, and AC citations only — the fast, dependency-free gate. |
 | `sdlc check [--feature <slug>] [--strict] [--with-tests] [--no-external] [--json] [--verbose]` | Traceability, EARS, AC citations, configurable multi-language code-shape (`file-length`, `function-length`, `dir-fanout`, `doc-length`), S-I-D + A/HC/LC naming (`naming-*`), declaration order (`decl-order`), `Code Layout` + `Depends on` layering, import cycles, over-commenting, optional `semgrep` (`.sdlc/semgrep/` + `--test`) and `lizard` complexity gates, `.sdlc/ratchet.json`, and map/project gates. |
@@ -67,6 +67,8 @@ Every command supports `--json` for outer AI agents (`zrb chat`, `agy`, `claude`
 | `sdlc show <asset> [--json]` | Prints a shipped asset (`CONVENTIONS.md`, `ANNOTATION.md`, `templates/spec.md`, `map/MAP.md`) before the project has a copy. |
 | `sdlc status [--next] [--feature <slug>] [--json]` | Read-only. Names the project's state (`foreign`, `empty`, `untraced`, `scaffolded`, `drafted`, `approved`, `partial`, `green`), the one skill to run next, and the facts behind it. Never runs your tests, always exits 0. |
 | `sdlc ratchet update [--json]` | Pins brownfield shape warning counts in `.sdlc/ratchet.json` so violations may only decrease; refuses while errors remain. |
+| `sdlc spec new <slug> --key KEY` / `delta <slug>` / `approve <slug>` | Claims the key and writes a draft spec; writes a stamped quickfix delta and prints the next free `REQ-*`; sets `**Status:** approved <today>` unless a placeholder or a non-trace error is left. `--dry-run` previews. |
+| `sdlc tag <file> <ID>...` | Writes or merges the file's `IMPLEMENTS:` (source) or `COVERS:` (test) header in its comment syntax, after the shebang/docstring, sorted with ranges, wrapped after a comma. Refuses undefined IDs. `--role`, `--dry-run`. |
 | `sdlc promote <delta> --yes` | Rewrites `ADDED`/`MODIFIED`/`REMOVED` requirements into `spec.md` without renumbering IDs and archives the delta. |
 | `sdlc implement <slug> [--runner auto\|zrb\|claude\|codex\|agy] [--plan-only]` | Runs headless coder with `.sdlc/` auto-revert guard, `sdlc check --strict` retry loop (cap 2), and `SDLC_DEPTH` recursion limit. |
 | `sdlc review <slug> [--runner auto\|...] [--deterministic-only]` | Runs `sdlc check --strict` + tests/lint first, invokes an isolated fresh-context reviewer, maps `APPROVE`/`COMMENT`/`REQUEST CHANGES` in Python, and writes `report-<ts>.md` with `## Verification Evidence` and `Gate candidate`. |

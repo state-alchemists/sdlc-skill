@@ -46,7 +46,7 @@ Work one coherent subsystem at a time (reject "whole project"). Read every sourc
 
 ## Mode C — Annotate the Code
 
-Comments and headers only per `.sdlc/ANNOTATION.md` (never logic, formatting, or imports; skip generated/vendored files and list every skip). Emit `SPEC:`, `IMPLEMENTS:`, `COVERS:`, and `@sdlc` tags (plus optional one-line `@sdlc-adr` only where a reader could re-break an ADR). Run the project test suite immediately; if any test fails, revert the broken file (`git checkout -- <file>`) and report.
+Comments and headers only per `.sdlc/ANNOTATION.md` (never logic, formatting, or imports; skip generated/vendored files and list every skip). Write each file's `IMPLEMENTS:`/`COVERS:` header with `sdlc tag <file> <KEY:ID>...`, never by hand (it picks the comment syntax and placement, merges into an existing header, and refuses an ID no spec defines); add `@sdlc` tags, and a one-line `@sdlc-adr` only where a reader could re-break an ADR, per `.sdlc/ANNOTATION.md`. Run the project test suite immediately; if any test fails, revert the broken file (`git checkout -- <file>`) and report.
 
 ## Phase 4: Verify & Handoff
 

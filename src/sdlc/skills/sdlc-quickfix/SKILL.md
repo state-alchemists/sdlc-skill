@@ -12,8 +12,8 @@ Use for 1–3 EARS requirement changes on an existing spec with no new architect
 
 ## Workflow
 
-1. **Confirm scope:** state what changes and what does not in 1–2 sentences. Compute next free `REQ-*` across `spec.md` and any unpromoted `quickfix-*.md`.
-2. **Write delta (Tier-2):** fill `.sdlc/templates/quickfix.md` into `.sdlc/specs/<slug>/quickfix-<TIMESTAMP>.md` (`date -u +%Y-%m-%dT%H-%M-%SZ`) with uppercase canonical EARS under `ADDED` / `MODIFIED` / `REMOVED`. A first-time document is Tier-2 per CONVENTIONS § Dates & approval tiers; only the promote in step 5 overwrites the spec.
+1. **Confirm scope:** state what changes and what does not in 1–2 sentences. 
+2. **Write delta (Tier-2):** run `sdlc spec delta <slug>`: it writes `.sdlc/specs/<slug>/quickfix-<TIMESTAMP>.md` from `.sdlc/templates/quickfix.md` and prints the path and the next free `REQ-*`. Fill that file with uppercase canonical EARS under `ADDED` / `MODIFIED` / `REMOVED`. A first-time document is Tier-2 per CONVENTIONS § Dates & approval tiers; only the promote in step 5 overwrites the spec.
 3. **Implement minimal diff:** apply only the delta following `.sdlc/CONVENTIONS.md § Code shape` and `.sdlc/ANNOTATION.md` (strip tags for `REMOVED` IDs). Do not edit `spec.md` directly or refactor unrelated code.
 4. **Verify (inline, never independent per § Review independence):** run the tests and linter named in `.sdlc/config.json` → `commands`, then `sdlc check --feature <slug> --strict`, and `sdlc map check` if `.sdlc/map/map.json` exists. Retry cap 2.
 5. **Promote (Tier-1):** on explicit affirmative, run `sdlc promote .sdlc/specs/<slug>/quickfix-<TIMESTAMP>.md --yes` (archives delta and updates `spec.md` without renumbering IDs), or keep standalone if declined.
