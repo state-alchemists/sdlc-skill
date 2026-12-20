@@ -11,7 +11,7 @@ import os
 import re
 
 from sdlc.spec_status import STATUS_DRAFT
-from sdlc.traceability.base import LINE_COMMENT_LEADERS_BY_EXTENSION, Report
+from sdlc.traceability.base import Report
 from sdlc.traceability.patterns import REQUIREMENT_ID_PATTERN
 from sdlc.traceability.spec_key import get_plan_row_example
 from sdlc.traceability.tags import get_misplaced_hint, is_misplaced_tag
@@ -28,7 +28,6 @@ def check_requirement_coverage(
     counted_targets, misplaced_paths = _collect_counted_targets(
         tags, is_enforcing_roles
     )
-    leaders = _get_comment_leaders(tags)
     for slug, spec in specs_by_slug.items():
         location = os.path.relpath(spec_paths_by_slug[slug], root)
         # A draft's missing code is counted, not failed: its findings go to a
@@ -36,7 +35,7 @@ def check_requirement_coverage(
         is_draft = spec["status"] == STATUS_DRAFT
         spec_report = Report() if is_draft else report
         _report_requirements(
-            spec, location, counted_targets, misplaced_paths, spec_report, leaders
+            spec, location, counted_targets, misplaced_paths, spec_report
         )
         _report_plan_rows(slug, spec, spec_report)
         _report_uncovered_tests(spec["feature_key"], spec, counted_targets, spec_report)
@@ -62,9 +61,7 @@ def _collect_counted_targets(tags, is_enforcing_roles):
     return counted_targets, misplaced_paths_by_target
 
 
-def _report_requirements(
-    spec, location, counted_targets, misplaced_paths, report, leaders
-):
+def _report_requirements(spec, location, counted_targets, misplaced_paths, report):
     """Report exemptions, missing implementation/test tags, and plan rows per spec."""
     feature_key = spec["feature_key"]
     for requirement_id in sorted(spec["active_ids"]):
@@ -78,7 +75,6 @@ def _report_requirements(
             misplaced_paths,
             line_location,
             report,
-            leaders,
         )
         _report_plan_reference(requirement_id, spec, report, line_location)
 
@@ -112,7 +108,7 @@ def _report_exemption(feature_key, requirement_id, spec, location, report):
 
 
 def _report_missing_tags(
-    spec, requirement_id, counted_targets, misplaced_paths, location, report, leaders
+    spec, requirement_id, counted_targets, misplaced_paths, location, report
 ):
     """Report each missing IMPLEMENTS/COVERS header, naming a misplaced tag."""
     feature_key = spec["feature_key"]
@@ -137,25 +133,24 @@ def _report_missing_tags(
                 ),
             ),
             location,
-            _get_trace_fix(kind, spec, requirement_id, leaders[kind]),
+            _get_trace_fix(kind, spec, requirement_id),
         )
 
 
-def _get_trace_fix(kind, spec, requirement_id, leader):
-    """Name the exact tag line to add, and the Code Layout paths for source."""
+def _get_trace_fix(kind, spec, requirement_id):
+    """Name the `sdlc tag` command to run, and the Code Layout paths for source."""
     key = spec["feature_key"]
     if kind == "IMPLEMENTS":
         paths = ", ".join(spec["layout_paths"])
         where = " (declared in Code Layout: %s)" % paths if paths else ""
-        return "add `%s IMPLEMENTS: %s:%s` to the source file that implements it%s" % (
-            leader,
+        return "run `sdlc tag <file> %s:%s` on the source file that implements it%s" % (
             key,
             requirement_id,
             where,
         )
     ids = [requirement_id] + _get_plan_ids_for(spec, requirement_id)
-    tag = ", ".join("%s:%s" % (key, item) for item in ids)
-    return "add `%s COVERS: %s` to the test that checks it" % (leader, tag)
+    tag = " ".join("%s:%s" % (key, item) for item in ids)
+    return "run `sdlc tag <file> %s` on the test that checks it" % tag
 
 
 def _get_plan_ids_for(spec, requirement_id):
@@ -173,16 +168,6 @@ def _get_plan_line(spec, plan_lines, line_number):
     """Return the text of the plan row at file line `line_number`, or ''."""
     index = line_number - spec["plan_first_line"]
     return plan_lines[index] if 0 <= index < len(plan_lines) else ""
-
-
-def _get_comment_leaders(tags):
-    """Return the line-comment leader of the first tagged file of each kind, else `#`."""
-    leaders = {}
-    for kind in ("IMPLEMENTS", "COVERS"):
-        paths = sorted(tag.relative_path for tag in tags if tag.kind == kind)
-        extension = os.path.splitext(paths[0])[1].lower() if paths else ""
-        leaders[kind] = (LINE_COMMENT_LEADERS_BY_EXTENSION.get(extension) or ["#"])[0]
-    return leaders
 
 
 def _report_plan_reference(requirement_id, spec, report, location):

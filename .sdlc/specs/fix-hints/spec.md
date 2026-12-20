@@ -13,7 +13,7 @@ A finding today says what is wrong and where, but rarely what to type. `ORD:REQ-
 - `REQ-002` (AC-019): WHEN text output prints a finding with a non-empty fix, the CLI SHALL print the fix on the following line, indented two spaces and prefixed `fix: `.
 - `REQ-003` (AC-016): WHEN `--json` output prints a finding, the CLI SHALL include its `fix` key.
 - `REQ-004` (AC-019): The validator SHALL anchor each finding about one requirement, plan row, status line or Feature Key line at `<spec path>:<line>` of that line.
-- `REQ-005` (AC-019): IF an active requirement has no `IMPLEMENTS:` or `COVERS:` tag, THEN the validator SHALL give that finding a fix naming the exact tag line to add and, when the spec's `## Code Layout` declares paths, those paths.
+- `REQ-005` (AC-019): IF an active requirement has no `IMPLEMENTS:` or `COVERS:` tag, THEN the validator SHALL give that finding a fix naming the exact `sdlc tag` command to run and, when the spec's `## Code Layout` declares paths, those paths.
 - `REQ-006` (AC-019): The engine SHALL build each fix only from the finding's own data, the project's files and its config, with no network call and no model (RULE-006).
 - `REQ-007` (AC-019): The engine SHALL name, in a fix, only `sdlc` commands and flags that the installed version's argument parser accepts.
 - `REQ-008` (AC-019): The engine SHALL give a non-empty fix to every check that can report an ERROR or a WARNING, except the checks listed in the No-fix table.
@@ -25,7 +25,7 @@ A finding today says what is wrong and where, but rarely what to type. `ORD:REQ-
 
 ```
 ERROR: trace-code — ORD:REQ-001 has no IMPLEMENTS: header in any source file. (.sdlc/specs/orders/spec.md:7)
-  fix: add `# IMPLEMENTS: ORD:REQ-001` to the source file that implements it (declared in Code Layout: app/orders/)
+  fix: run `sdlc tag <file> ORD:REQ-001` on the source file that implements it (declared in Code Layout: app/orders/)
 ```
 
 JSON: each finding object gains `"fix": "<text>"` (`""` when none). Grouped INFO lines in text output print no fix.
@@ -41,8 +41,8 @@ JSON: each finding object gains `"fix": "<text>"` (`""` when none). Grouped INFO
 
 | Check | Fix |
 |-------|-----|
-| `trace-code` | add `<comment> IMPLEMENTS: KEY:REQ-NNN` to the source file that implements it (declared in Code Layout: `<paths>`) |
-| `trace-test` | add `<comment> COVERS: KEY:REQ-NNN[, KEY:UT-NNN]` to the test that checks it; the UT id is the plan row for that requirement, when one exists |
+| `trace-code` | run `sdlc tag <file> KEY:REQ-NNN` on the source file that implements it (declared in Code Layout: `<paths>`) |
+| `trace-test` | run `sdlc tag <file> KEY:REQ-NNN [KEY:UT-NNN]` on the test that checks it; the UT id is the plan row for that requirement, when one exists |
 | `plan-coverage` | add a row `\| UT-NNN \| REQ-NNN \| <test name> \| <scenario> \|` under `## Test Plan`, using the next free UT id |
 | `plan-test-uncovered` | add `KEY:UT-NNN` to the `COVERS:` header of the test that implements that row |
 | `ears` | the matching form: "write SHALL in uppercase", "split into REQ-NNN (next free id)", or the five canonical sentence forms |
@@ -92,7 +92,7 @@ Constraint: `traceability/` and `checks/` are at their file-count limits. Put fi
 | UT-002 | REQ-002 | test_text_output_prints_fix_line | a finding with a fix → next line is `  fix: …`; without one → no extra line |
 | IT-001 | REQ-003 | test_json_findings_have_fix_key | every finding object in `check --json` has `fix` |
 | UT-003 | REQ-004 | test_spec_findings_anchor_at_line | trace-code, plan-coverage, ears, feature-key, spec-status → `spec.md:<line>` of the offending line |
-| UT-004 | REQ-005 | test_trace_fix_names_tag_and_layout | missing IMPLEMENTS with Code Layout `app/orders/` → fix has the tag line and `app/orders/`; without layout → the tag line only |
+| UT-004 | REQ-005 | test_trace_fix_names_tag_and_layout | missing IMPLEMENTS with Code Layout `app/orders/` → fix has the `sdlc tag` command and `app/orders/`; without layout → the command only |
 | UT-005 | REQ-006 | test_fix_building_is_offline | the fix suite runs with sockets disabled and no runner configured |
 | UT-006 | REQ-007 | test_every_sdlc_command_in_a_fix_parses | each `sdlc …` fix from the fixtures parses with the real parser |
 | UT-007 | REQ-008 | test_every_error_and_warning_check_has_a_fix | the completeness test: each ERROR/WARNING check from a trigger fixture has a fix, or is in the No-fix table |

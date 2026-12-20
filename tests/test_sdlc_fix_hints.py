@@ -179,15 +179,15 @@ def case_spec_findings_anchor_at_line():
 
 
 def case_trace_fix_names_tag_and_layout():
-    """UT-004: the tag line, plus Code Layout paths when the spec declares them."""
+    """UT-004: the `sdlc tag` command, plus Code Layout paths when the spec declares them."""
     with_layout = get_fix(get_findings(make_project(LAYOUT)), "trace-code", "REQ-001")
-    assert "`# IMPLEMENTS: DEMO:REQ-001`" in with_layout["fix"], with_layout
+    assert "`sdlc tag <file> DEMO:REQ-001`" in with_layout["fix"], with_layout
     assert "app/orders/" in with_layout["fix"], with_layout
     bare = get_fix(get_findings(make_project()), "trace-code", "REQ-001")
-    assert "`# IMPLEMENTS: DEMO:REQ-001`" in bare["fix"], bare
+    assert "`sdlc tag <file> DEMO:REQ-001`" in bare["fix"], bare
     assert "Code Layout" not in bare["fix"], bare
     covers = get_fix(get_findings(make_project()), "trace-test", "REQ-001")
-    assert "# COVERS: DEMO:REQ-001, DEMO:UT-001" in covers["fix"], covers
+    assert "`sdlc tag <file> DEMO:REQ-001 DEMO:UT-001`" in covers["fix"], covers
 
 
 def case_fix_building_is_offline():
