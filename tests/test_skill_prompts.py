@@ -7,7 +7,8 @@
 #   SKILL:REQ-018, SKILL:REQ-019, SKILL:REQ-020, SKILL:UT-017, SKILL:UT-018, SKILL:UT-019,
 #   SKILL:REQ-021, SKILL:REQ-022, SKILL:UT-020,
 #   SKILL:REQ-023, SKILL:UT-021,
-#   SKILL:REQ-024, SKILL:UT-022
+#   SKILL:REQ-024, SKILL:UT-022,
+#   SKILL:REQ-025, SKILL:REQ-026, SKILL:UT-023, SKILL:UT-024
 
 import json
 import os
@@ -289,6 +290,23 @@ def case_annotation_documents_ranges_and_an_optional_spec_line():
     assert re.search(r"[A-Z]+:REQ-\d+\.\.\d+", text), "no range example"
     header = text[text.index("## Header mechanics") :].split("```")[0]
     assert "`SPEC:" in header and "optional" in header, header
+
+
+def case_adopt_skill_tags_code_with_the_verb():
+    """`sdlc-adopt` Mode C writes headers with `sdlc tag`, never by hand."""
+    text = read_text(get_skill_path("sdlc-adopt"))
+    mode = text[text.index("## Mode C") :].split("\n## ")[0]
+    assert "sdlc tag <file> <KEY:ID>" in mode, "Mode C names the verb"
+    assert "never by hand" in mode, "and forbids a hand-written header"
+    assert "Emit `SPEC:`" not in mode, "no instruction to write the header lines"
+
+
+def case_implement_skill_tags_code_with_the_verb():
+    """`sdlc-implement` writes `IMPLEMENTS:`/`COVERS:` with `sdlc tag`, never by hand."""
+    text = read_text(get_skill_path("sdlc-implement"))
+    fallback = text[text.index("## Direct Execution Fallback") :].split("\n## ")[0]
+    assert "sdlc tag <file> <KEY:ID>" in fallback, "the fallback names the verb"
+    assert "never by hand" in fallback, "and forbids a hand-written header"
 
 
 def case_quickfix_skill_writes_its_delta_with_the_verb():

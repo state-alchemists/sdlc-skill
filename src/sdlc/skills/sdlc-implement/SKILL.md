@@ -27,7 +27,7 @@ The CLI enforces `.sdlc/` immutability (auto-reverting unauthorized edits), runs
 ## Direct Execution Fallback (when implementing in this session)
 
 1. Follow the project's existing layout in `.sdlc/config.json` (never invent a new top-level root), the spec's `## Code Layout`, and `.sdlc/CONVENTIONS.md § Code shape` (public above `_private` helpers, S-I-D + A/HC/LC names, constraint-only comments).
-2. Place key-namespaced `SPEC:`, `IMPLEMENTS:`, `COVERS:`, and `@sdlc` headers strictly per `.sdlc/ANNOTATION.md`.
+2. Write each file's `IMPLEMENTS:`/`COVERS:` header with `sdlc tag <file> <KEY:ID>...`, never by hand; place any `@sdlc` tags per `.sdlc/ANNOTATION.md`.
 3. **Do NOT modify anything under `.sdlc/`, with one exception: the weed line from step 4.** Verify `git diff --name-only -- .sdlc/` is empty after edits — `.sdlc/weeds.json` is the only path allowed to appear — and revert every other unauthorized `.sdlc/` change immediately.
 4. Do NOT stealth-refactor unrelated files; record each encountered anti-pattern with `sdlc weed add "<symptom>" --evidence <file:line> --gate <check>`, and fix none of them in this feature.
 5. Run the tests and linter named in `.sdlc/config.json` → `commands`, then `sdlc check --feature <slug> --strict`, and `sdlc map check` if `.sdlc/map/map.json` exists. An empty `commands` entry is not a pass — name it in the handoff. Fix errors and shape/layout/order warnings in code (retry cap 2).

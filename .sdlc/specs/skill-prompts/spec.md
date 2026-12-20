@@ -30,6 +30,8 @@ The ten `skills/sdlc*/SKILL.md` files, and the conventions and templates they sh
 - `REQ-022` (AC-018): The `sdlc` skill SHALL read each rules section that `sdlc status` names in `read` with `sdlc rules <anchor>`.
 - `REQ-023` (AC-010): The `sdlc-quickfix` skill SHALL write its delta with `sdlc spec delta <slug>`.
 - `REQ-024` (AC-004): The annotation reference SHALL document the `KEY:REQ-001..005` range and say that the `SPEC:` line is optional.
+- `REQ-025` (AC-004): The `sdlc-adopt` skill SHALL write the traceability headers it adds to existing code with `sdlc tag <file> <KEY:ID>...`, not by hand.
+- `REQ-026` (AC-004): The `sdlc-implement` skill SHALL write the traceability headers of the code it writes with `sdlc tag <file> <KEY:ID>...`, not by hand.
 
 ## Requirements With No In-Code Verification
 *These requirements are implemented in Markdown, which the validator never scans (ADR-004), so no file can carry their `IMPLEMENTS:` tag — the framework has no way yet to trace a requirement into a prompt. All but REQ-001 are still verified: `tests/test_skill_prompts.py` carries `COVERS:` for them, and the Test Plan below maps each one. REQ-001 depends on the host model following instructions and has no executable check at all.*
@@ -58,6 +60,8 @@ The ten `skills/sdlc*/SKILL.md` files, and the conventions and templates they sh
 - `REQ-022`: the router reads rules with `sdlc rules` — in Markdown; verified by UT-017.
 - `REQ-023`: quickfix writes its delta with `sdlc spec delta` — in Markdown; verified by UT-021.
 - `REQ-024`: ANNOTATION.md documents ranges and an optional `SPEC:` line — in Markdown; verified by UT-022.
+- `REQ-025`: adopt tags code with `sdlc tag` — in Markdown; verified by UT-023.
+- `REQ-026`: implement tags code with `sdlc tag` — in Markdown; verified by UT-024.
 
 ## API Surface
 
@@ -109,6 +113,8 @@ See `.sdlc/requirements/entity-dictionary.md` — the skills create every entity
 | UT-020 | REQ-021 | `case_handoff_starts_from_the_status_next_step` | `CONVENTIONS.md` | § Session handoff names `sdlc status --next` |
 | UT-021 | REQ-023 | `case_quickfix_skill_writes_its_delta_with_the_verb` | `sdlc-quickfix` | runs `sdlc spec delta <slug>`; no hand-made timestamp |
 | UT-022 | REQ-024 | `case_annotation_documents_ranges_and_an_optional_spec_line` | `ANNOTATION.md` | a `..` range example; `SPEC:` called optional |
+| UT-023 | REQ-025 | `case_adopt_skill_tags_code_with_the_verb` | `sdlc-adopt` | Mode C names `sdlc tag <file> <KEY:ID>...` and `never by hand`; no instruction to emit the header lines |
+| UT-024 | REQ-026 | `case_implement_skill_tags_code_with_the_verb` | `sdlc-implement` | the direct-execution fallback names `sdlc tag <file> <KEY:ID>...` and `never by hand` |
 
 ### Integration Tests
 N/A — behaviour is graded by the golden evals in `evals/golden/`, not by CI.
