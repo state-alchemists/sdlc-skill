@@ -1,13 +1,7 @@
-# Feature Spec: Fix hints on findings (DRAFT for approval)
+# Feature Spec: Fix hints on findings
 
-**Feature Key:** FIX *(proposed; claim with `sdlc key claim FIX fix-hints` on approval)*
+**Feature Key:** FIX
 **Status:** draft
-
-*Draft, 2026-12-20. On approval: add AC-019 to the brief (below), move this file to `.sdlc/specs/fix-hints/spec.md`, claim the key, and drop this note. A draft spec no longer fails the gate (SPECSTATUS), so it can live in `.sdlc/specs/` as soon as it is approved for implementation.*
-
-## Prerequisite: brief change (single-writer)
-
-- `AC-019` (US-004): Every error and warning the gate reports says how to clear it, in text a person can follow and an agent can act on without reading the conventions first.
 
 ## Why
 
@@ -78,15 +72,15 @@ JSON: each finding object gains `"fix": "<text>"` (`""` when none). Grouped INFO
 
 INFO findings need no fix and are not part of REQ-008.
 
-## Code Layout
+## Where the change goes
 
-| Path | Owns | Depends on |
-|------|------|------------|
-| `src/sdlc/checks/finding.py` | `Finding.fix`, `add_*(…, fix=)`, `to_dict` | stdlib |
-| `src/sdlc/traceability/` | fixes and line anchors for trace, plan, EARS, ID and status findings | as today |
-| `src/sdlc/checks/` | fixes for shape, naming, ratchet, tooling and runner findings | as today |
-| `src/sdlc/cli/formatters.py` | the `fix:` line in text output | `checks/` |
-| `src/sdlc/workflow/review_report.py` | the fix in each Findings row | `checks/` |
+*Not a `## Code Layout` table: these paths already have one elsewhere, and this feature adds no import edge.*
+
+- `src/sdlc/checks/finding.py`: `Finding.fix`, `add_*(…, fix=)`, `to_dict`.
+- `src/sdlc/traceability/`: fixes and line anchors for trace, plan, EARS, ID and status findings.
+- `src/sdlc/checks/`: fixes for shape, naming, ratchet, tooling and runner findings.
+- `src/sdlc/cli/formatters.py`: the `fix:` line in text output.
+- `src/sdlc/workflow/review_report.py`: the fix in each Findings row.
 
 Constraint: `traceability/` and `checks/` are at their file-count limits. Put fix text beside the emitter; do not add a file to either directory without asking.
 
