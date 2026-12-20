@@ -44,11 +44,21 @@ REQUIREMENT_LINE_PATTERN = re.compile(
 )
 
 
-TEST_ID_PATTERN = re.compile(r"\b((?:%s)%s)\b" % (_TEST_PREFIXES, _ID_SUFFIX))
+# A planned test is the FIRST cell of a table row; a test ID in prose, in a
+# later column or in a header is a mention, not a plan row.
+TEST_PLAN_ROW_ID_PATTERN = re.compile(
+    r"^\s*\|[\s`*_]*((?:%s)%s)[\s`*_]*\|" % (_TEST_PREFIXES, _ID_SUFFIX)
+)
 
 
 REQUIREMENT_ID_PATTERN = re.compile(
     r"\b((?:%s)%s)\b" % (_REQUIREMENT_PREFIXES, _ID_SUFFIX)
+)
+
+
+# The heading that owns the NFR table: NFR IDs are read only from its rows.
+NFR_SECTION_HEADING_PATTERN = re.compile(
+    r"^(#{2,4})\s+Non-Functional Requirements\b", re.I
 )
 
 

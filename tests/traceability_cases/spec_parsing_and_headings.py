@@ -195,3 +195,33 @@ def case_letter_and_number_test_plan_id_is_checked():
     assert not has_finding(
         tagged, check="dangling-tag"
     ), "a COVERS tag for E2E-A001 was reported as pointing at nothing"
+
+
+def case_prose_under_the_test_plan_is_not_read_as_ids():
+    """'Retired: `UT-048`–`UT-052`' made two phantom planned tests."""
+    findings = get_spec_text_findings(
+        PLAN_SPEC_HEAD
+        + "## Test Plan\n\nRetired: `UT-048`–`UT-052`; see UT-099 in the notes.\n\n"
+        "| ID | Req |\n|----|-----|\n| UT-001 | REQ-001 |\n"
+    )
+    assert not has_finding(
+        findings, check="plan-test-uncovered"
+    ), "prose under the Test Plan was read as planned test IDs"
+
+
+def case_prose_under_the_nfr_heading_is_not_an_nfr_definition():
+    """Only a table row's first cell defines an NFR in that section."""
+    findings = get_spec_text_findings(
+        PLAN_SPEC_HEAD + "## Non-Functional Requirements\n\n"
+        "| ID | Requirement | Target | Validated By |\n|----|----|----|----|\n"
+        "| NFR-001 | Stays fast | 1s | review |\n\n"
+        "- `NFR-009`: retired last quarter\n\n"
+        "## Test Plan\n\n| ID | Req |\n|----|-----|\n| UT-001 | REQ-001 |\n",
+        source="# IMPLEMENTS: USERMGMT:REQ-001, USERMGMT:NFR-001\n",
+    )
+    assert not has_finding(
+        findings, check="trace-code", message="NFR-009"
+    ), "a bullet under the NFR heading was read as an NFR definition"
+    assert has_finding(
+        findings, check="trace-test", message="NFR-001"
+    ), "the NFR table row stopped being a definition"

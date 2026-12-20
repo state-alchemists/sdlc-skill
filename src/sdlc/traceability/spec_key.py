@@ -9,7 +9,8 @@ import os
 
 from sdlc.traceability.base import Report, read_file_text
 from sdlc.traceability.ears import check_ears_syntax
-from sdlc.traceability.patterns import FEATURE_KEY_TOKEN_PATTERN, TEST_ID_PATTERN
+from sdlc.traceability.files import get_plan_ids
+from sdlc.traceability.patterns import FEATURE_KEY_TOKEN_PATTERN
 from sdlc.traceability.spec_parse import find_first_existing_path, parse_spec
 
 
@@ -113,7 +114,8 @@ def resolve_test_plan(root, slug, spec, spec_location, report):
     )
     spec["test_plan_text"] = read_file_text(legacy_path) or ""
     spec["test_plan_location"] = location
-    spec["test_ids"] = set(TEST_ID_PATTERN.findall(spec["test_plan_text"]))
+    plan_line_by_id, _ = get_plan_ids(spec["test_plan_text"])
+    spec["test_ids"] = set(plan_line_by_id)
 
 
 def _parse_one_spec(slug, spec_path, location, spec_report, config):
