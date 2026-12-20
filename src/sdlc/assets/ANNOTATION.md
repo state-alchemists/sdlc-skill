@@ -38,7 +38,7 @@ A header is not decoration. Put it in the wrong place and the file stops working
 | the module docstring | `.py .ex .exs .clj .rkt` — a string that is no longer the first statement stops being a docstring. The header goes after it, in comment syntax: a docstring is a string, and a header written **inside** one does not count as a tag |
 | `<?php` — never above it | `.php` |
 | the XML prolog / doctype, before the root element | `.xml .xsl .svg .plist .html` |
-| inside the `<script>` block, in that block's syntax | `.vue .svelte .astro` |
+| inside the `<script>` block, in that block's syntax; in Astro, inside the opening `---` fence | `.vue .svelte .astro` |
 | a first line a tool requires | `.sql` migrations (`-- +goose Up`, `-- migrate:up`), Haskell `{-# LANGUAGE #-}` pragmas |
 | **No header. Do not tag.** | formats with no comment syntax — see below |
 

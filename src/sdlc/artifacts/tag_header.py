@@ -238,6 +238,8 @@ def _find_anchor(lines, syntax, extension, text, texts) -> int:
     """Return the index a new header goes at, per the placement rules in ANNOTATION.md."""
     if extension == ".php":
         return _find_line(lines, "<?php", "a <?php line") + 1
+    if extension == ".astro" and lines and lines[0].strip() == "---":
+        return 1  # the component script is the frontmatter fence
     if extension in SCRIPT_ANCHORED:
         return _find_line(lines, "<script", "a <script block") + 1
     if extension in DOCSTRING_ANCHORED:
