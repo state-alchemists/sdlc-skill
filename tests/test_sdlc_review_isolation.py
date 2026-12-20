@@ -90,24 +90,24 @@ def case_a_cache_in_a_skipped_directory_does_not_fail_isolation():
         assert "mutated" not in result.provenance, result.to_dict()
 
 
-def case_a_file_over_the_size_limit_is_fingerprinted_by_size_and_time():
-    """UT-022: a large untracked file is not read whole, yet a rewrite of it still shows."""
+def case_a_large_file_rewritten_with_its_size_and_time_kept_fails_isolation():
+    """UT-022: content is hashed in chunks, so restoring size and mtime hides nothing."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         make_committed_project(root)
         big = root / "big.dat"
         big.write_text("a" * 40, encoding="utf-8")
-        isolation.MAX_HASHED_BYTES, kept = 10, isolation.MAX_HASHED_BYTES
+        isolation.CHUNK_BYTES, kept = 8, isolation.CHUNK_BYTES
         try:
 
             def rewrite(r: Path) -> None:
-                big.write_text("b" * 40, encoding="utf-8")
-                stamp = big.stat().st_mtime_ns + 5 * 10**9
+                stamp = big.stat().st_mtime_ns
+                big.write_text("a" * 39 + "b", encoding="utf-8")
                 os.utime(str(big), ns=(stamp, stamp))
 
             result = review_with(root, rewrite)
         finally:
-            isolation.MAX_HASHED_BYTES = kept
+            isolation.CHUNK_BYTES = kept
         assert "mutated" in result.provenance, result.to_dict()
 
 
