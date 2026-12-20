@@ -313,5 +313,17 @@ def case_the_implement_prompt_names_sdlc_tag():
     assert "SPEC:" not in prompt, prompt
 
 
+def case_a_relative_path_is_read_against_root():
+    """`--root` decides what a relative file means, not the shell's directory."""
+    root = make_project()
+    write(root, "src/app.py", "x = 1\n")
+    out, err = io.StringIO(), io.StringIO()
+    argv = ["tag", "src/app.py", "DEMO:REQ-001", "--root", str(root)]
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = main(argv)
+    assert code == 0, out.getvalue() + err.getvalue()
+    assert "DEMO:REQ-001" in read(root, "src/app.py")
+
+
 if __name__ == "__main__":
     sys.exit(run_cases(globals()))

@@ -415,8 +415,30 @@ def case_init_names_foreign_layouts_and_adopt():
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             main(["init", "--root", root, "--json", "--dry-run"])
-        kinds = {item["kind"] for item in json.loads(output.getvalue())["foreign"]}
+        payload = json.loads(output.getvalue())
+        kinds = {item["kind"] for item in payload["foreign"]}
         assert {"kiro", "sdlc-legacy"} <= kinds, kinds
+        assert payload["next"] == "/sdlc-adopt", "JSON must carry the next step too"
+
+
+def case_status_survives_a_failing_check_engine():
+    """A crash inside the checks it runs is a reason to fix, never a traceback."""
+    import sdlc.status.route as route
+
+    def raise_error(*args, **kwargs):
+        raise RuntimeError("check engine broke")
+
+    original = route.run_checks
+    route.run_checks = raise_error
+    root = make_project("partial")
+    try:
+        code, text = run_status(root, "--json")
+    finally:
+        route.run_checks = original
+        shutil.rmtree(root, ignore_errors=True)
+    assert code == 0, text
+    payload = json.loads(text)
+    assert payload["next"]["skill"] == "sdlc-implement", payload["next"]
 
 
 if __name__ == "__main__":

@@ -262,5 +262,26 @@ def case_json_output_carries_ok_and_the_path():
     assert code == 2 and json.loads(out)["ok"] is False
 
 
+def case_approve_json_names_the_spec():
+    """The JSON says which spec: project-relative path, slug and key."""
+    root = make_root()
+    write_spec(root, READY_SPEC % "")
+    code, out, _ = run_spec(root, "approve", "demo", "--json")
+    payload = json.loads(out)
+    assert code == 0, out
+    assert payload["path"] == ".sdlc/specs/demo/spec.md", payload
+    assert payload["slug"] == "demo" and payload["key"] == "DEMO", payload
+
+
+def case_an_indented_approved_line_is_left_alone():
+    """An indented status line is still a status line: no second one is added."""
+    root = make_root()
+    path = write_spec(root, READY_SPEC % "  **Status:** approved\n")
+    before = path.read_bytes()
+    code, out, _ = run_spec(root, "approve", "demo")
+    assert code == 0 and "already approved" in out, out
+    assert path.read_bytes() == before
+
+
 if __name__ == "__main__":
     sys.exit(run_cases(globals()))
