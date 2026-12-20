@@ -2,7 +2,7 @@
 """Tests for `sdlc adopt survey` and `sdlc adopt import`, on real foreign specs."""
 
 # SPEC: .sdlc/specs/adopt-import/spec.md
-# COVERS: IMPORT:REQ-001..010, IMPORT:NFR-001, IMPORT:UT-001..010
+# COVERS: IMPORT:REQ-001..010, IMPORT:NFR-001, IMPORT:UT-001..012
 
 from __future__ import annotations
 
@@ -248,6 +248,48 @@ def case_check_exits_zero_after_each_import():
         root = import_kind(kind)
         code, out, err = run("check", "--root", root)
         assert code == 0, (kind, out, err)
+
+
+def case_a_lone_package_under_src_is_split_into_its_subpackages():
+    """UT-011: `src/myapp/{core,api,cli}` is three subsystems, imports by name or `..`."""
+    root = Path(tempfile.mkdtemp())
+    for name in ("myapp", "myapp/core", "myapp/api", "myapp/cli"):
+        write(root, "src/%s/__init__.py" % name, "")
+    write(root, "src/myapp/core/a.py", "VALUE = 1\n")
+    write(root, "src/myapp/api/b.py", "from myapp.core import a\n\nB = a.VALUE\n")
+    write(root, "src/myapp/cli/c.py", "from ..api import b\nfrom ..core import a\n")
+    payload = json.loads(run("adopt", "survey", "--root", root, "--json")[1])
+    found = [(i["path"], i["inbound"]) for i in payload["subsystems"]]
+    assert found == [
+        ("src/myapp/core", 2),
+        ("src/myapp/api", 1),
+        ("src/myapp/cli", 0),
+    ], found
+    assert payload["next"]["args"] == ["src/myapp/core"], payload["next"]
+    other = Path(tempfile.mkdtemp())
+    write(other, "cmd/tool/main.py", "print(1)\n")
+    write(other, "cmd/tool/util/u.py", "X = 1\n")
+    write(other, "cmd/tool/log/l.py", "Y = 1\n")
+    names = {
+        i["path"]
+        for i in json.loads(run("adopt", "survey", "--root", other, "--json")[1])[
+            "subsystems"
+        ]
+    }
+    assert names == {"cmd/tool", "cmd/tool/util", "cmd/tool/log"}, names
+
+
+def case_dot_directories_and_directories_without_code_are_not_subsystems():
+    """UT-012: `.github` and a docs-only directory are not listed."""
+    root = Path(tempfile.mkdtemp())
+    write(root, "core/a.py", "VALUE = 1\n")
+    write(root, ".github/scripts/x.py", "print(1)\n")
+    write(root, "docs/readme.md", "hello\n")
+    write(root, "setup.py", "print(2)\n")
+    payload = json.loads(run("adopt", "survey", "--root", root, "--json")[1])
+    names = sorted(i["path"] for i in payload["subsystems"])
+    assert names == ["(project root)", "core"], names
+    assert payload["next"]["args"] != [".github"], payload["next"]
 
 
 raise SystemExit(run_cases(globals()))

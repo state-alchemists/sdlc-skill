@@ -7,7 +7,7 @@ Someone arriving with a Kiro, Spec Kit or OpenSpec project, with this tool's own
 
 ## Requirements
 
-- `REQ-001` (AC-014): WHEN `sdlc adopt survey` runs, the CLI SHALL list each top-level directory under the source roots with its source file count, line count, tagged file count and the count of files elsewhere that import it, and write nothing.
+- `REQ-001` (AC-014): WHEN `sdlc adopt survey` runs, the CLI SHALL list each subsystem with its source file count, line count, tagged file count and the count of files elsewhere that import it, and write nothing; a subsystem is a top-level directory, except that a source root and a directory whose code lies in one subdirectory only give way to their subdirectories, and a dot-directory is none.
 - `REQ-002` (AC-014): The survey SHALL order its subsystems by inbound import count, highest first, then by fewer lines, and end with the one next step naming `/sdlc-adopt` and the first subsystem that is not fully tagged.
 - `REQ-003` (AC-014): WHEN `sdlc adopt import <kiro|speckit|openspec>` runs, the CLI SHALL write one draft spec per source spec, with a claimed Feature Key, the template sections and an `**Imported from:** <source path>` line, and leave every source file where it is.
 - `REQ-004` (AC-014): The import SHALL turn each Kiro acceptance criterion, Spec Kit `FR-NNN` and OpenSpec requirement into one requirement, and each Spec Kit and OpenSpec scenario into a test-plan row with no test name, changing only `THEN` after `WHEN`, `MUST NOT` and `MUST`.
@@ -63,3 +63,5 @@ Someone arriving with a Kiro, Spec Kit or OpenSpec project, with this tool's own
 | UT-008 | REQ-008 | `case_legacy_import_moves_each_artifact_or_refuses` | a legacy layout → each artifact under `.sdlc/`; an existing target → exit 2 and nothing moved |
 | UT-009 | REQ-009 | `case_dry_run_and_json_report_without_writing` | `--dry-run` writes no file and lists the paths; `--json` carries the same list |
 | UT-010 | REQ-010 | `case_check_exits_zero_after_each_import` | `sdlc check` without `--strict` exits 0 after each of the three imports |
+| UT-011 | REQ-001 | `case_a_lone_package_under_src_is_split_into_its_subpackages` | `src/myapp/{core,api,cli}` → three subsystems, inbound 2, 1, 0 in that order, imports by package name and by `..` both counted; a `cmd/tool` wrapper with its own `main` gives `cmd/tool` and its subdirectories |
+| UT-012 | REQ-001 | `case_dot_directories_and_directories_without_code_are_not_subsystems` | `.github` and a docs-only directory are not listed; root files are `(project root)` |

@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List, Set, Tuple
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from sdlc.artifacts.symbols import parse_file_symbols
 from sdlc.checks.finding import CheckReport
@@ -24,7 +24,9 @@ def build_survey(root: Path) -> Dict[str, Any]:
     engine_config, _ = load_engine_config(root)
     context = run_traceability_check(root, CheckReport(), raw_config=engine_config.raw)
     sources = [
-        path for path, role in collect_project_files(root, context) if role == "source"
+        path
+        for path, role in collect_project_files(root, context)
+        if role == "source" and not _is_hidden(path)
     ]
     symbols = {
         path: parse_file_symbols(root / path, scope_nested=True) for path in sources
@@ -35,7 +37,8 @@ def build_survey(root: Path) -> Dict[str, Any]:
         for tag in context.tags
         if tag.kind == "IMPLEMENTS" and tag.role == "source"
     }
-    inbound = _count_inbound(graph)
+    name_of = _build_namer(sources)
+    inbound = _count_inbound(graph, name_of)
     subsystems = [
         {
             "path": name,
@@ -44,36 +47,75 @@ def build_survey(root: Path) -> Dict[str, Any]:
             "tagged": sum(1 for path in paths if path in tagged),
             "inbound": inbound.get(name, 0),
         }
-        for name, paths in _group_by_subsystem(sources).items()
+        for name, paths in _group_by_subsystem(sources, name_of).items()
     ]
     subsystems.sort(key=lambda item: (-item["inbound"], item["lines"], item["path"]))
     return {"subsystems": subsystems, "next": _build_next_step(subsystems)}
 
 
-def get_subsystem_name(path: str) -> str:
-    """Name the subsystem of a source path: the top-level directory under a source root."""
-    parts = path.split("/")
-    if len(parts) == 1:
-        return ROOT_SUBSYSTEM
-    if parts[0] in SOURCE_ROOT_NAMES and len(parts) > 2:
-        return "%s/%s" % (parts[0], parts[1])
-    return parts[0]
+def _is_hidden(path: str) -> bool:
+    return any(part.startswith(".") for part in path.split("/"))
 
 
-def _group_by_subsystem(sources: List[str]) -> Dict[str, List[str]]:
+def _build_namer(sources: List[str]) -> Callable[[str], Optional[str]]:
+    """Return a function naming the subsystem of a source path, or None for none.
+
+    A top-level directory is a subsystem. A source root (`src`, `lib`, ...) and
+    a directory whose code lies in one subdirectory only give way to their
+    subdirectory, repeatedly, so `src/myapp/{core,api}` is two subsystems. An
+    `__init__.py` directly in such a directory holds no behaviour and has none.
+    """
+    children: Dict[str, Set[str]] = {}
+    direct: Dict[str, Set[str]] = {}
+    for path in sources:
+        parts = path.split("/")
+        for depth in range(1, len(parts)):
+            parent = "/".join(parts[: depth - 1])
+            children.setdefault(parent, set()).add("/".join(parts[:depth]))
+        direct.setdefault("/".join(parts[:-1]), set()).add(parts[-1])
+
+    def is_lone(directory: str) -> bool:
+        own = direct.get(directory, set()) - {"__init__.py"}
+        return len(children.get(directory, ())) == 1 and not own
+
+    def name_of(path: str) -> Optional[str]:
+        parts = path.split("/")
+        if len(parts) == 1:
+            return ROOT_SUBSYSTEM
+        top = parts[0]
+        if not (top in SOURCE_ROOT_NAMES or is_lone(top)):
+            return top
+        container = top
+        while is_lone(container):
+            (container,) = children[container]
+        if len(parts) - 1 == len(container.split("/")):
+            return None if parts[-1] == "__init__.py" else container
+        return "/".join(parts[: len(container.split("/")) + 1])
+
+    return name_of
+
+
+def _group_by_subsystem(
+    sources: List[str], name_of: Callable[[str], Optional[str]]
+) -> Dict[str, List[str]]:
     groups: Dict[str, List[str]] = {}
     for path in sources:
-        groups.setdefault(get_subsystem_name(path), []).append(path)
+        name = name_of(path)
+        if name is not None:
+            groups.setdefault(name, []).append(path)
     return groups
 
 
-def _count_inbound(graph: Dict[str, Set[str]]) -> Dict[str, int]:
+def _count_inbound(
+    graph: Dict[str, Set[str]], name_of: Callable[[str], Optional[str]]
+) -> Dict[str, int]:
     """Count the files of other subsystems that import each subsystem."""
     importers: Set[Tuple[str, str]] = set()
     for path, targets in graph.items():
         for target in targets:
-            if get_subsystem_name(target) != get_subsystem_name(path):
-                importers.add((path, get_subsystem_name(target)))
+            source_name, target_name = name_of(path), name_of(target)
+            if target_name is not None and source_name != target_name:
+                importers.add((path, target_name))
     counts: Dict[str, int] = {}
     for _, subsystem in importers:
         counts[subsystem] = counts.get(subsystem, 0) + 1
