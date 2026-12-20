@@ -1,4 +1,4 @@
-"""Read a Spec Kit `spec.md`: each `FR-NNN` is one requirement, each scenario a plan row."""
+"""Read a Spec Kit `spec.md`: each `FR-NNN` is one requirement; a scenario is a plan row or background."""
 
 # SPEC: .sdlc/specs/adopt-import/spec.md
 # IMPLEMENTS: IMPORT:REQ-003, IMPORT:REQ-004
@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 import re
-from typing import List, Tuple
+from typing import Dict, List, Tuple
 
 from sdlc.adopt.model import ImportedSpec, build_requirement, build_flat_text
 
@@ -16,6 +16,8 @@ TITLE_PATTERN = re.compile(
 FR_PATTERN = re.compile(r"^-\s+\*\*(FR-\d+)\*\*:\s*(.*)$")
 STORY_PATTERN = re.compile(r"^###\s+User Story\s+(\d+)\b.*$")
 SCENARIO_PATTERN = re.compile(r"^\d+\.\s+(.*\*\*Given\*\*.*)$")
+STORY_REFERENCE_PATTERN = re.compile(r"\b(?:User Story|Story|US)\s*(\d+)\b")
+SCENARIOS_HEADING = "Acceptance scenarios (map to REQs while reviewing)"
 # Sections kept verbatim under Background. The scenarios and the FR list are not.
 KEPT_HEADINGS = ("edge cases", "key entities", "measurable outcomes", "assumptions")
 SUFFIX_PATTERN = re.compile(r"\s*\*\(.*\)\*\s*$")
@@ -28,6 +30,7 @@ def parse_speckit_spec(text: str, source: str) -> ImportedSpec:
         name=title.group(1) if title else "Imported spec", source=source
     )
     story = ""
+    scenarios: List[Tuple[str, str]] = []
     for line in text.splitlines():
         found_story = STORY_PATTERN.match(line)
         if found_story:
@@ -41,11 +44,32 @@ def parse_speckit_spec(text: str, source: str) -> ImportedSpec:
             )
         scenario = SCENARIO_PATTERN.match(line)
         if scenario:
-            spec.plan_rows.append(
-                ((), "Story %s: %s" % (story, build_flat_text(scenario.group(1))))
-            )
+            scenarios.append((story, build_flat_text(scenario.group(1))))
     spec.background = _read_background(text)
+    _apply_scenarios(spec, scenarios)
     return spec
+
+
+def _apply_scenarios(spec: ImportedSpec, scenarios: List[Tuple[str, str]]) -> None:
+    """Link a scenario to the requirements its story names, else keep it as background.
+
+    Spec Kit does not tie a story to requirements, so a row with no requirement
+    would read as covering nothing. Those scenarios go under Background, in the
+    author's words, for the author to map while reviewing.
+    """
+    by_story: Dict[str, List[int]] = {}
+    for index, item in enumerate(spec.requirements):
+        for story in STORY_REFERENCE_PATTERN.findall(item.text):
+            by_story.setdefault(story, []).append(index)
+    unmapped: List[str] = []
+    for story, text in scenarios:
+        label = "Story %s: %s" % (story, text)
+        if story in by_story:
+            spec.plan_rows.append((tuple(by_story[story]), label))
+        else:
+            unmapped.append("- " + label)
+    if unmapped:
+        spec.background.append((SCENARIOS_HEADING, "\n".join(unmapped)))
 
 
 def _apply_must_to_shall(text: str) -> str:

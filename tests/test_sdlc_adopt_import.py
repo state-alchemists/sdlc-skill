@@ -37,7 +37,7 @@ SLUGS = {
     "openspec": "change-creation",
 }
 # kind -> (requirements, plan rows, requirements with a note)
-EXPECTED = {"kiro": (19, 0, 0), "speckit": (8, 10, 3), "openspec": (3, 15, 0)}
+EXPECTED = {"kiro": (19, 0, 0), "speckit": (8, 0, 3), "openspec": (3, 15, 0)}
 
 
 def make_project(kind):

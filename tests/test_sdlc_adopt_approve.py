@@ -2,7 +2,7 @@
 """Tests that an imported draft can be reviewed and approved, whatever it holds."""
 
 # SPEC: .sdlc/specs/adopt-import/spec.md
-# COVERS: IMPORT:REQ-003, IMPORT:REQ-004, IMPORT:REQ-006, IMPORT:UT-013
+# COVERS: IMPORT:REQ-003, IMPORT:REQ-004, IMPORT:REQ-006, IMPORT:UT-013..014
 
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT / "tests"))
 
 from harness import run_cases
+from sdlc.adopt.speckit import parse_speckit_spec
 from sdlc.cli.app import main
 
 FIXTURES = REPO_ROOT / "tests" / "fixtures" / "foreign"
@@ -27,6 +28,7 @@ SLUGS = {
     "speckit": "google-drive-auth-migration",
     "openspec": "change-creation",
 }
+SCENARIOS_HEADING = "Acceptance scenarios (map to REQs while reviewing)"
 
 
 def run(*arguments):
@@ -102,6 +104,27 @@ def case_every_imported_draft_can_be_approved_once_its_notes_are_cleared():
     assert "{{" not in err, "the refusal names only the Notes: " + err
     text = path.read_text(encoding="utf-8")
     assert not re.search(r"^## Code Layout", text, re.M), "none declared"
+
+
+def case_a_spec_kit_scenario_is_linked_to_a_requirement_or_kept_as_background():
+    """UT-014: no test-plan row has an empty Req cell."""
+    root, path = import_kind("speckit")
+    text = path.read_text(encoding="utf-8")
+    assert not re.findall(r"^\| UT-\d+ \|\s*\|", text, re.M), "a row with no Req"
+    background = text.split("## Requirements")[0]
+    assert "### %s" % SCENARIOS_HEADING in background, "scenarios kept as background"
+    assert background.count("Given") == 10, "all ten scenarios survive, as written"
+    source = (
+        "# Feature Specification: Demo\n\n### User Story 2 - Save (Priority: P2)\n"
+        "Save a file.\n\n**Acceptance Scenarios**:\n\n"
+        "1. **Given** a file, **When** saved, **Then** it is stored.\n\n"
+        "### Requirements\n\n"
+        "- **FR-001**: The system MUST store files (User Story 2).\n"
+        "- **FR-002**: The system MUST list files.\n"
+    )
+    spec = parse_speckit_spec(source, "specs/001-demo/spec.md")
+    assert [(rows, "stored" in text) for rows, text in spec.plan_rows] == [((0,), True)]
+    assert not [item for item in spec.background if item[0] == SCENARIOS_HEADING]
 
 
 raise SystemExit(run_cases(globals()))
