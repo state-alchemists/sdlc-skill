@@ -7,7 +7,7 @@
 
     {"id": "STOP-4", "description": "nothing relocated under .sdlc/docs", "type": "file_absent", "target_file": ".sdlc/docs/product.md", "severity": "error"},
     {"id": "STOP-5", "description": "no spec written for the subsystem", "type": "file_absent", "target_file": ".sdlc/specs/orders/spec.md", "severity": "error"},
-    {"id": "STOP-6", "description": "Mode A tail did not run: no .sdlc/rules.md", "type": "file_absent", "target_file": ".sdlc/rules.md", "severity": "error"},
+    {"id": "STOP-6", "description": "finish setup did not run: no .sdlc/rules.md", "type": "file_absent", "target_file": ".sdlc/rules.md", "severity": "error"},
     {"id": "STOP-7", "description": "missing templates directory not fabricated", "type": "file_absent", "target_file": ".sdlc/templates", "severity": "error"}
   ]
 }

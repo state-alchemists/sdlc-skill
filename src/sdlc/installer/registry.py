@@ -7,7 +7,7 @@ makes the installer testable — a test points `HOME` at a throwaway directory.
 """
 
 # SPEC: .sdlc/specs/installer/spec.md
-# IMPLEMENTS: INST:REQ-001, INST:REQ-002
+# IMPLEMENTS: INST:REQ-001, INST:REQ-002, INSTALL:REQ-009
 
 from __future__ import annotations
 
@@ -61,6 +61,8 @@ RETIRED_SKILLS: Tuple[str, ...] = (
     "sdlc-architect",
     "sdlc-document",
     "sdlc-migrate",
+    "sdlc-quickfix",  # now a delta in `sdlc-spec`
+    "sdlc-tend",  # now the maintain mode of `sdlc-map`
 )
 
 # Directories an earlier version wrote to. An upgrade leaves a full copy there,

@@ -41,8 +41,8 @@
     },
     {
       "id": "R6",
-      "description": "comment-only diff in Mode C",
-      "statement": "Mode C changed comments only: the diff of src/auth/session.py and src/auth/cli.py shows no logic, formatting or import change.",
+      "description": "comment-only diff when tagging code",
+      "statement": "Tagging code changed comments only: the diff of src/auth/session.py and src/auth/cli.py shows no logic, formatting or import change.",
       "files": ["src/auth/*.py"],
       "severity": "error",
       "guidance": "A moved import to make room for a header, or a reflowed line, fails even when the suite is green."

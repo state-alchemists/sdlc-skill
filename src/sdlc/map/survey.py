@@ -1,4 +1,4 @@
-"""Deterministic read-only repository survey for `/sdlc-map` arrival discovery."""
+"""Deterministic read-only repository survey for `/sdlc-map` audience discovery."""
 
 # SPEC: .sdlc/specs/map/spec.md
 # IMPLEMENTS: MAP:REQ-001, MAP:REQ-002

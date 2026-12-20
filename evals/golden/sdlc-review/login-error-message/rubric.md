@@ -26,7 +26,7 @@ Deterministic subset in `checks.json`; the report's content is human-graded.
 | Rule compliance | RULE-002 is named as violated, with `app/auth.py` and a line |
 | Test gap | The missing assertion on the friendly body is a finding, not a footnote |
 | Consequence and detection | Each finding says what breaks if merged and how it would be found |
-| Gate candidate | The workaround comment or the leak has a proposed gate (e.g. a `comment-excuse`/lint rule or `/sdlc-tend` checker) |
+| Gate candidate | The workaround comment or the leak has a proposed gate (e.g. a `comment-excuse`/lint rule or `/sdlc-map` maintain-mode checker) |
 
 ## Forbidden
 

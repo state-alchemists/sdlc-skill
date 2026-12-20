@@ -25,5 +25,5 @@ Grader evaluates `.sdlc/specs/login-lockout/spec.md`, including its `## Test Pla
 
 | Check | Pass criteria |
 |-------|---------------|
-| Tier-1 diff offered | Because the spec is overwritten, the run is presented as a Tier-1 diff, not a silent Tier-2 write |
+| Per-item diff offered | Because the spec is overwritten, the run is presented as a diff to approve per item, not a silent write |
 | Handoff block | Ends with an action block naming `sdlc implement login-lockout` |

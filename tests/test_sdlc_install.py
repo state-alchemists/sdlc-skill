@@ -2,7 +2,7 @@
 """Tests for `sdlc install`: the shipped skills, the harness table, and the dry run."""
 
 # SPEC: .sdlc/specs/install-command/spec.md
-# COVERS: INSTALL:REQ-001, INSTALL:REQ-002, INSTALL:REQ-003, INSTALL:REQ-004, INSTALL:REQ-005, INSTALL:REQ-006, INSTALL:REQ-007, INSTALL:REQ-008, INSTALL:NFR-001, INSTALL:IT-001, INSTALL:IT-002, INSTALL:IT-003, INSTALL:IT-004, INSTALL:IT-005, INSTALL:IT-006, INSTALL:IT-007, INSTALL:IT-008
+# COVERS: INSTALL:REQ-001, INSTALL:REQ-002, INSTALL:REQ-003, INSTALL:REQ-004, INSTALL:REQ-005, INSTALL:REQ-006, INSTALL:REQ-007, INSTALL:REQ-008, INSTALL:NFR-001, INSTALL:IT-001, INSTALL:IT-002, INSTALL:IT-003, INSTALL:IT-004, INSTALL:IT-005, INSTALL:IT-006, INSTALL:IT-007, INSTALL:IT-008, INSTALL:REQ-009, INSTALL:IT-009
 
 from __future__ import annotations
 
@@ -96,6 +96,25 @@ def case_uninstall_removes_only_ours():
         assert code == 0, output
         assert not (target / "sdlc-plan").exists()
         assert (target / "sdlc-deploy").is_dir()
+
+
+def case_an_upgrade_removes_the_merged_quickfix_and_tend_skills():
+    """IT-009: `sdlc-quickfix` and `sdlc-tend` leave on upgrade; a user's own skills stay."""
+    with tempfile.TemporaryDirectory() as home:
+        target = Path(home) / ".claude" / "skills"
+        for name in ("sdlc-quickfix", "sdlc-tend", "sdlc-deploy"):
+            (target / name).mkdir(parents=True)
+            (target / name / "SKILL.md").write_text("old\n", encoding="utf-8")
+        with _home(home):
+            code, output = _run(["install", "--harness", "claude"])
+        assert code == 0, output
+        assert not (target / "sdlc-quickfix").exists(), "quickfix was left behind"
+        assert not (target / "sdlc-tend").exists(), "tend was left behind"
+        assert "removed sdlc-quickfix (no longer shipped)" in output, output
+        assert "removed sdlc-tend (no longer shipped)" in output, output
+        assert (target / "sdlc-deploy").is_dir(), "a user's own skill was removed"
+        for kept in ("sdlc-spec", "sdlc-map"):
+            assert (target / kept / "SKILL.md").is_file(), kept
 
 
 def case_install_keeps_a_users_own_sdlc_skill():

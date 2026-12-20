@@ -20,7 +20,7 @@ This plugin keeps the developer in the decision loop — architecture, requireme
 
 ## Scope
 ### In Scope
-- Ten chat skills: a read-only `/sdlc` that reads the project's state and names the next step, and nine covering setup, planning, mapping, specification, implementation, review, quick fixes, tending and brownfield adoption.
+- Eight chat skills: a read-only `/sdlc` that reads the project's state and names the next step, and seven covering setup, planning, mapping and keeping the map in repair, specification and spec changes, implementation, review and brownfield adoption.
 - One stdlib `sdlc` package: a traceability, ID-hygiene and EARS engine (`sdlc validate`), code-shape, naming, glossary and declaration-order gates (`sdlc check`), and a weed register that turns each recorded correction into a named gate, installed once and never copied into a project.
 - An installer for the AI coding tools that load `SKILL.md` files, and a rule-based eval runner.
 
@@ -29,7 +29,7 @@ This plugin keeps the developer in the decision loop — architecture, requireme
 - **A GUI or editor plugin** — the CLI covers the terminal and the skills cover the assistant; a UI would be a third surface to keep in sync with both. (A CLI was out of scope until [ADR-013](adr/ADR-013-deterministic-cli-and-agent-harness.md); the gates needed somewhere deterministic to live.)
 - **LLM judgement in the gate** — everything the gate decides must be parseable and reproducible. Judgement lives in the review sub-agent, whose output is a report a human reads, not an exit code.
 - **Runtime approval enforcement** — approval tiers are instructions the model follows. A runtime that policy-gates writes would enforce them for free; none of the 30+ targets does it the same way, so the skills stay runtime-neutral.
-- **Automatic spec–code convergence** — specs are snapshots; re-sync is deliberate (`/sdlc-quickfix` forward, `/sdlc-adopt` backward). No tool below has solved convergence either.
+- **Automatic spec–code convergence** — specs are snapshots; re-sync is deliberate (`/sdlc-spec` forward, `/sdlc-adopt` backward). No tool below has solved convergence either.
 
 ## Alternatives & Positioning
 *Surveyed 2026-09. Every row carries a source below.*

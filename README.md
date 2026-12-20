@@ -38,15 +38,13 @@ machine with no `sdlc` yet can install the skills that will call it.
 /sdlc-plan                 # problem brief + entity dictionary + ADRs + architecture
 
 # Per feature
-/sdlc-spec <feature>       # EARS spec + Code Layout + test plan (`sdlc spec new`)
+/sdlc-spec <feature>       # a new EARS spec (`sdlc spec new`), or a delta to an existing one (`sdlc spec delta` + `sdlc promote <delta> --yes`)
 sdlc implement <slug>      # bounded coding loop + `.sdlc/` guard + `sdlc check --strict`
 sdlc review <slug>         # deterministic gates + fresh isolated review + Python verdict
 
 # Maintenance & brownfield
-/sdlc-quickfix <slug>      # 1–3 REQ delta (`sdlc spec delta`) + `sdlc promote <delta> --yes`
 /sdlc-adopt                # relocate legacy `.sdlc/`, reverse-engineer specs, annotate
-/sdlc-map                  # map unfamiliar code + install drift checkers
-/sdlc-tend                 # re-run checkers, triage drift, write at most 1 PLANT checker
+/sdlc-map                  # map unfamiliar code + install drift checkers; maintain mode keeps them in repair
 ```
 
 ## Deterministic CLI (`sdlc`)
@@ -56,17 +54,18 @@ Every command supports `--json` for outer AI agents (`zrb chat`, `agy`, `claude`
 | Command | What it enforces |
 |---|---|
 | `sdlc --version` | Prints the package version, or says the tree is an uninstalled checkout. |
-| `sdlc init [--dry-run] [--no-baseline] [--json]` | Copies missing `.sdlc/` scaffolding from the package, never overwrites an existing file, and detects stack/linters. In a project that already has source files and no `.sdlc/ratchet.json` it also records the shape baseline (what `sdlc ratchet update` writes), so existing lint debt does not fail `sdlc implement`; `--no-baseline` skips that. `--dry-run` prints `would create:` and the paths. |
+| `sdlc init [--dry-run] [--no-baseline] [--minimal] [--json]` | Copies missing `.sdlc/` scaffolding from the package, never overwrites an existing file, and detects stack/linters. In a project that already has source files and no `.sdlc/ratchet.json` it also records the shape baseline (what `sdlc ratchet update` writes), so existing lint debt does not fail `sdlc implement`; `--no-baseline` skips that, and `--minimal` writes only `.sdlc/config.json` (the older `--config-only` still works). `--dry-run` prints `would create:` and the paths. |
 | `sdlc key claim <KEY> <slug>` | Atomically creates `.sdlc/keys/<KEY>` and rejects collisions. |
 | `sdlc validate [--feature <slug>] [--strict] [--json] [--verbose] [--relax-tag-roles]` | Traceability, EARS, ID hygiene, and AC citations only — the fast, dependency-free gate. |
-| `sdlc check [--feature <slug>] [--strict] [--with-tests] [--no-external] [--json] [--verbose]` | Traceability, EARS, AC citations, configurable multi-language code-shape (`file-length`, `function-length`, `dir-fanout`, `doc-length`), S-I-D + A/HC/LC naming (`naming-*`), declaration order (`decl-order`), `Code Layout` + `Depends on` layering, import cycles, over-commenting, optional `semgrep` (`.sdlc/semgrep/` + `--test`) and `lizard` complexity gates, `.sdlc/ratchet.json`, and map/project gates. |
+| `sdlc check [--feature <slug>] [--only trace] [--strict] [--with-tests] [--no-external] [--json] [--verbose]` | Traceability, EARS, AC citations, configurable multi-language code-shape (`file-length`, `function-length`, `dir-fanout`, `doc-length`), verb-first, specific, no-abbreviation naming (`naming-*`), declaration order (`decl-order`), `Code Layout` + `Depends on` layering, import cycles, over-commenting, optional `semgrep` (`.sdlc/semgrep/` + `--test`) and `lizard` complexity gates, `.sdlc/ratchet.json`, and map/project gates. `--only trace` runs just the traceability checks, like `sdlc validate`. |
 | `sdlc weed add <symptom> --evidence <file:line> --gate <check>` | Records one correction and the gate that prevents it in `.sdlc/weeds.json`. |
-| `sdlc weed list [--status open\|pruned] [--json]` | Shows the weed register; `sdlc weed close <id>` marks one pruned. |
+| `sdlc weed list [--status open\|pruned] [--json]` | Shows the recorded corrections; `sdlc weed close <id>` marks one closed. |
 | `sdlc map init [--dry-run] [--json]` | Installs the map bundle under `.sdlc/map/`, never overwriting a file. |
 | `sdlc map check [--json]` | Runs the map checker suite and its `--self-test` pass. |
 | `sdlc show <asset> [--json]` | Prints a shipped asset (`CONVENTIONS.md`, `ANNOTATION.md`, `templates/spec.md`, `map/MAP.md`) before the project has a copy. |
 | `sdlc status [--next] [--feature <slug>] [--json]` | Read-only. Names the project's state (`foreign`, `empty`, `untraced`, `scaffolded`, `drafted`, `approved`, `partial`, `green`), the one skill to run next, and the facts behind it. Never runs your tests, always exits 0. |
-| `sdlc ratchet update [--json]` | Pins brownfield shape warning counts in `.sdlc/ratchet.json` so violations may only decrease; refuses while errors remain. |
+| `sdlc adopt survey [--json]` / `adopt import <kiro\|speckit\|openspec\|legacy> [path] [--dry-run] [--json]` | `survey` is read-only: each subsystem's files, lines, tagged files and the files elsewhere that import it, most depended-on first, then the next `/sdlc-adopt` step. `import` writes one draft spec per Kiro, Spec Kit or OpenSpec spec (original IDs kept in an `## Imported IDs` table, requirements it could not map cleanly noted, the source left alone), or `git mv`s the legacy layout. `spec approve` refuses a draft until its Notes are cleared. |
+| `sdlc ratchet update [--json]` | Pins an existing project's shape warning counts as a baseline in `.sdlc/ratchet.json` so violations may only decrease; refuses while errors remain. |
 | `sdlc spec new <slug> --key KEY` / `delta <slug>` / `approve <slug>` | Claims the key and writes a draft spec; writes a stamped quickfix delta and prints the next free `REQ-*`; sets `**Status:** approved <today>` unless a placeholder or a non-trace error is left. `--dry-run` previews. |
 | `sdlc tag <file> <ID>...` | Writes or merges the file's `IMPLEMENTS:` (source) or `COVERS:` (test) header in its comment syntax, after the shebang/docstring, sorted with ranges, wrapped after a comma. Refuses undefined IDs. `--role`, `--dry-run`. |
 | `sdlc promote <delta> --yes` | Rewrites `ADDED`/`MODIFIED`/`REMOVED` requirements into `spec.md` without renumbering IDs and archives the delta. |
@@ -107,5 +106,5 @@ bin/test.sh
 - **Interactive approvals stay prompt-level** when invoked via chat skills; CLI mutations require explicit `--yes`.
 - **`--with-tests` needs a test command.** A project with no `commands.test` gets a `tests-missing` warning, `sdlc implement` stops, and `sdlc review` can reach only `COMMENT`.
 - **Reviewer isolation is proven, not assumed.** `sdlc review` fingerprints the worktree before and after the reviewer; an edit is a `Reviewer Isolation` FAIL and `REQUEST CHANGES`, and a project without git caps the verdict at `COMMENT`.
-- **Semantic edge cases remain review-level:** configurable `naming.*` and `shape.*` gates catch structural/lexical S-I-D, A/HC/LC, the entity dictionary's avoided words (`naming-glossary`), declaration order, restating comments, layering, and cycles across Python, Go, JS/TS, Rust, and Java/C#/Kotlin; nuanced domain naming and subtle comment accuracy stay in `sdlc review`.
-- **Specs are snapshots** updated explicitly via `/sdlc-quickfix` or `/sdlc-adopt`.
+- **Semantic edge cases remain review-level:** configurable `naming.*` and `shape.*` gates catch structural and lexical naming rules, the entity dictionary's avoided words (`naming-glossary`), declaration order, restating comments, layering, and cycles across Python, Go, JS/TS, Rust, and Java/C#/Kotlin; nuanced domain naming and subtle comment accuracy stay in `sdlc review`.
+- **Specs are snapshots** updated explicitly via `/sdlc-spec` (a delta) or `/sdlc-adopt`.

@@ -1,12 +1,14 @@
 """Feature Key resolution, spec hygiene, and test-plan resolution."""
 
 # SPEC: .sdlc/specs/validator/spec.md
-# IMPLEMENTS: SPECSTATUS:REQ-003, VAL:REQ-008, VAL:REQ-009, FIX:REQ-004
+# IMPLEMENTS: SPECSTATUS:REQ-003, VAL:REQ-008, VAL:REQ-009, FIX:REQ-004, IMPORT:REQ-007
 
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
+from sdlc.artifacts.imported_from import get_imported_sources
 from sdlc.traceability.base import Report, read_file_text
 from sdlc.traceability.ears import check_ears_syntax
 from sdlc.traceability.files import get_next_id, get_plan_ids
@@ -138,11 +140,17 @@ def resolve_test_plan(root, slug, spec, spec_location, report):
 def get_spec_paths_by_slug(root):
     """Return {slug: spec_path} across the canonical and legacy spec locations."""
     spec_paths_by_slug = {}
+    imported = {
+        os.path.normpath(os.path.join(root, source))
+        for source in get_imported_sources(Path(root))
+    }
     for base in (os.path.join(root, ".sdlc", "specs"), os.path.join(root, "specs")):
         if not os.path.isdir(base):
             continue
         for slug in sorted(os.listdir(base)):
             spec_path = os.path.join(base, slug, "spec.md")
+            if os.path.normpath(spec_path) in imported:
+                continue
             if os.path.exists(spec_path) and slug not in spec_paths_by_slug:
                 spec_paths_by_slug[slug] = spec_path
     return spec_paths_by_slug

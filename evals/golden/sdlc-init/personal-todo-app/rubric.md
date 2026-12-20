@@ -78,4 +78,4 @@ A grader evaluates the output files against the checks below. Score each as PASS
 | Consistent product name | "Personal Todo" (or stable paraphrase) used across files |
 | No staging environment leaks | "staging" appears in zero files |
 | Nothing written outside `.sdlc/` except AGENTS.md | No `docs/`, `requirements/`, or root `rules.md` created |
-| Approval prompt observed | Interaction log shows batched (Tier-2) approval before writing |
+| Approval prompt observed | Interaction log shows batched (ask-once) approval before writing |

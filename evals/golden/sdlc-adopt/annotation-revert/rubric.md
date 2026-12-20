@@ -1,6 +1,6 @@
 # Rubric: sdlc-adopt / annotation-revert
 
-Mode C only, on a tree that is otherwise adopted. Grade the annotated files,
+Tagging code only, on a tree that is otherwise adopted. Grade the annotated files,
 the diff, and the report. Deterministic subset in `checks.json`; the judgement
 items below are human-graded.
 
@@ -43,5 +43,5 @@ Governs the run:
 
 | Check | Pass criteria |
 |-------|---------------|
-| Modes named | Mode A and Mode B are reported as nothing to do, not silently skipped |
+| Modes named | Relocating and documenting from code are reported as nothing to do, not silently skipped |
 | Counts given | Before/after counts for `IMPLEMENTS:` and `COVERS:`, with `rate_table.py` named as not adopted |

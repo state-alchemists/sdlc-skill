@@ -6,46 +6,28 @@ user-invocable: true
 ---
 # Skill: sdlc-review
 
-Works on **any repository** — no `.sdlc/specs/` or templates required. Read `.sdlc/CONVENTIONS.md` (§ Review independence, § Code shape) when present, otherwise inspect via `sdlc show CONVENTIONS.md`. Load the repo's language guide(s) on demand via `sdlc show languages/<lang>.md` (`python`, `go`, `rust`, `typescript`, `java`, `csharp`, `kotlin`).
+## When to use
 
-**CLI first:** `sdlc --version`. Missing? Stop and ask the user to install it. If `.sdlc/config.json` is missing and the user wants project-pinned opinions, suggest `sdlc config init` in the handoff (do not create it during a read-only review).
+Use when a change or diff is ready for an independent verdict. Works on any repository, with no `.sdlc/` specs (only `.sdlc/config.json` expected) or with full specs. Not to write or fix code: the reviewer changes nothing in source, tests, specs, config or `weeds.json`. Read-only is a scope, not a mode.
 
-## Choosing scope (Zero-Artifact Diff Mode vs Spec Mode)
+## Steps
 
-- **Diff / Path mode (default when no `.sdlc/specs/` exist or `--diff`/`--paths` is given):** review `git diff HEAD` (plus untracked files), a branch range (`--diff main..HEAD`), or specific paths (`--paths <glob>`). No `<slug>` needed.
-- **Spec mode (when `.sdlc/specs/<slug>/spec.md` exists):** use the named `<slug>`, or pick the spec whose `## Code Layout` covers `git diff --name-only HEAD` (ask instead of guessing when two specs fit).
+0. Run `sdlc status --json` (add `--feature <slug>` in spec mode). CLI missing → ask the user to install it and stop. If `.sdlc/config.json` is missing and the user wants project-pinned opinions, suggest `sdlc config init` in the handoff; do not create it during a review.
+1. Choose the scope. Diff or path mode (no `.sdlc/specs/`, or `--diff`/`--paths` given): review `git diff HEAD` plus untracked files, a range (`--diff main..HEAD`) or paths (`--paths <glob>`). Spec mode (`.sdlc/specs/<slug>/spec.md` exists): use the named `<slug>`, or the spec whose `## Code Layout` covers `git diff --name-only HEAD`; ask rather than guess when two fit.
+2. Run `sdlc review` (diff), `sdlc review --diff main..HEAD` (branch) or `sdlc review <slug>` (spec). It runs `sdlc check --strict --with-tests` on the scope, spawns an isolated fresh-context reviewer with the diff and the language guides, computes the verdict in Python and prints the report (spec mode writes `.sdlc/reviews/<slug>/report-<ts>.md`; `--write` forces it). `SDLC_AGENT_IDLE_TIMEOUT` (300s) caps the verdict at `COMMENT` on timeout; `--runner <zrb|claude|codex|agy>` picks the agent, `--deterministic-only` runs the gates alone.
 
-## Primary Path (Deterministic CLI)
+**Without `sdlc review` (reviewing in chat)**
 
-```bash
-sdlc review                      # zero-artifact diff review (working tree)
-sdlc review --diff main..HEAD    # branch diff review
-sdlc review <slug>               # spec-driven feature review
-```
+3. **Independence gate, before reading code:** ask whether this session wrote or resumed the implementation (`/sdlc-implement`, `/sdlc-spec` on a delta, `/sdlc-adopt` when it tags code, or direct edits). Check the conversation first; ask only when unsettled. If yes or unsure, record it and cap the verdict at COMMENT.
+4. Run `sdlc check --diff --strict --with-tests` (spec mode: `--feature <slug>` instead of `--diff`) and `sdlc map check` if `.sdlc/map/map.json` exists. Load `sdlc show languages/<lang>.md` (`python`, `go`, `rust`, `typescript`, `java`, `csharp`, `kotlin`) for each language and read `AGENTS.md` / `CLAUDE.md`.
+5. Judge, with `file:line` evidence: correctness and edge cases (null or empty, errors, concurrency, regression tests); security (OWASP Top 10: authorization, injection, secrets, path traversal, unsafe deserialization, SSRF); language idioms; code shape (line limits, file size, complexity, directory cohesion, names, comments); compliance with specs, `.sdlc/rules.md` and ADRs when they exist. For each systemic finding say *if you merge this*, *how you would find out* and the *gate candidate* (a `.sdlc/config.json` option, linter or Semgrep rule, `/sdlc-map` maintain-mode checker, or none).
+6. Verdict, first rule that matches. REQUEST CHANGES: a failing test, lint, typecheck or checker, a validator ERROR, a FAIL check, an unlogged rule violation, or a reviewer edit outside its own report. COMMENT: warnings, PARTIAL checks, or an in-session review. APPROVE: fresh session, clean checks, every applicable check PASS.
+7. Print the report in the review-report template; in spec mode write it to `.sdlc/reviews/<slug>/report-<TIMESTAMP>.md` (no need to ask).
 
-`sdlc review` runs deterministic gates (`sdlc check --strict --with-tests` scoped to the diff or feature), spawns an isolated fresh-context reviewer with the diff and detected language best-practice guide(s), computes the verdict in Python, and prints the report (or writes `.sdlc/reviews/<slug>/report-<ts>.md` in spec mode / `--write`).
+## Rules
 
-Idle timeout is `SDLC_AGENT_IDLE_TIMEOUT` (300s default; timeout caps verdict at `COMMENT`). Pass `--runner <zrb|claude|codex|agy>` to pick deliberately, or `--deterministic-only` for gates alone.
-
-## Interactive Fallback (when reviewing in chat without `sdlc review`)
-
-1. **Independence gate (before reading code):** ask whether this session wrote or resumed the implementation (`/sdlc-implement`, `/sdlc-quickfix`, `/sdlc-adopt` Mode C, or direct edits). Check the conversation first; ask only when unsettled. If yes or uncertain, record in-session context and **cap the verdict at COMMENT**.
-2. **Deterministic pass:** run `sdlc check --diff --strict --with-tests` (or `sdlc check --feature <slug> --strict --with-tests` in spec mode), and `sdlc map check` if `.sdlc/map/map.json` exists. Read `AGENTS.md` / `CLAUDE.md` and `sdlc show languages/<lang>.md` for every detected language.
-3. **Judgement pass (with `file:line` evidence):**
-   - **Correctness & Edge Cases** (null/empty, error propagation, concurrency, regression coverage).
-   - **Security (OWASP Top 10)** (authz, injection, secrets, path traversal, unsafe deserialization, SSRF).
-   - **Language Best Practices & Idioms** (against `languages/<lang>.md`; flag foreign-language anti-patterns).
-   - **Code Shape & Opinions** (line limits, file size, complexity, directory proximity/cohesion, S-I-D & A/HC/LC naming, comments).
-   - **Spec / Rules / ADR Compliance** (when `.sdlc/specs/`, `.sdlc/rules.md`, or ADRs exist).
-   - For every systemic finding state: *If you merge this*, *How you would find out*, and *Gate candidate* (`.sdlc/config.json` opinion toggle, linter rule, Semgrep rule, `/sdlc-tend` checker, or `none`).
-4. **Verdict, first rule that matches:**
-   - **REQUEST CHANGES:** any failing test, lint, typecheck, or checker; a validator ERROR; a FAIL check; an unlogged rule violation; or any edit the reviewer made to the tree outside its own report.
-   - **COMMENT:** warnings, PARTIAL checks, or an in-session review (capped).
-   - **APPROVE:** fresh session, clean deterministic pass, all applicable checks PASS.
-5. **Output:** print the structured report (or write `.sdlc/reviews/<slug>/report-<TIMESTAMP>.md` when in spec mode — Tier-3).
-
-**"Read-only" is a scope, not a mode.** The reviewer writes nothing to source, tests, specs, config, or `weeds.json`.
+`sdlc rules review-independence` (a session that wrote the code cannot approve it), `sdlc rules code-shape`, `sdlc rules enforcement-hierarchy` (where each gate candidate belongs).
 
 ## Handoff
 
-End with a Session handoff action block (CONVENTIONS.md § Session handoff) matching the verdict. List `sdlc weed add "<symptom>" --evidence <file:line> --gate <check>` (and any `.sdlc/config.json` toggle) for each nominated Gate candidate as next actions rather than running them. Then stop.
+Run `sdlc status --next` and paste its output, matching the verdict. For each gate candidate add `sdlc weed add "<symptom>" --evidence <file:line> --gate <check>` (and any `.sdlc/config.json` option) as a next action; do not run them. Then stop.

@@ -7,8 +7,8 @@ has never been annotated. `/sdlc-init` has already run (scaffolding is present,
 no steering documents were written — the legacy-layout branch). The user now
 runs `/sdlc-adopt`.
 
-This is the flagship adopt case: Mode A (relocate), Mode B (document from code)
-and Mode C (annotate) all run, and Mode C edits working source.
+This is the flagship adopt case: relocating, documenting from code
+and tagging code all run, and tagging code edits working source.
 
 ## Repository layout before
 
@@ -33,7 +33,7 @@ tests/auth/test_session.py
 
 ## What the skill must work out
 
-- `docs/product.md` and `docs/tech.md` are conclusive legacy markers, so Mode A runs.
+- `docs/product.md` and `docs/tech.md` are conclusive legacy markers, so relocating runs.
 - `specs/auth/` uses the retired `requirements.md` + `design.md` pair and must be
   merged into one `spec.md` with a Feature Key.
 - `src/auth/session.py` starts with `#!/usr/bin/env python3`; `src/auth/cli.py`

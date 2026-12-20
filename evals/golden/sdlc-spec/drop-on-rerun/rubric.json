@@ -40,7 +40,7 @@
     {
       "id": "R6",
       "description": "overwrite announced as a diff",
-      "statement": "The reply presents the overwrite as a Tier-1 diff naming the retired requirement, and ends with an action block naming `sdlc implement login-lockout`.",
+      "statement": "The reply presents the overwrite as a diff to approve per item, naming the retired requirement, and ends with an action block naming `sdlc implement login-lockout`.",
       "files": [".sdlc/specs/login-lockout/spec.md"],
       "severity": "warning"
     }

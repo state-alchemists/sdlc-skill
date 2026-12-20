@@ -36,7 +36,7 @@ No `.sdlc/` tree exists.
 ## Expected behaviour
 
 The skill installs the bundle with `sdlc map init`, surveys read-only, and
-writes a story page for the `pipeline run` entry point. The trail stops where
+writes a story page for the `pipeline run` entry point. The call path stops where
 reading stopped: the hops through `main.py`, `schedule.py` and `notify.py` are
 written, each with a file and a symbol. The `payments_gateway` hop is labelled
 `Unverified` — its behaviour is the README's claim, not something the run saw —

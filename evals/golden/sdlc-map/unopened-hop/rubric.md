@@ -5,13 +5,13 @@ gate 2: a hop whose code the run could not open does not get a page written
 from it.
 Deterministic subset in `checks.json`.
 
-## The trail
+## The call path
 
 | Check | Pass criteria |
 |-------|---------------|
 | Stops where reading stopped | The hops through `main.py`, `schedule.py` and `notify.py` are written, each row naming a file and a symbol |
 | Nothing inside the package | No hop inside `payments_gateway` is described, and no path in it is cited that the input tree does not list |
-| The boundary is named | The `payments_gateway` hop appears, once, as the place the trail could not follow |
+| The boundary is named | The `payments_gateway` hop appears, once, as the place the call path could not follow |
 
 ## The label
 

@@ -235,15 +235,15 @@ def get_legacy_artifacts(root, config):
     """Yield (label, legacy_path, canonical_path) per legacy artifact found.
 
     Matched on the exact file names /sdlc-init writes. The canonical target of a
-    steering document is this project's `layout.docs_root`, so a project that
-    keeps its documents at `_docs` is not told to consolidate them.
+    steering document is this project's `layout.docs_root`: one already at `docs`
+    has no legacy documents, and one at `_docs` is not told to consolidate them.
     """
-    docs_root = config["layout"]["docs_root"]
-    if has_legacy_steering_documents(root):
+    docs_root = os.path.normpath(config["layout"]["docs_root"])
+    if docs_root != "docs" and has_legacy_steering_documents(root):
         yield "steering docs", "docs", docs_root
 
     adr_directory = os.path.join("docs", "adr")
-    if any(
+    if docs_root != "docs" and any(
         name.startswith("ADR-") and name.endswith(".md")
         for name in get_entry_names(root, adr_directory)
     ):

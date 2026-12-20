@@ -1,7 +1,7 @@
 """`sdlc weed` subcommands: record, list, and close garden weeds."""
 
 # SPEC: .sdlc/specs/garden/spec.md
-# IMPLEMENTS: GARDEN:REQ-001, GARDEN:REQ-002, GARDEN:REQ-003, GARDEN:REQ-004
+# IMPLEMENTS: ALIAS:REQ-004, GARDEN:REQ-001..004
 
 from __future__ import annotations
 
@@ -15,36 +15,19 @@ from sdlc.garden.weeds import add_weed, close_weed, list_weeds
 
 
 def add_weed_parser(sub: argparse._SubParsersAction) -> None:
-    p = sub.add_parser("weed", help="Record, list, or close a garden weed.")
+    p = sub.add_parser(
+        "weed",
+        help="Record, list, or close a recorded correction.",
+        description=(
+            "A recorded correction is one mistake kept in .sdlc/weeds.json: what "
+            "went wrong, where it was seen and the check that should now prevent "
+            "it. `sdlc check` reports how many are still open."
+        ),
+    )
     weed_sub = p.add_subparsers(dest="weed_command")
-
-    add = weed_sub.add_parser(
-        "add", help="Record one correction and the gate it needs."
-    )
-    add.add_argument("symptom", help="What went wrong, in one sentence.")
-    add.add_argument("--evidence", required=True, help="file:line where it was seen.")
-    add.add_argument("--gate", required=True, help="Check that prevents recurrence.")
-    add.add_argument("--root", default=".", help="Project root directory.")
-    add.add_argument(
-        "--json", action="store_true", dest="as_json", help="Emit JSON output."
-    )
-    add.set_defaults(handler=handle_weed_add)
-
-    listing = weed_sub.add_parser("list", help="Show the weed register.")
-    listing.add_argument("--status", choices=("open", "pruned"), default=None)
-    listing.add_argument("--root", default=".", help="Project root directory.")
-    listing.add_argument(
-        "--json", action="store_true", dest="as_json", help="Emit JSON output."
-    )
-    listing.set_defaults(handler=handle_weed_list)
-
-    close = weed_sub.add_parser("close", help="Mark a weed pruned.")
-    close.add_argument("weed_id", help="Weed id, e.g. WEED-001.")
-    close.add_argument("--root", default=".", help="Project root directory.")
-    close.add_argument(
-        "--json", action="store_true", dest="as_json", help="Emit JSON output."
-    )
-    close.set_defaults(handler=handle_weed_close)
+    _add_weed_add_parser(weed_sub)
+    _add_weed_list_parser(weed_sub)
+    _add_weed_close_parser(weed_sub)
 
 
 def handle_weed_add(args: argparse.Namespace) -> int:
@@ -94,3 +77,59 @@ def handle_weed_close(args: argparse.Namespace) -> int:
     else:
         print(message)
     return EXIT_CLEAN if ok else EXIT_ERRORS
+
+
+def _add_weed_add_parser(weed_sub: argparse._SubParsersAction) -> None:
+    add = weed_sub.add_parser(
+        "add",
+        help="Record one correction and the gate it needs.",
+        description=(
+            "Record one correction: what went wrong, where it was seen and the "
+            "check that should catch it. A symptom already recorded is refused "
+            "and its id named."
+        ),
+    )
+    add.add_argument("symptom", help="What went wrong, in one sentence.")
+    add.add_argument("--evidence", required=True, help="file:line where it was seen.")
+    add.add_argument("--gate", required=True, help="Check that prevents recurrence.")
+    add.add_argument("--root", default=".", help="Project root directory.")
+    add.add_argument(
+        "--json", action="store_true", dest="as_json", help="Emit JSON output."
+    )
+    add.set_defaults(handler=handle_weed_add)
+
+
+def _add_weed_list_parser(weed_sub: argparse._SubParsersAction) -> None:
+    listing = weed_sub.add_parser(
+        "list",
+        help="Show the recorded corrections.",
+        description="Show the recorded corrections: all, only open, or only closed.",
+    )
+    listing.add_argument(
+        "--status",
+        choices=("open", "pruned"),
+        default=None,
+        help="Show only open corrections, or only closed ones (pruned).",
+    )
+    listing.add_argument("--root", default=".", help="Project root directory.")
+    listing.add_argument(
+        "--json", action="store_true", dest="as_json", help="Emit JSON output."
+    )
+    listing.set_defaults(handler=handle_weed_list)
+
+
+def _add_weed_close_parser(weed_sub: argparse._SubParsersAction) -> None:
+    close = weed_sub.add_parser(
+        "close",
+        help="Mark a recorded correction closed.",
+        description=(
+            "Mark a recorded correction closed, once its check fails on the old "
+            "pattern and the pattern is gone. The record stays."
+        ),
+    )
+    close.add_argument("weed_id", help="Id of the recorded correction, e.g. WEED-001.")
+    close.add_argument("--root", default=".", help="Project root directory.")
+    close.add_argument(
+        "--json", action="store_true", dest="as_json", help="Emit JSON output."
+    )
+    close.set_defaults(handler=handle_weed_close)

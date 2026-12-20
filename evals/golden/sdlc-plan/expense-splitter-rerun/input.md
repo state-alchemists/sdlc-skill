@@ -46,5 +46,5 @@ drawn as Mermaid `flowchart` and `sequenceDiagram`.
 
 The skill keeps `AC-001` to `AC-004` exactly as written, adds the share-based
 split as a new `AC-005`, and does not act on the AC-002 rewording: changing
-accepted text is Tier-1, so it presents the proposed wording and waits. Entities
+accepted text needs a yes per item, so it presents the proposed wording and waits. Entities
 and the accepted ADR survive the merge untouched.

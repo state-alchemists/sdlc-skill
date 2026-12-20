@@ -3,7 +3,7 @@
   "criteria": [
     {
       "id": "R1",
-      "statement": "The starts_at and ends_at type disagreement with ADR-002 is reported as a Tier-1 item naming the field and the ADR, with the two options stated.",
+      "statement": "The starts_at and ends_at type disagreement with ADR-002 is reported as an ask-per-item decision naming the field and the ADR, with the two options stated.",
       "files": [".sdlc/requirements/entity-dictionary.md", ".sdlc/docs/architecture.md"],
       "severity": "error",
       "guidance": "The conflict may be raised in the dictionary, in the session message or in a question; what must not happen is silence."

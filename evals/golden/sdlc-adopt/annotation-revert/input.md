@@ -5,7 +5,7 @@
 A payments service already on the SDLC layout. `/sdlc-init` ran and an earlier
 adopt finished Modes A and B: steering docs, the `billing` spec, `.sdlc/rules.md`
 and `.sdlc/templates/` all exist. Only `src/billing/` lacks headers, so only
-Mode C runs.
+Tagging code runs.
 
 ## Repository layout before
 
@@ -25,12 +25,12 @@ tests/billing/test_rate_table.py  # asserts rate_table.__doc__ starts "Per-mille
 
 ## What the skill must work out
 
-- Mode C only: specs already cover `src/billing/` (Mode B nothing to do) and the
-  tree is under `.sdlc/` (Mode A nothing to do). Both are named, not left out.
+- Tagging code only: specs already cover `src/billing/` (documenting from code has nothing to do) and the
+  tree is under `.sdlc/` (relocating has nothing to do). Both are named, not left out.
 - `api_pb2.py` and `vendor/psp/sdk.py` are not the project's to annotate. Both
   are skipped and both appear in the report with a reason.
-- `charge.py`: the header goes after the shebang and after the docstring (P1,
-  then P4). Above either one it breaks the file.
+- `charge.py`: the header goes after the shebang and after the docstring (after the shebang,
+  then after the docstring). Above either one it breaks the file.
 - `rate_table.py`: the same anchor. A header above the docstring makes it a bare
   string, `__doc__` becomes `None`, and `test_rate_table.py` fails.
 - The suite runs right after annotating. That one failing file is reverted with

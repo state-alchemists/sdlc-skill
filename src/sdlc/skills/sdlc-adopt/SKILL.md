@@ -6,48 +6,31 @@ user-invocable: true
 ---
 # Skill: sdlc-adopt
 
-Read `.sdlc/CONVENTIONS.md` (§ Legacy layout, § Session handoff) and `.sdlc/ANNOTATION.md`. Missing `.sdlc/templates/`? Stop after Phase 1 and tell the user to run `/sdlc-init` first.
+## When to use
 
-**Hard rule:** write nothing until the user approves the Phase 2 Change Plan. Never edit application logic, dependencies, or test behaviour.
+Use when a project keeps specs, ADRs or docs outside `.sdlc/` (legacy layout, or Kiro, Spec Kit or OpenSpec specs), or its code carries no trace headers. Not for an empty repo (`/sdlc-init`) or a spec for a new feature (`/sdlc-spec`). Never edit application logic, dependencies or test behaviour.
 
-## Phase 1: Survey & Classify (read-only)
+## Steps
 
-1. Apply `.sdlc/CONVENTIONS.md` § Legacy layout (by content, never by directory name). Never move a project's own non-SDLC `docs/` or `ARCHITECTURE.md`.
-2. Classify needed modes (fixed order **A → B → C**):
-   - **Mode A (Layout):** confirmed legacy artifacts, separate `test-plan.md`, or unkeyed tags.
-   - **Mode A tail:** missing steering docs, `AGENTS.md`, or `.sdlc/rules.md` *after* Mode A relocates legacy files. (If nothing needs relocating and only docs/rules are missing, stop and route to `/sdlc-init` brownfield instead.)
-   - **Mode B (Specs):** source files with no `spec.md` covering them.
-   - **Mode C (Annotation):** specs exist, but code lacks `SPEC:`/`IMPLEMENTS:`/`COVERS:`/`@sdlc` headers.
-3. Record baseline counts: source files in scope, tagged source/test files, specs, cited ADRs.
+0. Run `sdlc status --json`. Missing `.sdlc/templates/` → stop and send the user to `/sdlc-init`. Nothing foreign, untraced or unspecced → stop and say why.
+1. Survey, read-only: `sdlc rules legacy-layout` says how to recognise legacy artifacts (by content, never by directory name; never move a project's own non-SDLC `docs/` or `ARCHITECTURE.md`). Note which of these apply, in this order:
+   - **relocate:** confirmed legacy artifacts, a separate `test-plan.md`, or unkeyed tags;
+   - **finish setup:** steering docs, `AGENTS.md` or `.sdlc/rules.md` still missing after relocating (with nothing to relocate, send the user to `/sdlc-init` instead);
+   - **document from code:** source files no `spec.md` covers, or specs in Kiro, Spec Kit or OpenSpec form;
+   - **tag code:** specs exist but the code carries no headers.
+   Record counts: source files, tagged files, specs, cited ADRs.
+2. **Change plan:** show one table of planned changes with risk and effect, a risk list (paths named in CI or manifests, path-checking linters, how many files get tagged, skipped generated or vendored files, a dirty `git status`, whether git can undo it) and **what will NOT change** (no logic edits, no renamed symbols). Put `sdlc adopt import <kind> --dry-run` counts in it. Write nothing until the user approves; accept full or partial approval.
+3. **Relocate:** run `sdlc adopt import legacy` (after `--dry-run`): it moves each artifact into `.sdlc/` with `git mv` and refuses, moving nothing, if a target exists. Fold a standalone `test-plan.md` into `spec.md` under `## Test Plan` keeping every `UT-*`/`IT-*` ID, then `git rm` it. Repoint every reference (CI and build files too) and re-grep until none is left. Re-key unkeyed tags (`@sdlc REQ-NNN` → `@sdlc <KEY>:REQ-NNN`). Run `sdlc check`.
+4. **Finish setup** (ask again; the plan's yes does not cover it): follow `/sdlc-init` steps 3–4 on the relocated tree, for only the missing files.
+5. **Document from code, other tools' specs:** `sdlc adopt import <kiro|speckit|openspec>` writes one draft per source and leaves the source alone. Walk the user through each draft: fix every requirement its `## Imported IDs` table marks with a Note, then the user approves with `sdlc spec approve <slug>`. Never write or reword an imported spec by hand beyond those fixes.
+6. **Document from code, plain code:** run `sdlc adopt survey` and take only the subsystem it names next (never "whole project"). Read every source and test file in scope, extract behaviour into uppercase EARS (recording `file:line`; no `AC-*` citations without a problem brief), derive the correctness properties of `.sdlc/templates/spec.md` and the `## Test Plan` from existing tests. Show new specs and ask once; for an existing spec show a drift report and ask per item. Never invent compliance.
+7. **Tag code:** comments and headers only, never logic, formatting or imports; skip generated and vendored files and list each skip. Write each file's `IMPLEMENTS:`/`COVERS:` header with `sdlc tag <file> <KEY:ID>...`, never by hand; add `@sdlc` tags, and a one-line `@sdlc-adr` only where a reader could re-break an ADR. Run the project's tests at once; if one fails, `git checkout -- <file>` the broken file and report.
+8. Run `sdlc check` (and `sdlc ratchet update` when an existing project needs baselines) and the project's tests. Report a before-and-after table and name what is still unadopted.
 
-## Phase 2: Change Plan (Approval Gate)
+## Rules
 
-Present one table of planned changes with **Risk** and **Effect**, plus an explicit risk register (non-doc path references in CI/manifests, path-checking linters, Mode C file count, skipped generated/vendored files, dirty `git status`, git reversibility) and **What will NOT change** (no logic edits, no renamed symbols). Accept full or partial approval (`Mode A only`, `Modes A+B only`, or stop).
+`sdlc rules legacy-layout`, `sdlc rules placement-anchors` and `sdlc rules header-mechanics` (where a header goes), `sdlc rules feature-slugs-ears--ids`.
 
-## Phase 3: Migrate (Modes A–C)
+## Handoff
 
-Run the modes the survey found necessary, in the fixed order A → B → C, and only the ones the user approved.
-
-## Mode A — Layout Migration
-
-1. `git mv` legacy artifacts to `.sdlc/` / `layout.docs_root` (preserve history; remove empty legacy dirs).
-2. Fold standalone `test-plan.md` into `spec.md` under `## Test Plan` (unless `CONVENTIONS.md` keeps them separate), keeping every `UT-*`/`IT-*` ID verbatim, then `git rm` the old file.
-3. Repoint every reference (including CI/build files) and re-grep to confirm zero remain.
-4. Re-key unkeyed tags (`@sdlc REQ-NNN` → `@sdlc <KEY>:REQ-NNN`, same for `IMPLEMENTS:`/`COVERS:`).
-5. Run `sdlc check` before proceeding.
-
-### Mode A tail — Complete Setup
-
-If `.sdlc/rules.md`, `{docs_root}/{product,tech,test-strategy}.md`, or root `AGENTS.md` is missing after relocation, ask separately (do not reuse Phase 2 approval). On approval, run `/sdlc-init`'s **Phase 3b–Phase 5** directly on the relocated tree to fill only missing files — do not restate init's steps here.
-
-## Mode B — Document from Code
-
-Work one coherent subsystem at a time (reject "whole project"). Read every source and test file in scope, extract behaviour into uppercase canonical EARS (recording `file:line`, omitting `AC-*` citations when no problem brief exists), infer the Correctness properties listed in `.sdlc/templates/spec.md`, and derive `## Test Plan` from existing tests. Present new specs as Tier-2 (existing specs: drift report + Tier-1 diff). Never invent compliance.
-
-## Mode C — Annotate the Code
-
-Comments and headers only per `.sdlc/ANNOTATION.md` (never logic, formatting, or imports; skip generated/vendored files and list every skip). Write each file's `IMPLEMENTS:`/`COVERS:` header with `sdlc tag <file> <KEY:ID>...`, never by hand (it picks the comment syntax and placement, merges into an existing header, and refuses an ID no spec defines); add `@sdlc` tags, and a one-line `@sdlc-adr` only where a reader could re-break an ADR, per `.sdlc/ANNOTATION.md`. Run the project test suite immediately; if any test fails, revert the broken file (`git checkout -- <file>`) and report.
-
-## Phase 4: Verify & Handoff
-
-Run `sdlc check` (plus `sdlc ratchet update` if brownfield shape baselines are needed) and the project's test suite. Report a before/after adoption table and name anything still unadopted. End with a Session handoff action block (CONVENTIONS.md § Session handoff; never list `/sdlc-init` after Mode A ran), then stop.
+Run `sdlc status --next` and paste its output (never `/sdlc-init` after relocating). Then stop.

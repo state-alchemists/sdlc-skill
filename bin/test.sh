@@ -30,6 +30,9 @@ step "SDLC CLI checks, workflow, and installed-layout tests"
 "${PYTHON}" tests/test_sdlc_spec_verbs.py
 "${PYTHON}" tests/test_sdlc_tag.py
 "${PYTHON}" tests/test_sdlc_init_baseline.py
+"${PYTHON}" tests/test_sdlc_adopt_import.py
+"${PYTHON}" tests/test_sdlc_adopt_approve.py
+"${PYTHON}" tests/test_sdlc_cli_aliases.py
 "${PYTHON}" tests/test_sdlc_status.py
 "${PYTHON}" tests/test_sdlc_fix_hints.py
 "${PYTHON}" tests/test_sdlc_workflow.py
@@ -53,6 +56,7 @@ step "Map checker regression tests"
 
 step "Prompt invariants"
 "${PYTHON}" tests/test_skill_prompts.py
+"${PYTHON}" tests/test_skill_shape.py
 
 step "Lint eval cases"
 "${PYTHON}" evals/run.py

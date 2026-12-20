@@ -1,7 +1,7 @@
 """`sdlc implement` and `sdlc review`: run the bounded agent workflows."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-008, CLI:REQ-009
+# IMPLEMENTS: ALIAS:REQ-004, CLI:REQ-008, CLI:REQ-009
 
 from __future__ import annotations
 
@@ -16,18 +16,32 @@ from sdlc.workflow.review import run_review_workflow
 def add_implement_parser(sub: argparse._SubParsersAction) -> None:
     """Register `sdlc implement`."""
     p = sub.add_parser(
-        "implement", help="Run bounded implementation loop with .sdlc/ guard."
+        "implement",
+        help="Build an approved spec with a coding agent, then run the checks.",
+        description=(
+            "Build the approved spec <slug>. A coding agent writes the code, then "
+            "`sdlc check --strict` (and the project's tests, unless --no-tests) "
+            "judges it, with up to two retries. Anything the agent changes under "
+            ".sdlc/ is reverted. A draft spec is refused: approve it first with "
+            "`sdlc spec approve`. --plan-only prints the prompt and runs nothing."
+        ),
     )
     p.add_argument("slug", help="Feature slug.")
     p.add_argument("--root", default=".", help="Project root directory.")
     p.add_argument(
-        "--runner", default=None, help="Runner: auto, zrb, claude, codex, agy."
+        "--runner",
+        default=None,
+        help="Which coding agent to use: auto, zrb, claude, codex, agy.",
     )
     p.add_argument(
-        "--plan-only", action="store_true", help="Print assembled prompt only."
+        "--plan-only",
+        action="store_true",
+        help="Print the prompt for the agent and run nothing.",
     )
     p.add_argument(
-        "--allow-nested", action="store_true", help="Allow nested agent spawn."
+        "--allow-nested",
+        action="store_true",
+        help="Allow an agent that is itself running inside another agent.",
     )
     p.add_argument(
         "--no-tests", action="store_true", help="Skip configured shell test gates."

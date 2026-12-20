@@ -1,0 +1,60 @@
+{
+  "case": "sdlc-map/unenforced-invariant",
+  "checks": [
+    {
+      "id": "MAINT-1",
+      "description": "the checker a maintain run wrote exists, at the project's naming convention",
+      "type": "file_exists",
+      "target_file": ".sdlc/map/scripts/check_no_direct_sqlite.py",
+      "severity": "error"
+    },
+    {
+      "id": "MAINT-2",
+      "description": "the checker keeps its plant instead of deleting it after one run",
+      "type": "contains_regex",
+      "target_file": ".sdlc/map/scripts/check_no_direct_sqlite.py",
+      "pattern": "PLANT",
+      "severity": "error"
+    },
+    {
+      "id": "MAINT-3",
+      "description": "the plant is re-caught on demand",
+      "type": "contains_regex",
+      "target_file": ".sdlc/map/scripts/check_no_direct_sqlite.py",
+      "pattern": "--self-test",
+      "severity": "error"
+    },
+    {
+      "id": "MAINT-4",
+      "description": "the scan reads this project's settings instead of hard-coded paths",
+      "type": "contains_regex",
+      "target_file": ".sdlc/map/scripts/check_no_direct_sqlite.py",
+      "pattern": "map_config",
+      "severity": "error"
+    },
+    {
+      "id": "MAINT-5",
+      "description": ".sdlc/map/map.json lists it, so the next run and CI reach it",
+      "type": "contains_regex",
+      "target_file": ".sdlc/map/map.json",
+      "pattern": "check_no_direct_sqlite\\.py",
+      "severity": "error"
+    },
+    {
+      "id": "MAINT-6",
+      "description": "the invariants row no longer says nothing enforces it",
+      "type": "absent_regex",
+      "target_file": ".sdlc/map/pages/systems/storage.md",
+      "pattern": "nothing enforces it",
+      "severity": "error"
+    },
+    {
+      "id": "MAINT-7",
+      "description": "the row now names the script that enforces it",
+      "type": "contains_regex",
+      "target_file": ".sdlc/map/pages/systems/storage.md",
+      "pattern": ".sdlc/map/scripts/check_no_direct_sqlite\\.py",
+      "severity": "error"
+    }
+  ]
+}

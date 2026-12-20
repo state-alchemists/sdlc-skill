@@ -10,21 +10,21 @@
 
 - {{Directory or package, and the one responsibility it owns. Five or six entries; not all of them — the ones a change touches.}}
 
-### The seams
+### The boundaries
 
 - {{Where the system crosses itself, and the rule about crossing it. Name the thing that enforces the rule — a lint config, a type, a constructor, a test — or write "nothing enforces it" and put it under Unverified.}}
 
-### The trails
+### The call paths
 
-- {{Entry point, one line each, linking to the story page that traces it. An entry point with no story belongs in the deadfall list, not here.}}
+- {{Entry point, one line each, linking to the story page that traces it. An entry point with no story belongs in the dead code list, not here.}}
 
-### The bog — invariants
+### The invariants
 
 | Invariant | What enforces it | Where |
 | --- | --- | --- |
 | {{a rule that must stay true}} | {{the lint rule, type, assertion or test}} | {{file and symbol}} |
 
-### The deadfall
+### The dead code
 
 - {{What is abandoned, deprecated, unreferenced, or in no repository — and how you know.}}
 
@@ -32,7 +32,7 @@
 
 ```mermaid
 flowchart LR
-    A(["{{an entry point}}"]) --> B["{{the seam it crosses}}"]
+    A(["{{an entry point}}"]) --> B["{{the boundary it crosses}}"]
     B --> C(["{{what comes out}}"])
 ```
 

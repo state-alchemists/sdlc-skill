@@ -1,7 +1,8 @@
 """`sdlc check`, `sdlc validate`, and `sdlc ratchet`: deterministic quality gates."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-001, CLI:REQ-006
+# IMPLEMENTS: ALIAS:REQ-001, ALIAS:REQ-002, ALIAS:REQ-004, ALIAS:NFR-001, CLI:REQ-001,
+#   CLI:REQ-006
 
 from __future__ import annotations
 
@@ -41,6 +42,14 @@ def add_check_parser(sub: argparse._SubParsersAction) -> None:
     )
     p.add_argument("--strict", action="store_true", help="Exit 1 on warnings.")
     p.add_argument(
+        "--only",
+        choices=("trace",),
+        default=None,
+        help="Run one group of checks: trace is `sdlc validate` (requirements, "
+        "tags, tests); it cannot be combined with --diff, --paths, --with-tests, "
+        "--no-map or --no-external.",
+    )
+    p.add_argument(
         "--with-tests", action="store_true", help="Run configured test/lint gates."
     )
     p.add_argument("--no-map", action="store_true", help="Skip the .sdlc/map checkers.")
@@ -60,6 +69,8 @@ def add_check_parser(sub: argparse._SubParsersAction) -> None:
 
 def handle_check(args: argparse.Namespace) -> int:
     """Run every gate, report garden debt, and return the report's exit code."""
+    if args.only:
+        return _run_trace_only(args)
     report = run_checks(
         Path(args.root).resolve(),
         only_feature=args.feature,
@@ -131,10 +142,24 @@ def handle_validate(args: argparse.Namespace) -> int:
 
 def add_ratchet_parser(sub: argparse._SubParsersAction) -> None:
     """Register `sdlc ratchet update`."""
-    p = sub.add_parser("ratchet", help="Manage .sdlc/ratchet.json shape baselines.")
+    p = sub.add_parser(
+        "ratchet",
+        help="Pin today's warning counts as a baseline that may only go down.",
+        description=(
+            "A baseline records how many shape warnings an existing project has "
+            "today, in .sdlc/ratchet.json, so the count may only go down and "
+            "`sdlc check` fails when a file gets worse. `sdlc ratchet update` "
+            "rewrites it."
+        ),
+    )
     ratchet_sub = p.add_subparsers(dest="ratchet_command")
     update = ratchet_sub.add_parser(
-        "update", help="Record current shape warning counts as baseline."
+        "update",
+        help="Record the current warning counts as the new baseline.",
+        description=(
+            "Write the current shape warning counts to .sdlc/ratchet.json as the "
+            "new baseline. Refuses while errors remain: fix them first."
+        ),
     )
     update.add_argument("--root", default=".", help="Project root directory.")
     update.add_argument(
@@ -158,3 +183,30 @@ def handle_ratchet_update(args: argparse.Namespace) -> int:
     else:
         print("Updated .sdlc/ratchet.json: %s" % (counts or "clean (0 baselines)"))
     return EXIT_CLEAN
+
+
+def _run_trace_only(args: argparse.Namespace) -> int:
+    """Run what `sdlc validate` runs, refusing the flags it cannot honour."""
+    unsupported = {
+        "--diff": args.diff is not None,
+        "--paths": bool(args.paths),
+        "--with-tests": args.with_tests,
+        "--no-map": args.no_map,
+        "--no-external": args.no_external,
+    }
+    for flag, is_given in unsupported.items():
+        if is_given:
+            message = "sdlc check --only trace runs `sdlc validate`, which has no %s."
+            print(message % flag, file=sys.stderr)
+            return EXIT_ERRORS
+    return handle_validate(
+        argparse.Namespace(
+            root=args.root,
+            feature=args.feature,
+            strict=args.strict,
+            as_json=args.as_json,
+            verbose=args.verbose,
+            exclude=[],
+            relax_tag_roles=False,
+        )
+    )
