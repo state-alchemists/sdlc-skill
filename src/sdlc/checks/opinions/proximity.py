@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
-from sdlc.checks.finding import CheckReport, ERROR, WARNING
+from sdlc.checks.finding import CheckReport, get_finding_severity
 from sdlc.checks.shape.exempt import find_shape_exemption
 from sdlc.checks.shape.fanout import BARREL_FILENAMES
 from sdlc.checks.shape.report import emit
@@ -34,7 +34,7 @@ def check_organization_proximity(
     cfg = engine_config.opinions.organization
     if not cfg.enabled:
         return
-    severity = ERROR if cfg.severity == "error" else WARNING
+    severity = get_finding_severity(cfg.severity)
     source_files = [
         rel
         for rel, role in all_scanned

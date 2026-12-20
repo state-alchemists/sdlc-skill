@@ -80,7 +80,7 @@
     },
     "naming": {
       "enabled": true,
-      "severity": "warning",
+      "severity": "info",
       "enforce_bool_prefix": true,
       "enforce_action_prefix": true,
       "forbid_context_duplication": true,

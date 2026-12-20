@@ -13,7 +13,7 @@ from typing import Dict, List, Optional, Set, Tuple
 
 from sdlc.artifacts.layout import get_code_layout_dependencies
 from sdlc.artifacts.symbols import ParsedFileSymbols
-from sdlc.checks.finding import CheckReport, ERROR, WARNING
+from sdlc.checks.finding import CheckReport, get_finding_severity
 from sdlc.checks.opinions.import_resolve import (
     build_module_index,
     resolve_internal_imports,
@@ -40,7 +40,7 @@ def check_architecture_layers(
         org.enforce_layout_dependencies or org.check_import_cycles or org.layers
     ):
         return
-    severity = ERROR if org.severity == "error" else WARNING
+    severity = get_finding_severity(org.severity)
     graph = build_internal_import_graph(source_files, symbols_by_path)
     if org.check_import_cycles:
         _report_import_cycles(graph, org.allow, scope_files, severity, report)

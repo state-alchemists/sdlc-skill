@@ -5,14 +5,16 @@
 
 from __future__ import annotations
 
-from sdlc.checks.finding import CheckReport, ERROR
+from sdlc.checks.finding import CheckReport, ERROR, INFO
 
 
 def emit(
     report: CheckReport, severity: str, check: str, message: str, location: str
 ) -> None:
-    """Report `message` as an error when severity says so, otherwise as a warning."""
+    """Report `message` as an error or info when severity says so, else a warning."""
     if severity == ERROR:
         report.add_error(check, message, location)
+    elif severity == INFO:
+        report.add_info(check, message, location)
     else:
         report.add_warning(check, message, location)

@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Dict, List, Set
 
 from sdlc.artifacts.symbols import FunctionSymbol, ParsedFileSymbols
-from sdlc.checks.finding import CheckReport, ERROR, WARNING
+from sdlc.checks.finding import CheckReport, get_finding_severity
 from sdlc.checks.opinions.naming_rules import (
     check_identifier_casing,
     check_variable_names,
@@ -39,7 +39,7 @@ def check_naming_conventions(
     cfg = engine_config.opinions.naming
     if not cfg.enabled:
         return
-    severity = ERROR if cfg.severity == "error" else WARNING
+    severity = get_finding_severity(cfg.severity)
     for rel in source_files:
         reason = find_shape_exemption(rel, cfg.allow)
         if reason is not None:

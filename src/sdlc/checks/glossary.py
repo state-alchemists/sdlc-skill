@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Set
 
 from sdlc.artifacts.symbols import ParsedFileSymbols
-from sdlc.checks.finding import CheckReport, ERROR
+from sdlc.checks.finding import CheckReport, get_finding_severity
 from sdlc.checks.naming import split_identifier_words
 from sdlc.checks.shape import find_shape_exemption
 from sdlc.checks.shape.report import emit
@@ -38,7 +38,7 @@ def check_glossary_names(
     avoided = parse_vocabulary(dictionary)
     if not avoided:
         return
-    severity = ERROR if naming.severity == "error" else "warning"
+    severity = get_finding_severity(naming.severity)
     for relative in source_files:
         if find_shape_exemption(relative, naming.allow) is not None:
             continue

@@ -74,7 +74,7 @@ def _build_org_and_naming(
         },
         "naming": {
             "enabled": is_standard,
-            "severity": severity,
+            "severity": "info" if is_standard and not is_strict else severity,
             "enforce_bool_prefix": True,
             "enforce_action_prefix": True,
             "forbid_context_duplication": True,

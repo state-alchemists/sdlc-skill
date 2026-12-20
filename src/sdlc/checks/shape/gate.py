@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from sdlc.artifacts.symbols import ParsedFileSymbols
-from sdlc.checks.finding import CheckReport, ERROR, WARNING
+from sdlc.checks.finding import CheckReport, get_finding_severity
 from sdlc.checks.shape.documents import check_document_sizes
 from sdlc.checks.shape.fanout import check_directory_fanout
 from sdlc.checks.shape.size import (
@@ -39,7 +39,7 @@ def check_code_shape(
     size_cfg = opinions.file_size
     org_cfg = opinions.organization
     if lines_cfg.enabled:
-        lines_sev = ERROR if lines_cfg.severity == "error" else WARNING
+        lines_sev = get_finding_severity(lines_cfg.severity)
         check_file_sizes(root, scanned, lines_cfg, lines_sev, report)
         check_function_sizes(symbols_by_path, lines_cfg, lines_sev, report)
         if only_feature is None and not skip_documents:
@@ -47,10 +47,10 @@ def check_code_shape(
                 root, engine_config.docs_root, lines_cfg, lines_sev, report
             )
     if size_cfg.enabled:
-        size_sev = ERROR if size_cfg.severity == "error" else WARNING
+        size_sev = get_finding_severity(size_cfg.severity)
         check_file_byte_sizes(root, scanned, size_cfg, size_sev, report)
     if org_cfg.enabled:
-        org_sev = ERROR if org_cfg.severity == "error" else WARNING
+        org_sev = get_finding_severity(org_cfg.severity)
         check_directory_fanout(scanned, org_cfg, org_sev, report)
         check_requirements_per_file(context.tags, org_cfg, org_sev, report)
         check_spec_sizes(context.specs_by_slug, org_cfg, org_sev, report, only_feature)

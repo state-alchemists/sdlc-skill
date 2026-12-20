@@ -9,7 +9,7 @@ import collections
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from sdlc.checks.finding import CheckReport, ERROR, WARNING
+from sdlc.checks.finding import CheckReport, ERROR, INFO, get_finding_severity
 from sdlc.checks.shape import find_shape_exemption
 from sdlc.artifacts.symbols import FunctionSymbol, ParsedFileSymbols, parse_file_symbols
 from sdlc.config.schema import EngineConfig
@@ -27,7 +27,7 @@ def check_declaration_order(
         order.public_above_private or order.caller_above_callee
     ):
         return
-    severity = ERROR if order.severity == "error" else WARNING
+    severity = get_finding_severity(order.severity)
     for rel in source_files:
         parsed = symbols_by_path.get(rel)
         if parsed is None or not parsed.functions:
@@ -147,5 +147,7 @@ def _emit(
 ) -> None:
     if severity == ERROR:
         report.add_error(check, message, location)
+    elif severity == INFO:
+        report.add_info(check, message, location)
     else:
         report.add_warning(check, message, location)

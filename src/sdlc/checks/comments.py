@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
-from sdlc.checks.finding import CheckReport, ERROR, WARNING
+from sdlc.checks.finding import CheckReport, get_finding_severity
 from sdlc.checks.opinions.comment_scan import (
     extract_python_comment_lines,
     find_block_excuse_comments,
@@ -59,7 +59,7 @@ def check_over_commenting(
         not cfg.check_restating_comments and cfg.max_comment_ratio is None
     ):
         return
-    severity = ERROR if cfg.severity == "error" else WARNING
+    severity = get_finding_severity(cfg.severity)
     for rel in source_files:
         reason = find_shape_exemption(rel, cfg.allow)
         lines = _read_lines(root, rel)
@@ -120,7 +120,7 @@ def check_excuse_comments(
     cfg = engine_config.opinions.comments
     if not cfg.enabled or not cfg.check_excuse_comments:
         return
-    severity = ERROR if cfg.severity == "error" else WARNING
+    severity = get_finding_severity(cfg.severity)
     for relative in source_files:
         hits = find_excuse_comments(
             _read_lines(root, relative), is_python=relative.endswith(".py")

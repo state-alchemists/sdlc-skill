@@ -292,5 +292,96 @@ def case_every_preset_writes_the_spec_limit():
         assert lines["max_document_lines"] == 250, (preset, lines)
 
 
+def _check_with_opinion(root: Path, group: str, options: dict, files: dict):
+    """Run the gate over `files` with `opinions.<group>` set to `options`."""
+    _seed(
+        root, {**files, ".sdlc/config.json": json.dumps({"opinions": {group: options}})}
+    )
+    return _check(root)
+
+
+def case_info_severity_is_reported_and_never_fails_strict():
+    """`info` is reported but cannot fail `--strict`; `warning` still exits 1."""
+    cases = (
+        (
+            "naming",
+            {"enabled": True},
+            {"app/w.py": "def invoice_total():\n    return 1\n"},
+        ),
+        ("lines", {"max_file_lines": 3}, {"app/w.py": "a = 1\nb = 2\nc = 3\nd = 4\n"}),
+        (
+            "order",
+            {"enabled": True, "public_above_private": True},
+            {
+                "app/w.py": "def _help():\n    return 1\n\n\ndef run():\n    return _help()\n"
+            },
+        ),
+    )
+    for group, options, files in cases:
+        with tempfile.TemporaryDirectory() as tmp:
+            info = _check_with_opinion(
+                Path(tmp), group, {**options, "severity": "info"}, files
+            )
+            reported = [
+                f
+                for f in info.findings
+                if f.check.startswith(("naming", "file-length", "decl-order"))
+            ]
+            assert reported, "%s: an info finding was not reported at all" % group
+            assert all(f.severity == "INFO" for f in reported), (group, reported)
+            assert info.get_exit_code(strict=True) == EXIT_CLEAN, (group, info.findings)
+        with tempfile.TemporaryDirectory() as tmp:
+            warned = _check_with_opinion(
+                Path(tmp), group, {**options, "severity": "warning"}, files
+            )
+            assert warned.get_exit_code(strict=True) == EXIT_WARNINGS, (
+                group,
+                warned.findings,
+            )
+
+
+def case_an_unknown_severity_names_the_three_allowed_values():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _seed(
+            root,
+            {
+                ".sdlc/config.json": json.dumps(
+                    {"opinions": {"naming": {"severity": "loud"}}}
+                )
+            },
+        )
+        _, errors = load_engine_config(root)
+        assert any(
+            "opinions.naming.severity" in e and "info" in e for e in errors
+        ), errors
+
+
+def case_standard_preset_makes_naming_advisory_and_strict_keeps_errors():
+    """Naming is where the false positives are: advisory by default, opt in to enforce."""
+    assert build_preset_opinions("standard")["naming"]["severity"] == "info"
+    assert build_preset_opinions("strict")["naming"]["severity"] == "error"
+    assert build_preset_opinions("minimal")["naming"]["severity"] == "warning"
+    assert ASSET_CONFIG["opinions"]["naming"]["severity"] == "info"
+    assert ASSET_CONFIG["opinions"]["lines"]["severity"] == "warning"
+
+
+def case_a_project_config_keeps_its_own_naming_severity():
+    """Existing configs are project-owned: a declared `warning` stays `warning`."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _seed(
+            root,
+            {
+                ".sdlc/config.json": json.dumps(
+                    {"opinions": {"naming": {"severity": "warning"}}}
+                )
+            },
+        )
+        config, errors = load_engine_config(root)
+        assert not errors, errors
+        assert config.opinions.naming.severity == "warning"
+
+
 if __name__ == "__main__":
     sys.exit(run_cases(globals()))
