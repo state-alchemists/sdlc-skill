@@ -11,7 +11,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-from sdlc.status.foreign import KIND_LEGACY, find_foreign_layouts
+from sdlc.status.foreign import find_foreign_layouts
 from sdlc.traceability.base import Report, read_file_text
 from sdlc.traceability.config import get_legacy_artifacts, load_config
 from sdlc.traceability.patterns import (
@@ -56,13 +56,13 @@ def move_legacy_artifacts(root: Path, dry_run: bool = False) -> Outcome:
 
 def _get_import_hint(root: Path, config: Dict[str, Any]) -> str:
     """Name the import for specs another tool wrote, which are imported, not moved."""
-    kinds = sorted(
-        {item["kind"] for item in find_foreign_layouts(str(root), config)}
-        - {"sdlc-legacy"}
-    )
-    return "".join(
-        " Run `sdlc adopt import %s` for its specs." % kind for kind in kinds
-    )
+    commands = {
+        "kiro": " Run `sdlc adopt import kiro` for its specs.",
+        "speckit": " Run `sdlc adopt import speckit` for its specs.",
+        "openspec": " Run `sdlc adopt import openspec` for its specs.",
+    }
+    kinds = {item["kind"] for item in find_foreign_layouts(str(root), config)}
+    return "".join(commands[kind] for kind in sorted(kinds) if kind in commands)
 
 
 def _list_moves(
