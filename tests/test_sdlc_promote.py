@@ -57,6 +57,10 @@ def case_a_change_promote_cannot_place_writes_nothing():
             "X:REQ-001",
         ),
     )
+    exempt = "#### Requirements With No In-Code Verification\n- `REQ-002`: Doc SHALL b."
+    refusals += (
+        ("# Feature Spec: X\n\n## Test Plan\n", DELTA % ("no", exempt), "Requirements"),
+    )
     for spec_text, delta_text, reason in refusals:
         ok, message, spec_after, delta = promote(spec_text, delta_text)
         assert not ok and reason in message, (reason, message)

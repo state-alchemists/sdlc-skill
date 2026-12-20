@@ -208,7 +208,7 @@ def _apply_changes_to_spec(
             line = _get_changed_line(match, changes, date_str)
             seen.add(match.group(1))
         out_lines.append(line)
-    if changes.added and not placed:
+    if (changes.added and not placed) or exempt:  # exempt is emptied once placed
         raise PromoteError(
             "spec.md has no `## Requirements` section for %s" % added_ids[0]
         )
