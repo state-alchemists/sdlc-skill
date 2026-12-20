@@ -1,7 +1,8 @@
 """Project scaffolding: copy the package's asset bundle into `.sdlc/` once."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-001, CLI:REQ-010, CLI:NFR-001, INITB:REQ-001..004, STATUS:REQ-010
+# IMPLEMENTS: CLI:REQ-001, CLI:REQ-010, CLI:NFR-001, INITB:REQ-001..004, INITB:NFR-001,
+#   STATUS:REQ-010
 
 from __future__ import annotations
 
@@ -10,10 +11,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from sdlc.artifacts.init_baseline import has_source_files
+from sdlc.checks.finding import CheckReport
 from sdlc.checks.ratchet import RATCHET_RELATIVE_PATH, write_ratchet_baseline
 from sdlc.checks.runner import run_checks
-from sdlc.config.loader import detect_project_stack, get_bundled_assets_root
+from sdlc.checks.shape.files import collect_project_files
+from sdlc.checks.traceability import run_traceability_check
+from sdlc.config.loader import (
+    detect_project_stack,
+    get_bundled_assets_root,
+    load_engine_config,
+)
 from sdlc.status.foreign import find_foreign_layouts
 from sdlc.traceability.base import Report
 from sdlc.traceability.config import load_config
@@ -57,16 +64,18 @@ def run_init_scaffolding(
         return result
     _copy_conventions(assets_root, root, dry_run, result)
     _copy_templates(assets_root, root, dry_run, result)
-    if record_baseline and _is_baseline_due(root, config):
+    if record_baseline and _is_baseline_due(root):
         _write_baseline(root, dry_run, result)
     return result
 
 
-def _is_baseline_due(root: Path, config: Dict[str, object]) -> bool:
-    """A baseline is due once: code exists and nothing has recorded one yet."""
+def _is_baseline_due(root: Path) -> bool:
+    """A baseline is due once: the shape checks have files to measure, and no baseline."""
     if (root / RATCHET_RELATIVE_PATH).exists():
         return False
-    return has_source_files(root, config["scan"]["skip_directories"])
+    engine_config, _ = load_engine_config(root)
+    context = run_traceability_check(root, CheckReport(), raw_config=engine_config.raw)
+    return bool(collect_project_files(root, context))
 
 
 def _write_baseline(root: Path, dry_run: bool, result: InitResult) -> None:

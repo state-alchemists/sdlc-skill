@@ -2,7 +2,7 @@
 """Tests for the shape baseline that `sdlc init` records, and `init --dry-run`."""
 
 # SPEC: .sdlc/specs/init-baseline/spec.md
-# COVERS: INITB:REQ-001..005, INITB:NFR-001, INITB:UT-001..006
+# COVERS: INITB:REQ-001..005, INITB:NFR-001, INITB:UT-001..008
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ import contextlib
 import io
 import json
 import os
-import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -20,7 +19,6 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT / "tests"))
 
 from harness import run_cases
-from sdlc.artifacts.init_baseline import has_source_files
 from sdlc.cli.app import main
 
 BIG_FUNCTION = "def big():\n%s    return x1\n" % "".join(
@@ -131,20 +129,46 @@ def case_dry_run_prints_would_create():
     assert ".sdlc/ratchet.json" not in quiet, quiet
 
 
-def case_source_detection_reads_names_only():
-    """UT-006: extensions and directory names decide; contents are never opened."""
+def case_a_project_the_shape_checks_can_measure_gets_a_baseline():
+    """UT-007: any language the gate measures counts, not only the parsed ones."""
     root = make_project(with_code=False)
-    unreadable = write(root, "src/locked.go", "package x\n")
+    write(root, "lib/a.rb", "x = 1\n" * 400)
+    code, out, err = run_init(root)
+    assert code == 0, (out, err)
+    assert read_counts(root) == {"file-length": 1}, read_counts(root)
+
+
+def case_the_config_skip_list_decides_what_counts():
+    """UT-008: `scan.skip_directories` from the project's config is honoured."""
+    root = make_project(with_code=False)
+    write(root, ".sdlc/config.json", '{"scan": {"skip_directories": ["lib"]}}\n')
+    write(root, "lib/a.rb", "x = 1\n" * 400)
+    write(root, "app/b.rb", "x = 1\n" * 400)
+    run_init(root)
+    assert read_counts(root) == {"file-length": 1}, "lib/ is skipped, app/ is not"
+    only_skipped = make_project(with_code=False)
+    write(only_skipped, ".sdlc/config.json", '{"scan": {"skip_directories": ["lib"]}}')
+    write(only_skipped, "lib/a.rb", "x = 1\n" * 400)
+    run_init(only_skipped)
+    assert not (only_skipped / RATCHET).exists(), "only skipped directories hold code"
+    plain = make_project(with_code=False)
+    write(plain, "node_modules/dep/index.js", "x = 1\n" * 400)
+    write(plain, "notes.txt", "hello\n" * 400)
+    run_init(plain)
+    assert not (plain / RATCHET).exists(), "dependencies and prose are not code"
+
+
+def case_source_detection_reads_names_only():
+    """UT-006: a file counts by its name; an unreadable one is still counted."""
+    root = make_project(with_code=False)
+    unreadable = write(root, "lib/locked.rb", "x = 1\n" * 400)
     os.chmod(str(unreadable), 0)
     try:
-        assert has_source_files(root, ["node_modules"]) is True
+        code, out, err = run_init(root)
+        assert code == 0, (out, err)
+        assert (root / RATCHET).exists(), "the unreadable file still counted"
     finally:
         os.chmod(str(unreadable), 0o644)
-    write(root, "node_modules/dep/index.js", "1\n")
-    shutil.rmtree(str(root / "src"))
-    assert has_source_files(root, ["node_modules"]) is False
-    write(root, "notes.txt", "hello\n")
-    assert has_source_files(root, ["node_modules"]) is False
 
 
 raise SystemExit(run_cases(globals()))
