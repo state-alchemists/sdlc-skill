@@ -21,13 +21,14 @@ The ten `skills/sdlc*/SKILL.md` files, and the conventions and templates they sh
 - `REQ-013` (AC-004): The skills SHALL use `SPEC:` as the only spec header token.
 - `REQ-014` (AC-004): WHERE `/sdlc-tend` writes a checker, the skill SHALL require it to be seen failing first, at most one per run, and listed in `.sdlc/map/map.json` → `checkers`.
 - `REQ-015` (AC-004): WHERE `/sdlc-tend` writes a checker, the skill SHALL keep the planted violation in the file and expose it as `--self-test`, which passes only when the plant is caught.
-- `REQ-016` (AC-005): The `sdlc-spec` skill SHALL write a new spec with `**Status:** draft` and, only after the user's affirmative, change that line to `**Status:** approved <today>`.
+- `REQ-016` (AC-005): The `sdlc-spec` skill SHALL write a new spec with `sdlc spec new` and, only after the user's affirmative, approve it with `sdlc spec approve`.
 - `REQ-017` (AC-005): IF the spec named to `sdlc-implement` is a draft, THEN the skill SHALL stop and recommend `/sdlc-spec <slug>` to approve it.
 - `REQ-018` (AC-018): WHEN `/sdlc` runs, the skill SHALL report the state and the one next step that `sdlc status` returns, and end with the action block that `sdlc status --next` prints.
 - `REQ-019` (AC-018): The `sdlc` skill SHALL write no file and start no other skill.
 - `REQ-020` (AC-018): The `sdlc` skill SHALL be the only shipped skill without `disable-model-invocation: true`.
 - `REQ-021` (AC-018): WHEN a skill writes its Session handoff action block, the skill SHALL include the step that `sdlc status --next` prints.
 - `REQ-022` (AC-018): The `sdlc` skill SHALL read each rules section that `sdlc status` names in `read` with `sdlc rules <anchor>`.
+- `REQ-023` (AC-010): The `sdlc-quickfix` skill SHALL write its delta with `sdlc spec delta <slug>`.
 
 ## Requirements With No In-Code Verification
 *These requirements are implemented in Markdown, which the validator never scans (ADR-004), so no file can carry their `IMPLEMENTS:` tag — the framework has no way yet to trace a requirement into a prompt. All but REQ-001 are still verified: `tests/test_skill_prompts.py` carries `COVERS:` for them, and the Test Plan below maps each one. REQ-001 depends on the host model following instructions and has no executable check at all.*
@@ -47,13 +48,14 @@ The ten `skills/sdlc*/SKILL.md` files, and the conventions and templates they sh
 - `REQ-013`: one header token — in Markdown; verified by UT-012.
 - `REQ-014`: a written checker is proved, capped and listed — in Markdown; verified by UT-013.
 - `REQ-015`: the plant is kept and re-caught by `--self-test` — in Markdown; verified by UT-014.
-- `REQ-016`: drafts written, approved only on the affirmative — in Markdown; verified by UT-015.
+- `REQ-016`: specs written and approved with `sdlc spec`, approval only on the affirmative — in Markdown; verified by UT-015.
 - `REQ-017`: implement stops on a draft spec — in Markdown; verified by UT-016.
 - `REQ-018`: `/sdlc` reports `sdlc status` and ends with its `--next` block — in Markdown; verified by UT-017.
 - `REQ-019`: `/sdlc` writes nothing and starts no skill — in Markdown; verified by UT-018.
 - `REQ-020`: only `/sdlc` is model-invocable — in frontmatter; verified by UT-019.
 - `REQ-021`: handoffs carry the `sdlc status --next` step — in CONVENTIONS.md; verified by UT-020.
 - `REQ-022`: the router reads rules with `sdlc rules` — in Markdown; verified by UT-017.
+- `REQ-023`: quickfix writes its delta with `sdlc spec delta` — in Markdown; verified by UT-021.
 
 ## API Surface
 
@@ -97,12 +99,13 @@ See `.sdlc/requirements/entity-dictionary.md` — the skills create every entity
 | UT-012 | REQ-013 | `case_no_skill_still_says_generated_from_spec` | every skill | old token absent |
 | UT-013 | REQ-014 | `case_a_written_checker_is_proved_by_making_it_fail` | `sdlc-tend` | proof by failure, the cap, and the `checkers` listing all present |
 | UT-014 | REQ-015 | `case_a_generated_checker_carries_its_own_plant` | `sdlc-tend` | the plant is kept, `--self-test` is specified, and every run re-runs it |
-| UT-015 | REQ-016 | `case_spec_skill_writes_a_draft_and_approves_on_the_affirmative` | `sdlc-spec` | writes `**Status:** draft`; changes it to approved only after the affirmative; no "expect trace errors" |
+| UT-015 | REQ-016 | `case_spec_skill_writes_a_draft_and_approves_on_the_affirmative` | `sdlc-spec` | runs `sdlc spec new` and `sdlc spec approve`; approves only after the affirmative; no "expect trace errors" |
 | UT-016 | REQ-017 | `case_implement_skill_stops_on_a_draft_spec` | `sdlc-implement` | stops on a draft and recommends `/sdlc-spec <slug>` |
 | UT-017 | REQ-018, REQ-022 | `case_router_skill_reads_status_and_names_one_step` | `sdlc` | runs `sdlc status --json`, ends with `sdlc status --next`, says "tests not run", reads rules with `sdlc rules` |
 | UT-018 | REQ-019 | `case_router_skill_writes_nothing_and_starts_no_skill` | `sdlc` | states it never writes or starts a skill; names no writing command |
 | UT-019 | REQ-020 | `case_only_the_router_skill_is_model_invocable` | every skill | only `sdlc` lacks `disable-model-invocation: true` |
 | UT-020 | REQ-021 | `case_handoff_starts_from_the_status_next_step` | `CONVENTIONS.md` | § Session handoff names `sdlc status --next` |
+| UT-021 | REQ-023 | `case_quickfix_skill_writes_its_delta_with_the_verb` | `sdlc-quickfix` | runs `sdlc spec delta <slug>`; no hand-made timestamp |
 
 ### Integration Tests
 N/A — behaviour is graded by the golden evals in `evals/golden/`, not by CI.

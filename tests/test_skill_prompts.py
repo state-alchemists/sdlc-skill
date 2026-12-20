@@ -5,7 +5,8 @@
 # COVERS: SKILL:REQ-002, SKILL:REQ-003, SKILL:REQ-004, SKILL:REQ-005, SKILL:REQ-006, SKILL:REQ-007, SKILL:REQ-008, SKILL:REQ-009, SKILL:REQ-010, SKILL:REQ-011, SKILL:REQ-012, SKILL:REQ-013, SKILL:REQ-014, SKILL:REQ-015, SKILL:UT-001, SKILL:UT-002, SKILL:UT-003, SKILL:UT-004, SKILL:UT-005, SKILL:UT-006, SKILL:UT-007, SKILL:UT-008, SKILL:UT-009, SKILL:UT-010, SKILL:UT-011, SKILL:UT-012, SKILL:UT-013, SKILL:UT-014,
 #   SKILL:REQ-016, SKILL:REQ-017, SKILL:UT-015, SKILL:UT-016,
 #   SKILL:REQ-018, SKILL:REQ-019, SKILL:REQ-020, SKILL:UT-017, SKILL:UT-018, SKILL:UT-019,
-#   SKILL:REQ-021, SKILL:REQ-022, SKILL:UT-020
+#   SKILL:REQ-021, SKILL:REQ-022, SKILL:UT-020,
+#   SKILL:REQ-023, SKILL:UT-021
 
 import json
 import os
@@ -270,13 +271,22 @@ def case_init_never_overwrites_project_owned_files():
 
 
 def case_spec_skill_writes_a_draft_and_approves_on_the_affirmative():
-    """`sdlc-spec` writes `**Status:** draft`, flips it only on the user's yes."""
+    """`sdlc-spec` writes with `sdlc spec new`, approves only on the user's yes."""
     text = read_text(get_skill_path("sdlc-spec"))
-    assert "`**Status:** draft`" in text, "new specs are written as drafts"
-    assert "`**Status:** approved <today>`" in text, "approval writes the date"
+    assert "sdlc spec new <slug> --key <KEY>" in text, "the verb writes the skeleton"
+    assert "`**Status:** draft`" in text, "new specs are drafts"
+    assert "sdlc spec approve <slug>" in text, "the verb writes the approval"
+    assert "sdlc key claim" not in text, "the verb claims the key"
     approval = text[text.index("6. **Approve the spec:**") :]
     assert "affirmative" in approval.split("\n")[0], "approval waits for the user"
     assert "expect only" not in text and "pre-code trace errors" not in text
+
+
+def case_quickfix_skill_writes_its_delta_with_the_verb():
+    """`sdlc-quickfix` runs `sdlc spec delta`, not a hand-made timestamp."""
+    text = read_text(get_skill_path("sdlc-quickfix"))
+    assert "sdlc spec delta <slug>" in text, "the verb writes the delta"
+    assert "date -u" not in text, "the verb stamps it"
 
 
 def case_implement_skill_stops_on_a_draft_spec():
@@ -301,7 +311,13 @@ def case_router_skill_writes_nothing_and_starts_no_skill():
     text = read_text(get_skill_path("sdlc"))
     assert "never create, edit, move or delete a file" in text
     assert "never start another skill" in text
-    for command in ("sdlc init", "sdlc key claim", "sdlc promote", "git mv"):
+    for command in (
+        "sdlc init",
+        "sdlc key claim",
+        "sdlc spec",
+        "sdlc promote",
+        "git mv",
+    ):
         assert command not in text, "read-only skill runs `%s`" % command
 
 
@@ -328,7 +344,7 @@ def case_skills_stay_concise_and_route_to_cli():
         assert lines <= 120, "%s grew to %d lines (cap 120)" % (skill_name, lines)
     for skill_name, cmd in (
         ("sdlc-init", "sdlc init"),
-        ("sdlc-spec", "sdlc key claim"),
+        ("sdlc-spec", "sdlc spec new"),
         ("sdlc-implement", "sdlc implement"),
         ("sdlc-review", "sdlc review"),
         ("sdlc-quickfix", "sdlc promote"),
