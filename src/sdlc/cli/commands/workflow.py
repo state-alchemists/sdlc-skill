@@ -126,11 +126,12 @@ def handle_review(args: argparse.Namespace) -> int:
         print(format_json_payload(result.to_dict()))
     else:
         print(
-            "review %s [%s]: %s (provenance=%s, report=%s)"
+            "review %s [%s]: %s (rules=%s, provenance=%s, report=%s)"
             % (
                 result.slug,
                 result.mode,
                 result.verdict,
+                ",".join(rule for rule, _ in result.verdict_reasons),
                 result.provenance,
                 result.report_path or "stdout",
             )

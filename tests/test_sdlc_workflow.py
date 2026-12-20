@@ -230,6 +230,38 @@ def case_review_workflow_runs_checks_isolates_runner_and_maps_verdict():
         assert rejected.exit_code == EXIT_ERRORS
 
 
+def case_deterministic_review_lists_every_gate_finding_and_names_the_verdict_rule():
+    """The report counted '1 warnings' but its Findings table was empty."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _init_git_project(root, with_code=True)
+        warned = run_review_workflow(
+            root, "demo", deterministic_only=True, write_report=False
+        )
+        findings = _get_findings_section(warned.report_markdown)
+        assert "`tests-missing`" in findings, warned.report_markdown
+        assert warned.verdict == VERDICT_COMMENT
+        rules = [rule["rule"] for rule in warned.to_dict()["verdict_rules"]]
+        assert rules == ["gate-warnings", "not-independent-review"], rules
+        assert "Rule `gate-warnings`" in warned.report_markdown
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _init_git_project(root)
+        blocked = run_review_workflow(
+            root, "demo", deterministic_only=True, with_tests=False, write_report=False
+        )
+        findings = _get_findings_section(blocked.report_markdown)
+        assert "`trace-code`" in findings and "`trace-test`" in findings, findings
+        assert blocked.verdict == VERDICT_REQUEST_CHANGES
+        assert blocked.verdict_reasons[0][0] == "gate-errors", blocked.verdict_reasons
+
+
+def _get_findings_section(markdown: str) -> str:
+    """Return the text of the report's `## Findings` section."""
+    return markdown.split("## Findings", 1)[1].split("## Verdict", 1)[0]
+
+
 def case_review_fails_when_the_reviewer_edits_the_worktree():
     """A review is read-only; a reviewer that writes is a failed review."""
     with tempfile.TemporaryDirectory() as tmp:
