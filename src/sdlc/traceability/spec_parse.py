@@ -1,7 +1,7 @@
 """Parsing a `spec.md` into IDs, texts, citations, and its test plan."""
 
 # SPEC: .sdlc/specs/validator/spec.md
-# IMPLEMENTS: SPECSTATUS:REQ-001, VAL:REQ-010, VAL:REQ-011, VAL:REQ-020, VAL:REQ-026, VAL:REQ-027
+# IMPLEMENTS: SPECSTATUS:REQ-001, VAL:REQ-010, VAL:REQ-011, VAL:REQ-020, VAL:REQ-026, VAL:REQ-027, VAL:REQ-036
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import re
 from sdlc.artifacts.layout import get_code_layout_paths
 from sdlc.spec_status import read_spec_status
 from sdlc.traceability.base import read_file_text
+from sdlc.artifacts.id_ranges import get_text_with_ranges_expanded
 from sdlc.traceability.config import get_default_config
 from sdlc.traceability.files import (
     get_declared_heading_match,
@@ -115,7 +116,7 @@ def get_test_plan_section(text, extra_headings=()):
     next_heading = re.compile(r"^#{1,%d}\s+" % heading_level, re.M)
     next_match = next_heading.search(text, section_start)
     section_end = next_match.start() if next_match else len(text)
-    return text[section_start:section_end], first_line
+    return get_text_with_ranges_expanded(text[section_start:section_end]), first_line
 
 
 def find_first_existing_path(*paths):

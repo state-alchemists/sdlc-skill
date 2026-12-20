@@ -90,3 +90,24 @@ def case_a_file_without_a_spec_line_traces_like_one_with_it():
     shaped = lambda items: sorted((f[0], f[1], f[2]) for f in items)
     assert shaped(without) == shaped(with_line), (without, with_line)
     assert has_finding(without, check="trace-code", message="REQ-003")
+
+
+def case_an_invalid_range_reports_only_the_tag_range():
+    """`REQ-005..004` is one `tag-range` ERROR, not also a dangling REQ-005."""
+    findings = get_range_findings(
+        "# IMPLEMENTS: USERMGMT:REQ-001..003, USERMGMT:REQ-005..004\n",
+        "# COVERS: USERMGMT:REQ-001..003, USERMGMT:UT-001..003\n",
+    )
+    assert len(get_matching_findings(findings, check="tag-range")) == 1, findings
+    assert not has_finding(findings, check="dangling-tag"), findings
+
+
+def case_a_range_in_a_test_plan_req_cell_covers_each_requirement():
+    """`| UT-001 | REQ-001..003 |` plans all three requirements."""
+    findings = get_range_findings(
+        "# IMPLEMENTS: USERMGMT:REQ-001..003\n",
+        "# COVERS: USERMGMT:REQ-001..003, USERMGMT:UT-001\n",
+        rows=("| UT-001 | REQ-001..003 |",),
+    )
+    assert not has_finding(findings, check="plan-coverage"), findings
+    assert not [f for f in findings if f[0] in ("ERROR", "WARNING")], findings

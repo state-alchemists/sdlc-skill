@@ -1,12 +1,13 @@
 """Collecting traceability tags, then checking their targets and their roles."""
 
 # SPEC: .sdlc/specs/validator/spec.md
-# IMPLEMENTS: VAL:REQ-006, VAL:REQ-012, VAL:REQ-014, VAL:REQ-029..033
+# IMPLEMENTS: VAL:REQ-006, VAL:REQ-012, VAL:REQ-014, VAL:REQ-029..033, VAL:REQ-035
 
 from __future__ import annotations
 
 import os
 
+from sdlc.artifacts.id_ranges import RANGE_LIMIT, get_range_ids
 from sdlc.scan_scope import remove_nested_checkouts
 from sdlc.traceability.base import (
     COMMENT_CONTINUATION_PATTERN,
@@ -23,8 +24,6 @@ from sdlc.traceability.files import (
     is_matching_any_glob,
 )
 from sdlc.traceability.patterns import ANCHORED_TAG_PATTERNS_BY_KIND, TAG_TOKEN_PATTERN
-
-MAXIMUM_RANGE_SIZE = 1000
 
 
 def collect_traceability_tags(root, config, report, excluded_patterns=()):
@@ -273,26 +272,19 @@ def _add_tokens(tags, text, where):
 
 
 def _get_range_ids(first, last, where):
-    """Return the IDs `REQ-001..005` stands for; a bad range reports and keeps `first`."""
-    prefix, _, number = first.partition("-")
-    digits = number.lstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
-    letter = number[: len(number) - len(digits)]
-    if last.isdigit() and 0 <= int(last) - int(digits) < MAXIMUM_RANGE_SIZE:
-        return [
-            "%s-%s%0*d" % (prefix, letter, len(digits), n)
-            for n in range(int(digits), int(last) + 1)
-        ]
+    """Return the IDs `REQ-001..005` stands for; a bad range reports and yields none."""
+    ids = get_range_ids(first, last)
     report, path, line_number = where
-    if report is not None:
+    if ids is None and report is not None:
         report.add_error(
             "tag-range",
             "%s..%s is not a range: the end must be digits, not below the start, "
-            "within %d IDs." % (first, last, MAXIMUM_RANGE_SIZE),
+            "within %d IDs." % (first, last, RANGE_LIMIT),
             "%s:%d" % (path, line_number),
             "write the range as `KEY:REQ-001..005`: same prefix, only digits after "
             "`..`, the end not below the start",
         )
-    return [first]
+    return ids or []
 
 
 def _has_trailing_comma(text):

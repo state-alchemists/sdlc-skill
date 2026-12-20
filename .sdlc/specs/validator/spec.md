@@ -40,6 +40,8 @@
 - `REQ-032` (AC-004): IF a tag range ends below its start, ends in anything but digits, or spans more than 1000 IDs, THEN the validator SHALL report a `tag-range` ERROR at the tag's file and line.
 - `REQ-033` (AC-004): The validator SHALL apply the dangling-tag and coverage checks to each ID of a range as to a listed ID.
 - `REQ-034` (AC-004): The validator SHALL trace a file that carries `IMPLEMENTS:` or `COVERS:` and no `SPEC:` line exactly as it traces one that carries the line.
+- `REQ-035` (AC-004): IF a tag range is invalid, THEN the validator SHALL count none of its IDs and report only the `tag-range` finding for it.
+- `REQ-036` (AC-001): The validator SHALL read a range in a test-plan `Req` cell as each requirement ID it spans.
 
 ## Requirements With No In-Code Verification
 *No source file implements this requirement: the engine never reads the `SPEC:` line, so nothing carries an `IMPLEMENTS:` tag for it. It is verified by UT-033.*
@@ -115,6 +117,8 @@ See `.sdlc/requirements/entity-dictionary.md` — Feature (slug, feature_key), R
 | UT-031 | REQ-032 | `case_a_bad_range_is_a_tag_range_error_at_its_line` | `REQ-003..001`, `REQ-001..UT-003`, `REQ-001..`, `REQ-001..5000` | one `tag-range` ERROR at the tag line, whose fix shows the grammar |
 | UT-032 | REQ-033 | `case_every_id_in_a_range_is_checked` | a range over an undefined ID and a gap in coverage | `dangling-tag` per undefined ID; `trace-code` for the uncovered one |
 | UT-033 | REQ-034 | `case_a_file_without_a_spec_line_traces_like_one_with_it` | the same tags with and without a `SPEC:` line | identical findings |
+| UT-034 | REQ-035 | `case_an_invalid_range_reports_only_the_tag_range` | `REQ-005..004` over an undefined start | one `tag-range`, no `dangling-tag` |
+| UT-035 | REQ-036 | `case_a_range_in_a_test_plan_req_cell_covers_each_requirement` | `\| UT-001 \| REQ-001..003 \|` | no `plan-coverage` warning |
 
 ### Integration Tests
 N/A — the validator is a single file; every case above runs it end to end over a temporary project tree.
