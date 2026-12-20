@@ -217,6 +217,7 @@ def _get_covering_paths(spec, tags, test_id):
         tag.relative_path
         for tag in tags
         if tag.kind == "COVERS"
+        and not is_misplaced_tag(tag)
         and tag.feature_key == spec["feature_key"]
         and tag.requirement_id in requirements
     }

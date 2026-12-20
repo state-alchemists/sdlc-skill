@@ -83,6 +83,8 @@ def apply_tag_header(
     lines = text.splitlines()
     texts = dict(comment_lines)
     spans = _find_spans(texts)
+    # An unreadable IMPLEMENTS/COVERS line of either kind refuses the edit.
+    _read_ids(lines, [span for span in spans if span.kind != "SPEC"], texts)
     own = [span for span in spans if span.kind == kind]
     present = set(_read_ids(lines, own, texts))
     if own and set(ids) <= present:

@@ -217,6 +217,10 @@ def case_uncovered_test_fix_names_the_one_covering_file():
     assert "`DEMO:UT-001` to the `COVERS:` header" in found["fix"], found
     found = get_fix(get_findings(make_project()), "plan-test-uncovered", "UT-001")
     assert "`DEMO:UT-001` to the `COVERS:` header" in found["fix"], found
+    misplaced = make_project()
+    write(misplaced, "app/a.py", "# COVERS: DEMO:REQ-001\nx = 1\n")
+    found = get_fix(get_findings(misplaced), "plan-test-uncovered", "UT-001")
+    assert "app/a.py" not in found["fix"], "a source file is not a covering test"
 
 
 def case_fix_building_is_offline():

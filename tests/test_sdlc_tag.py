@@ -273,6 +273,7 @@ def case_a_file_that_cannot_carry_a_header_is_refused():
         ("src/a.h", "int x;\n", "comments"),
         ("src/p.py", "# IMPLEMENTS: DEMO:REQ-001 and some prose\nx = 1\n", "prose"),
         ("src/m.ex", "defmodule M do\nend\n", "module docstring"),
+        ("src/q.py", "# COVERS: DEMO:REQ-001 and some prose\nx = 1\n", "prose"),
     )
     for path, text, reason in cases:
         write(root, path, text)
