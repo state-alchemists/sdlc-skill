@@ -27,6 +27,7 @@ The ten `skills/sdlc*/SKILL.md` files, and the conventions and templates they sh
 - `REQ-019` (AC-018): The `sdlc` skill SHALL write no file and start no other skill.
 - `REQ-020` (AC-018): The `sdlc` skill SHALL be the only shipped skill without `disable-model-invocation: true`.
 - `REQ-021` (AC-018): WHEN a skill writes its Session handoff action block, the skill SHALL include the step that `sdlc status --next` prints.
+- `REQ-022` (AC-018): The `sdlc` skill SHALL read each rules section that `sdlc status` names in `read` with `sdlc rules <anchor>`.
 
 ## Requirements With No In-Code Verification
 *These requirements are implemented in Markdown, which the validator never scans (ADR-004), so no file can carry their `IMPLEMENTS:` tag — the framework has no way yet to trace a requirement into a prompt. All but REQ-001 are still verified: `tests/test_skill_prompts.py` carries `COVERS:` for them, and the Test Plan below maps each one. REQ-001 depends on the host model following instructions and has no executable check at all.*
@@ -52,6 +53,7 @@ The ten `skills/sdlc*/SKILL.md` files, and the conventions and templates they sh
 - `REQ-019`: `/sdlc` writes nothing and starts no skill — in Markdown; verified by UT-018.
 - `REQ-020`: only `/sdlc` is model-invocable — in frontmatter; verified by UT-019.
 - `REQ-021`: handoffs carry the `sdlc status --next` step — in CONVENTIONS.md; verified by UT-020.
+- `REQ-022`: the router reads rules with `sdlc rules` — in Markdown; verified by UT-017.
 
 ## API Surface
 
@@ -97,7 +99,7 @@ See `.sdlc/requirements/entity-dictionary.md` — the skills create every entity
 | UT-014 | REQ-015 | `case_a_generated_checker_carries_its_own_plant` | `sdlc-tend` | the plant is kept, `--self-test` is specified, and every run re-runs it |
 | UT-015 | REQ-016 | `case_spec_skill_writes_a_draft_and_approves_on_the_affirmative` | `sdlc-spec` | writes `**Status:** draft`; changes it to approved only after the affirmative; no "expect trace errors" |
 | UT-016 | REQ-017 | `case_implement_skill_stops_on_a_draft_spec` | `sdlc-implement` | stops on a draft and recommends `/sdlc-spec <slug>` |
-| UT-017 | REQ-018 | `case_router_skill_reads_status_and_names_one_step` | `sdlc` | runs `sdlc status --json`, ends with `sdlc status --next`, says "tests not run" |
+| UT-017 | REQ-018, REQ-022 | `case_router_skill_reads_status_and_names_one_step` | `sdlc` | runs `sdlc status --json`, ends with `sdlc status --next`, says "tests not run", reads rules with `sdlc rules` |
 | UT-018 | REQ-019 | `case_router_skill_writes_nothing_and_starts_no_skill` | `sdlc` | states it never writes or starts a skill; names no writing command |
 | UT-019 | REQ-020 | `case_only_the_router_skill_is_model_invocable` | every skill | only `sdlc` lacks `disable-model-invocation: true` |
 | UT-020 | REQ-021 | `case_handoff_starts_from_the_status_next_step` | `CONVENTIONS.md` | § Session handoff names `sdlc status --next` |

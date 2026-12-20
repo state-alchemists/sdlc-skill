@@ -5,7 +5,7 @@
 # COVERS: SKILL:REQ-002, SKILL:REQ-003, SKILL:REQ-004, SKILL:REQ-005, SKILL:REQ-006, SKILL:REQ-007, SKILL:REQ-008, SKILL:REQ-009, SKILL:REQ-010, SKILL:REQ-011, SKILL:REQ-012, SKILL:REQ-013, SKILL:REQ-014, SKILL:REQ-015, SKILL:UT-001, SKILL:UT-002, SKILL:UT-003, SKILL:UT-004, SKILL:UT-005, SKILL:UT-006, SKILL:UT-007, SKILL:UT-008, SKILL:UT-009, SKILL:UT-010, SKILL:UT-011, SKILL:UT-012, SKILL:UT-013, SKILL:UT-014,
 #   SKILL:REQ-016, SKILL:REQ-017, SKILL:UT-015, SKILL:UT-016,
 #   SKILL:REQ-018, SKILL:REQ-019, SKILL:REQ-020, SKILL:UT-017, SKILL:UT-018, SKILL:UT-019,
-#   SKILL:REQ-021, SKILL:UT-020
+#   SKILL:REQ-021, SKILL:REQ-022, SKILL:UT-020
 
 import json
 import os
@@ -293,6 +293,7 @@ def case_router_skill_reads_status_and_names_one_step():
     assert "sdlc status --json" in text, "the state comes from the CLI"
     assert "sdlc status --next" in text, "the handoff is the CLI's action block"
     assert "tests not run" in text, "a green status is not a test result"
+    assert "sdlc rules" in text, "the router prints one section, not the whole file"
 
 
 def case_router_skill_writes_nothing_and_starts_no_skill():

@@ -24,7 +24,7 @@ The way in for every project. Read-only: never create, edit, move or delete a fi
    - changes ready for a verdict → `/sdlc-review`.
 
    If that lane and `next` disagree, say why in one line and list both, `next` first. For example, a project with no `.sdlc/` needs `/sdlc-init` before any spec can be written.
-5. **Only the rules this step needs:** for each anchor in `read`, read that section of `.sdlc/CONVENTIONS.md`, or of `sdlc show CONVENTIONS.md` when the project has no copy. Mention only what changes the next step.
+5. **Only the rules this step needs:** for each anchor in `read`, run `sdlc rules <anchor>`; it prints that one section, from the project's copy when there is one. Mention only what changes the next step.
 6. **Nothing due:** when `next` is null, say the checks are clean and nothing is due, and stop there.
 
 ## Handoff
