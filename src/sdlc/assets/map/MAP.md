@@ -45,7 +45,7 @@ All four read **`.sdlc/map/map.json`**: where the pages live, where the register
 
 **The four scripts carry no traceability tags.** They are installed into projects that know nothing of this repository's feature keys, and a tag naming an unknown key is an error in the validator that reads them. That is also why they live in `.sdlc/map/scripts/` with no header: they are infrastructure, not a requirement of yours.
 
-**A fifth may exist.** `/sdlc-tend` can write one — at most once a run — for an invariant a page's bog table says nothing enforces. Those are listed in `.sdlc/map/map.json` → `checkers` and run after the four, in the order given. They belong to this project rather than to this contract, but one rule carries over: a checker that has never been seen failing is a sentence with an exit code. So each keeps its plant in the file and catches it again on `--self-test`, which is what makes the proof survive the next commit.
+**A fifth may exist.** `/sdlc-map` in maintain mode can write one — at most once a run — for an invariant a page's bog table says nothing enforces. Those are listed in `.sdlc/map/map.json` → `checkers` and run after the four, in the order given. They belong to this project rather than to this contract, but one rule carries over: a checker that has never been seen failing is a sentence with an exit code. So each keeps its plant in the file and catches it again on `--self-test`, which is what makes the proof survive the next commit.
 
 ## Where the checkers are blind
 

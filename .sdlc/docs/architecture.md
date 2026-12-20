@@ -70,13 +70,11 @@ Nine thin routers. They keep the interviews, approvals and judgement calls; ever
 |-----------|---------------|-------------|
 | `sdlc-init` | Installs `.sdlc/` scaffolding; writes steering docs, `AGENTS.md`, `rules.md` | `sdlc init`, asset bundle |
 | `sdlc-plan` | Problem brief (`US-*`/`AC-*`/`NFR-*`), entity dictionary, ADRs, architecture | Steering docs, `rules.md` |
-| `sdlc-spec` | One `spec.md` per feature: EARS requirements, design, test plan; claims a Feature Key | Problem brief, entity dictionary |
+| `sdlc-spec` | A new `spec.md` per feature (EARS requirements, design, test plan; claims a Feature Key), or an `ADDED/MODIFIED/REMOVED` delta to an existing one, implemented and promoted into `spec.md` | Problem brief, entity dictionary, `sdlc status --feature`, `sdlc promote` |
 | `sdlc-implement` | Runs the bounded coding loop; verifies tests, lint and gates ([ADR-011](adr/ADR-011-single-delegation-that-cannot-edit-the-spec.md)) | `spec.md`, `ANNOTATION.md`, `sdlc check` |
 | `sdlc-review` | Deterministic pass, then an isolated reviewer; verdict mapped in Python ([ADR-008](adr/ADR-008-rule-mapped-verdicts-and-review-independence.md)) | `spec.md`, rules, ADRs, `sdlc review` |
-| `sdlc-quickfix` | `ADDED/MODIFIED/REMOVED` delta, implemented and promoted into `spec.md` | `spec.md`, `sdlc promote` |
 | `sdlc-adopt` | Relocates legacy artifacts, reverse-engineers specs, annotates code ([ADR-010](adr/ADR-010-legacy-detection-by-content.md)) | Asset bundle, `sdlc-init` phases |
-| `sdlc-map` | Maps unfamiliar code, one page per system; installs drift checkers | `sdlc map init`, `.sdlc/map/` |
-| `sdlc-tend` | Re-runs the map checkers, triages drift, writes at most one `PLANT`-tested checker | `sdlc map check`, `sdlc-map` outputs |
+| `sdlc-map` | Maps unfamiliar code, one page per system; installs drift checkers. Maintain mode re-runs them, triages drift and writes at most one `PLANT`-tested checker | `sdlc map init`, `sdlc map check`, `.sdlc/map/` |
 
 ### Package
 
@@ -121,6 +119,7 @@ Nine thin routers. They keep the interviews, approvals and judgement calls; ever
 | [ADR-012](adr/ADR-012-deterministic-evals.md) | Evals are deterministic checks, with no LLM judge | Accepted |
 | [ADR-013](adr/ADR-013-deterministic-cli-and-agent-harness.md) | A deterministic CLI and agent harness beside thin skills | Accepted |
 | [ADR-014](adr/ADR-014-one-installed-engine.md) | One installed engine; nothing is copied into a project | Accepted |
+| [ADR-015](adr/ADR-015-merge-quickfix-into-spec-and-tend-into-map.md) | `sdlc-quickfix` merges into `sdlc-spec`, `sdlc-tend` into `sdlc-map` | Accepted |
 
 ## Key Flows
 

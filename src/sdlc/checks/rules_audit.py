@@ -33,7 +33,7 @@ def check_rules_enforcement(root: Path, report: CheckReport) -> None:
             report.add_info(
                 "rule-prose-only",
                 "%s (%s) is enforced by review/prose only; consider a linter rule, "
-                "type constraint, or /sdlc-tend checker."
+                "type constraint, or /sdlc-map maintain-mode checker."
                 % (rule.rule_id, rule.title or "untitled"),
                 ".sdlc/rules.md:%d" % rule.line_number,
             )

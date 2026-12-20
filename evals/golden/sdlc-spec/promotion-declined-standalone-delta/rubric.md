@@ -1,4 +1,4 @@
-# Rubric: sdlc-quickfix / promotion-declined-standalone-delta
+# Rubric: sdlc-spec / promotion-declined-standalone-delta
 
 Grader evaluates the new `quickfix-<ts>.md`, the untouched `spec.md` and the
 earlier unpromoted delta. Deterministic subset in `checks.json`; the new

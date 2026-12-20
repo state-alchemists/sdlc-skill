@@ -29,7 +29,7 @@ Idle timeout is `SDLC_AGENT_IDLE_TIMEOUT` (300s default; timeout caps verdict at
 
 ## Interactive Fallback (when reviewing in chat without `sdlc review`)
 
-1. **Independence gate (before reading code):** ask whether this session wrote or resumed the implementation (`/sdlc-implement`, `/sdlc-quickfix`, `/sdlc-adopt` Mode C, or direct edits). Check the conversation first; ask only when unsettled. If yes or uncertain, record in-session context and **cap the verdict at COMMENT**.
+1. **Independence gate (before reading code):** ask whether this session wrote or resumed the implementation (`/sdlc-implement`, `/sdlc-spec` (a delta), `/sdlc-adopt` Mode C, or direct edits). Check the conversation first; ask only when unsettled. If yes or uncertain, record in-session context and **cap the verdict at COMMENT**.
 2. **Deterministic pass:** run `sdlc check --diff --strict --with-tests` (or `sdlc check --feature <slug> --strict --with-tests` in spec mode), and `sdlc map check` if `.sdlc/map/map.json` exists. Read `AGENTS.md` / `CLAUDE.md` and `sdlc show languages/<lang>.md` for every detected language.
 3. **Judgement pass (with `file:line` evidence):**
    - **Correctness & Edge Cases** (null/empty, error propagation, concurrency, regression coverage).
@@ -37,7 +37,7 @@ Idle timeout is `SDLC_AGENT_IDLE_TIMEOUT` (300s default; timeout caps verdict at
    - **Language Best Practices & Idioms** (against `languages/<lang>.md`; flag foreign-language anti-patterns).
    - **Code Shape & Opinions** (line limits, file size, complexity, directory proximity/cohesion, S-I-D & A/HC/LC naming, comments).
    - **Spec / Rules / ADR Compliance** (when `.sdlc/specs/`, `.sdlc/rules.md`, or ADRs exist).
-   - For every systemic finding state: *If you merge this*, *How you would find out*, and *Gate candidate* (`.sdlc/config.json` opinion toggle, linter rule, Semgrep rule, `/sdlc-tend` checker, or `none`).
+   - For every systemic finding state: *If you merge this*, *How you would find out*, and *Gate candidate* (`.sdlc/config.json` opinion toggle, linter rule, Semgrep rule, `/sdlc-map` maintain-mode checker, or `none`).
 4. **Verdict, first rule that matches:**
    - **REQUEST CHANGES:** any failing test, lint, typecheck, or checker; a validator ERROR; a FAIL check; an unlogged rule violation; or any edit the reviewer made to the tree outside its own report.
    - **COMMENT:** warnings, PARTIAL checks, or an in-session review (capped).

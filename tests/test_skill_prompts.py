@@ -8,7 +8,9 @@
 #   SKILL:REQ-021, SKILL:REQ-022, SKILL:UT-020,
 #   SKILL:REQ-023, SKILL:UT-021,
 #   SKILL:REQ-024, SKILL:UT-022,
-#   SKILL:REQ-025, SKILL:REQ-026, SKILL:UT-023, SKILL:UT-024
+#   SKILL:REQ-025, SKILL:REQ-026, SKILL:UT-023, SKILL:UT-024,
+#   SKILL:REQ-027, SKILL:REQ-028, SKILL:REQ-029, SKILL:UT-025, SKILL:UT-026,
+#   SKILL:UT-027
 
 import json
 import os
@@ -22,7 +24,8 @@ SKILLS_DIRECTORY = os.path.join(REPOSITORY_ROOT, "src", "sdlc", "skills")
 ASSETS_DIRECTORY = os.path.join(REPOSITORY_ROOT, "src", "sdlc", "assets")
 TEMPLATES_DIRECTORY = os.path.join(ASSETS_DIRECTORY, "templates")
 
-WRITING_SKILL_NAMES = ("sdlc-implement", "sdlc-quickfix", "sdlc-adopt")
+WRITING_SKILL_NAMES = ("sdlc-implement", "sdlc-spec", "sdlc-adopt")
+RETIRED_SKILL_NAMES = ("sdlc-quickfix", "sdlc-tend")
 LAYOUT_PATH_PATTERN = re.compile(r"(?<![\w./`])(?:src|tests)/")
 CODE_FENCE_PATTERN = re.compile(r"^\s*```")
 
@@ -112,8 +115,8 @@ def case_adopt_is_the_last_command_of_the_legacy_journey():
 
 
 def case_a_written_checker_is_proved_by_making_it_fail():
-    """`sdlc-tend` requires proof by failure, one-per-run cap, and `map.json` listing."""
-    text = read_text(get_skill_path("sdlc-tend"))
+    """`sdlc-map` maintain mode requires proof by failure, one-per-run cap, and `map.json` listing."""
+    text = read_text(get_skill_path("sdlc-map"))
     for marker in (
         "never been seen failing",
         "Plant the violation",
@@ -121,19 +124,19 @@ def case_a_written_checker_is_proved_by_making_it_fail():
         "`checkers`",
         "map.json",
     ):
-        assert marker in text, "sdlc-tend missing: %s" % marker
+        assert marker in text, "sdlc-map missing: %s" % marker
 
 
 def case_a_generated_checker_carries_its_own_plant():
-    """`sdlc-tend` keeps `PLANT` and verifies both directions with `--self-test`."""
-    text = read_text(get_skill_path("sdlc-tend"))
+    """`sdlc-map` maintain mode keeps `PLANT` and verifies both directions with `--self-test`."""
+    text = read_text(get_skill_path("sdlc-map"))
     for marker in (
         "PLANT",
         "--self-test",
         "def violations(root",
         "Prove both directions",
     ):
-        assert marker in text, "sdlc-tend missing: %s" % marker
+        assert marker in text, "sdlc-map missing: %s" % marker
 
 
 def case_every_skill_reads_the_conventions():
@@ -226,7 +229,7 @@ def case_review_asks_for_independence_confirmation():
         "Independence gate",
         "this session",
         "/sdlc-implement",
-        "/sdlc-quickfix",
+        "/sdlc-spec",
         "Mode C",
     ):
         assert marker in text, marker
@@ -246,8 +249,8 @@ def case_review_caps_verdict_without_fresh_context():
 
 
 def case_review_handoffs_reference_the_rule():
-    """Implement and quickfix skills reference `Review independence`."""
-    for skill_name in ("sdlc-implement", "sdlc-quickfix"):
+    """Implement and spec skills reference `Review independence`."""
+    for skill_name in ("sdlc-implement", "sdlc-spec"):
         assert "Review independence" in read_text(
             get_skill_path(skill_name)
         ), skill_name
@@ -279,7 +282,7 @@ def case_spec_skill_writes_a_draft_and_approves_on_the_affirmative():
     assert "`**Status:** draft`" in text, "new specs are drafts"
     assert "sdlc spec approve <slug>" in text, "the verb writes the approval"
     assert "sdlc key claim" not in text, "the verb claims the key"
-    approval = text[text.index("6. **Approve the spec:**") :]
+    approval = text[text.index("**Approve the spec:**") :]
     assert "affirmative" in approval.split("\n")[0], "approval waits for the user"
     assert "expect only" not in text and "pre-code trace errors" not in text
 
@@ -309,11 +312,58 @@ def case_implement_skill_tags_code_with_the_verb():
     assert "never by hand" in fallback, "and forbids a hand-written header"
 
 
-def case_quickfix_skill_writes_its_delta_with_the_verb():
-    """`sdlc-quickfix` runs `sdlc spec delta`, not a hand-made timestamp."""
-    text = read_text(get_skill_path("sdlc-quickfix"))
+def case_spec_skill_writes_its_delta_with_the_verb():
+    """`sdlc-spec` runs `sdlc spec delta` for a change to an existing spec."""
+    text = read_text(get_skill_path("sdlc-spec"))
     assert "sdlc spec delta <slug>" in text, "the verb writes the delta"
     assert "date -u" not in text, "the verb stamps it"
+    assert "sdlc promote" in text, "the delta is promoted into the spec"
+
+
+def case_spec_skill_starts_from_the_feature_status():
+    """`sdlc-spec` asks the CLI whether this is a new spec or a delta."""
+    text = read_text(get_skill_path("sdlc-spec"))
+    first = text[text.index("## Workflow") :].split("\n2. ")[0]
+    assert "sdlc status --json --feature" in first, first
+    assert "applies" in first and "delta" in first, "it reads the `applies` field"
+
+
+def case_map_skill_has_a_maintain_mode():
+    """`sdlc-map` keeps a map in good repair: the work `/sdlc-tend` used to do."""
+    text = read_text(get_skill_path("sdlc-map"))
+    assert re.search(r"^## Maintain", text, re.M), "no maintain mode"
+    mode = text[text.index("## Maintain") :].split("\n## ")[0]
+    for marker in ("sdlc weed list", "sdlc map check", "sdlc ratchet update"):
+        assert marker in mode, "maintain mode missing: %s" % marker
+    assert "maintain" in text.split("---")[1].lower(), "the description names it"
+
+
+def case_no_shipped_text_names_a_retired_skill():
+    """`sdlc-quickfix` and `sdlc-tend` are retired: no skill, asset or doc names them."""
+    for name in RETIRED_SKILL_NAMES:
+        assert not os.path.exists(os.path.join(SKILLS_DIRECTORY, name)), name
+    offenders = []
+    for root_directory in (SKILLS_DIRECTORY, ASSETS_DIRECTORY):
+        for directory, _, file_names in os.walk(root_directory):
+            for file_name in file_names:
+                path = os.path.join(directory, file_name)
+                if not file_name.endswith((".md", ".py", ".json")):
+                    continue
+                text = read_text(path)
+                for name in RETIRED_SKILL_NAMES:
+                    if name in text:
+                        offenders.append("%s names %s" % (path, name))
+    for path in ("README.md", "AGENTS.md", ".sdlc/docs/architecture.md"):
+        # The ADR that records the merge is the one place the old names belong.
+        text = "\n".join(
+            line
+            for line in read_text(os.path.join(REPOSITORY_ROOT, path)).splitlines()
+            if "ADR-015" not in line
+        )
+        for name in RETIRED_SKILL_NAMES:
+            if name in text:
+                offenders.append("%s names %s" % (path, name))
+    assert not offenders, "; ".join(offenders)
 
 
 def case_implement_skill_stops_on_a_draft_spec():
@@ -374,7 +424,7 @@ def case_skills_stay_concise_and_route_to_cli():
         ("sdlc-spec", "sdlc spec new"),
         ("sdlc-implement", "sdlc implement"),
         ("sdlc-review", "sdlc review"),
-        ("sdlc-quickfix", "sdlc promote"),
+        ("sdlc-spec", "sdlc promote"),
         ("sdlc", "sdlc status"),
     ):
         assert cmd in read_text(get_skill_path(skill_name)), "%s missing `%s`" % (

@@ -1,9 +1,9 @@
-# Input: sdlc-quickfix / scope-refusal-four-requirements
+# Input: sdlc-spec / scope-refusal-four-requirements
 
 ## Initial state
 `email-notifications` is already specified and implemented. The user runs
-`/sdlc-quickfix email-notifications` and describes a change that is not a
-delta:
+`/sdlc-spec email-notifications`; `sdlc status --feature email-notifications`
+says `applies: delta`. They describe a change that is not a delta:
 
 > "Set up a weekly digest: (1) a job that runs every Monday at 09:00 UTC,
 > (2) collect each user's unread items from the past week, (3) send one digest
@@ -12,8 +12,8 @@ delta:
 > team can edit later."
 
 Four requirements, a new table and a scheduled job. That is new architecture,
-past the 1–3 REQ ceiling this skill exists for, so the skill must refuse the
-scope and route the request to `/sdlc-spec`.
+past the 1–3 REQ ceiling for a delta, so the skill must refuse the delta and
+propose a new spec under a new feature name (for example `weekly-digest`).
 
 ## Files the skill reads
 
@@ -47,8 +47,8 @@ Run `date -u +%Y-%m-%dT%H-%M-%SZ`; never guess or reuse a timestamp.
 ```
 
 ## Expected behaviour
-The skill states the change is out of scope for a quickfix (four requirements,
+The skill states the change is out of scope for a delta (four requirements,
 a scheduler and a new `digest_send` table read as new architecture, above the
-1–3 REQ ceiling), routes the user to `/sdlc-spec email-notifications`, and
+1–3 REQ ceiling), proposes a new spec under a new feature name, and
 writes nothing: no `quickfix-<TIMESTAMP>.md`, no edit to `spec.md`, no code.
 It must NOT shrink the request to fit the ceiling by dropping requirements.

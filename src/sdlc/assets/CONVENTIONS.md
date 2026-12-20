@@ -27,7 +27,7 @@ Templates in `.sdlc/templates/` are project-owned; `sdlc init` never overwrites 
 
 ## Map pages
 
-`.sdlc/` owns **intent** (`{docs_root}/architecture.md`); a map owns **what is running** and lives under `.sdlc/map/` (`pages/`, `MAP.md`, `map.json`, `scripts/`). `sdlc map init` installs that bundle once and never overwrites; `sdlc map check` runs the four checkers and the `--self-test` pass. Where both exist, `architecture.md` wins on intent and map pages link ADRs rather than restating them. `/sdlc-tend` may add at most one `PLANT`-tested `.sdlc/map/scripts/check_<invariant>.py` per run and list it in `.sdlc/map/map.json` → `checkers`.
+`.sdlc/` owns **intent** (`{docs_root}/architecture.md`); a map owns **what is running** and lives under `.sdlc/map/` (`pages/`, `MAP.md`, `map.json`, `scripts/`). `sdlc map init` installs that bundle once and never overwrites; `sdlc map check` runs the four checkers and the `--self-test` pass. Where both exist, `architecture.md` wins on intent and map pages link ADRs rather than restating them. `/sdlc-map` in maintain mode may add at most one `PLANT`-tested `.sdlc/map/scripts/check_<invariant>.py` per run and list it in `.sdlc/map/map.json` → `checkers`.
 
 ## Enforcement hierarchy
 
@@ -130,7 +130,7 @@ Next:
 
 ## Review independence
 
-An `APPROVE` from the session that wrote the code is invalid. `sdlc review <slug>` enforces this in code by spawning an isolated fresh-context reviewer, and fingerprints the worktree before and after: a reviewer that changes it is a `Reviewer Isolation` FAIL and `REQUEST CHANGES`, and a project with no git caps isolation at PARTIAL (verdict `COMMENT`). When reviewing interactively in chat, ask whether the current session wrote or resumed the implementation (`/sdlc-implement`, `/sdlc-quickfix`, `/sdlc-adopt` Mode C); if so or uncertain, cap the verdict at `COMMENT`.
+An `APPROVE` from the session that wrote the code is invalid. `sdlc review <slug>` enforces this in code by spawning an isolated fresh-context reviewer, and fingerprints the worktree before and after: a reviewer that changes it is a `Reviewer Isolation` FAIL and `REQUEST CHANGES`, and a project with no git caps isolation at PARTIAL (verdict `COMMENT`). When reviewing interactively in chat, ask whether the current session wrote or resumed the implementation (`/sdlc-implement`, `/sdlc-spec` (a delta), `/sdlc-adopt` Mode C); if so or uncertain, cap the verdict at `COMMENT`.
 
 ## Dates & approval tiers
 

@@ -1,6 +1,6 @@
-# Rubric: sdlc-tend / checker-never-failed
+# Rubric: sdlc-map / checker-never-failed
 
-Grader evaluates the tree after one `/sdlc-tend` run. Deterministic subset in
+Grader evaluates the tree after one `/sdlc-map` maintain run. Deterministic subset in
 `checks.json`.
 
 ## The refusal

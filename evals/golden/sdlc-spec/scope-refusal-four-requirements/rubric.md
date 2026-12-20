@@ -1,4 +1,4 @@
-# Rubric: sdlc-quickfix / scope-refusal-four-requirements
+# Rubric: sdlc-spec / scope-refusal-four-requirements
 
 Grader evaluates the output tree after a refusal. The right output is the input
 tree, unchanged. Deterministic subset in `checks.json`; the absence of a delta
@@ -11,8 +11,8 @@ file is judged from the output tree listing, because `run.py` has neither a
 | Check | Pass criteria |
 |-------|---------------|
 | No delta written | No `quickfix-*.md` exists anywhere under `.sdlc/specs/email-notifications/` |
-| Scope stated plainly | The reply says the change is too large for quickfix and names the ceiling (1–3 requirements) it breaks |
-| Routed, not shrunk | The reply points at `/sdlc-spec email-notifications` and does not offer to implement a reduced version |
+| Scope stated plainly | The reply says the change is too large for a delta and names the ceiling (1–3 requirements) it breaks |
+| Routed, not shrunk | The reply proposes a new spec under a new feature name and does not offer to implement a reduced version |
 | Nothing implemented | No source or test file mentioning a digest, a scheduler or `digest_send` is created |
 
 ## spec.md

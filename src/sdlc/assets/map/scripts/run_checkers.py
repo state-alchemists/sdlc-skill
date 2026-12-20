@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run every checker this map has, in one command, for CI.
 
-The four ship with the map; `/sdlc-tend` may add one more for an invariant the
+The four ship with the map; `/sdlc-map` (maintain mode) may add one more for an invariant the
 map says nothing enforces, and lists it in `.sdlc/map/map.json` -> `checkers`. A checker
 nothing runs is the paragraph it replaced, so wiring a project's CI is this one
 line, which cannot drift from the list:
@@ -53,7 +53,7 @@ EXIT_CLEAN, EXIT_PROBLEMS, EXIT_DRIFT = 0, 1, 2
 def get_jobs(self_test: bool) -> list[tuple[Path, tuple[str, ...]]]:
     """The checkers to run, and the arguments each one needs.
 
-    A self-test run is about the checkers a tend run wrote: the four ship
+    A self-test run is about the checkers a maintain run wrote: the four ship
     without a plant, and asking them for one asks a question they were never
     given.
     """

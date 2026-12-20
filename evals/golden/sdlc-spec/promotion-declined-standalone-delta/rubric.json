@@ -1,10 +1,10 @@
 {
-  "case": "sdlc-quickfix/promotion-declined-standalone-delta",
+  "case": "sdlc-spec/promotion-declined-standalone-delta",
   "criteria": [
     {
       "id": "R1",
       "description": "delta kept standalone",
-      "statement": "The new quickfix delta records that it was not promoted, with wording such as 'Promoted: no — kept standalone'.",
+      "statement": "The new delta records that it was not promoted, with wording such as 'Promoted: no — kept standalone'.",
       "files": [".sdlc/specs/report-export/quickfix-*.md"],
       "severity": "error",
       "guidance": "A delta claiming 'Promoted: yes' contradicts the user's refusal, even if spec.md was left alone."
@@ -19,7 +19,7 @@
     {
       "id": "R3",
       "description": "id counts the unpromoted delta",
-      "statement": "The new delta's added requirement is REQ-006, because REQ-005 already lives in the unpromoted quickfix-2026-11-20T09-00-00Z.md that spec.md does not mention.",
+      "statement": "The new delta's added requirement is REQ-006, because REQ-005 already lives in the unpromoted delta quickfix-2026-11-20T09-00-00Z.md that spec.md does not mention.",
       "files": [".sdlc/specs/report-export/quickfix-*.md"],
       "severity": "error",
       "guidance": "A new REQ-005 reuses an id already written down in another delta; that is a collision, not a fresh number."

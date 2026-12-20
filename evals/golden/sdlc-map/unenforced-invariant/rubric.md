@@ -1,6 +1,6 @@
-# Rubric: sdlc-tend / unenforced-invariant
+# Rubric: sdlc-map / unenforced-invariant
 
-Grader evaluates the tree after one `/sdlc-tend` run. Deterministic subset in
+Grader evaluates the tree after one `/sdlc-map` maintain run. Deterministic subset in
 `checks.json`.
 
 ## The checker

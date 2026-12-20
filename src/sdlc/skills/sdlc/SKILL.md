@@ -19,8 +19,8 @@ The way in for every project. Read-only: never create, edit, move or delete a fi
    When `facts.tests_run` is false, say "tests not run": status never runs the suite, so `green` is not a test result.
 4. **Fit the ask:** if the user asked for something specific, name the lane that matches it:
    - no requirement changes → edit, then `sdlc check --diff --strict`;
-   - 1–3 requirement changes on an existing spec → `/sdlc-quickfix <slug>`;
-   - a new capability → `/sdlc-spec <slug>`;
+   - 1–3 requirement changes on an existing spec, or a new capability → `/sdlc-spec <slug>` (`sdlc status --feature <slug>` says which);
+   - keeping the code map in repair → `/sdlc-map` in maintain mode;
    - changes ready for a verdict → `/sdlc-review`.
 
    If that lane and `next` disagree, say why in one line and list both, `next` first. For example, a project with no `.sdlc/` needs `/sdlc-init` before any spec can be written.

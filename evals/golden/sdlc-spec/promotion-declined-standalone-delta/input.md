@@ -1,10 +1,10 @@
-# Input: sdlc-quickfix / promotion-declined-standalone-delta
+# Input: sdlc-spec / promotion-declined-standalone-delta
 
 ## Initial state
-`report-export` is specified and implemented. One earlier quickfix delta is
+`report-export` is specified and implemented. One earlier delta is
 still **unpromoted**: it sits beside `spec.md` and carries `REQ-005`, an id
-`spec.md` does not contain. The user runs `/sdlc-quickfix report-export` for a
-second small change and, at the promote step, declines:
+`spec.md` does not contain. The user runs `/sdlc-spec report-export`; `sdlc status --feature report-export` says `applies: delta`. They ask for a
+second small change and, at the promote step, decline:
 
 > "Cap the date range: reject an export whose range starts more than 12 months
 > ago with a 400 and a clear message. And no, don't run promote — leave the

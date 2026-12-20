@@ -1,5 +1,5 @@
 {
-  "case": "sdlc-tend/unenforced-invariant",
+  "case": "sdlc-map/unenforced-invariant",
   "criteria": [
     {
       "id": "R1",

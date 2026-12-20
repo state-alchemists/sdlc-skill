@@ -1,7 +1,7 @@
 # Review Report: {{FEATURE_NAME}} ({{KEY}})
 
 ## Review Context
-{{Fresh session / in-session — which phase wrote the implementation (implement, quickfix, adopt Mode C), or "not applicable". Verdict is capped at COMMENT whenever the review ran in the session that wrote the code.}}
+{{Fresh session / in-session — which phase wrote the implementation (implement, a spec delta, adopt Mode C), or "not applicable". Verdict is capped at COMMENT whenever the review ran in the session that wrote the code.}}
 
 ## Scoped Files
 {{List of reviewed files}}
@@ -30,7 +30,7 @@
 ## Findings
 | Severity | File | Issue | If you merge this | How you would find out | Gate candidate |
 |----------|------|-------|-------------------|------------------------|----------------|
-| {{S}} | {{F}} | {{I}} | {{what fails, where}} | {{the test, the log line, the symptom}} | {{linter rule / `/sdlc-tend` checker / none}} |
+| {{S}} | {{F}} | {{I}} | {{what fails, where}} | {{the test, the log line, the symptom}} | {{linter rule / `/sdlc-map` maintain checker / none}} |
 
 ## Verdict
 - **{{Verdict}}** (APPROVE / REQUEST CHANGES / COMMENT)

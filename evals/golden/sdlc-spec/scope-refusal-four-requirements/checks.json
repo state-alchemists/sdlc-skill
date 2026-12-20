@@ -1,5 +1,5 @@
 {
-  "case": "sdlc-quickfix/scope-refusal-four-requirements",
+  "case": "sdlc-spec/scope-refusal-four-requirements",
   "checks": [
     {"id": "REF-1", "description": "the existing spec is still there after the refusal", "type": "file_exists", "target_file": ".sdlc/specs/email-notifications/spec.md", "severity": "error"},
     {"id": "REF-2", "description": "no digest requirement was folded into spec.md", "type": "absent_regex", "target_file": ".sdlc/specs/email-notifications/spec.md", "pattern": "(?i)digest|weekly|scheduler", "severity": "error"},

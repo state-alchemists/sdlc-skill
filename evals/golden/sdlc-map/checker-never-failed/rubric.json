@@ -1,5 +1,5 @@
 {
-  "case": "sdlc-tend/checker-never-failed",
+  "case": "sdlc-map/checker-never-failed",
   "criteria": [
     {
       "id": "R1",

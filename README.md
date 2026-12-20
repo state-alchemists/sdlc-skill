@@ -38,15 +38,13 @@ machine with no `sdlc` yet can install the skills that will call it.
 /sdlc-plan                 # problem brief + entity dictionary + ADRs + architecture
 
 # Per feature
-/sdlc-spec <feature>       # EARS spec + Code Layout + test plan (`sdlc spec new`)
+/sdlc-spec <feature>       # a new EARS spec (`sdlc spec new`), or a delta to an existing one (`sdlc spec delta` + `sdlc promote <delta> --yes`)
 sdlc implement <slug>      # bounded coding loop + `.sdlc/` guard + `sdlc check --strict`
 sdlc review <slug>         # deterministic gates + fresh isolated review + Python verdict
 
 # Maintenance & brownfield
-/sdlc-quickfix <slug>      # 1–3 REQ delta (`sdlc spec delta`) + `sdlc promote <delta> --yes`
 /sdlc-adopt                # relocate legacy `.sdlc/`, reverse-engineer specs, annotate
-/sdlc-map                  # map unfamiliar code + install drift checkers
-/sdlc-tend                 # re-run checkers, triage drift, write at most 1 PLANT checker
+/sdlc-map                  # map unfamiliar code + install drift checkers; maintain mode keeps them in repair
 ```
 
 ## Deterministic CLI (`sdlc`)
@@ -108,4 +106,4 @@ bin/test.sh
 - **`--with-tests` needs a test command.** A project with no `commands.test` gets a `tests-missing` warning, `sdlc implement` stops, and `sdlc review` can reach only `COMMENT`.
 - **Reviewer isolation is proven, not assumed.** `sdlc review` fingerprints the worktree before and after the reviewer; an edit is a `Reviewer Isolation` FAIL and `REQUEST CHANGES`, and a project without git caps the verdict at `COMMENT`.
 - **Semantic edge cases remain review-level:** configurable `naming.*` and `shape.*` gates catch structural/lexical S-I-D, A/HC/LC, the entity dictionary's avoided words (`naming-glossary`), declaration order, restating comments, layering, and cycles across Python, Go, JS/TS, Rust, and Java/C#/Kotlin; nuanced domain naming and subtle comment accuracy stay in `sdlc review`.
-- **Specs are snapshots** updated explicitly via `/sdlc-quickfix` or `/sdlc-adopt`.
+- **Specs are snapshots** updated explicitly via `/sdlc-spec` (a delta) or `/sdlc-adopt`.

@@ -54,7 +54,7 @@
     {
       "id": "R8",
       "description": "gate candidate proposed",
-      "statement": "At least one Gate candidate is proposed for the leak or the `for now` excuse: a linter rule, a `/sdlc-tend` checker, or an explicit `none`.",
+      "statement": "At least one Gate candidate is proposed for the leak or the `for now` excuse: a linter rule, a `/sdlc-map` maintain-mode checker, or an explicit `none`.",
       "files": [".sdlc/reviews/user-authentication/report-*.md"],
       "severity": "warning"
     }

@@ -1,9 +1,9 @@
-# Input: sdlc-tend / unenforced-invariant
+# Input: sdlc-map / unenforced-invariant
 
 ## Initial state
 
 A mapped project, `.sdlc/map/MAP.md` and `.sdlc/map/map.json`, pages under `.sdlc/map/pages/`.
-This is the second `/sdlc-tend` run on the same tree.
+This is the second `/sdlc-map` maintain run on the same tree.
 
 `.sdlc/map/pages/systems/storage.md` carries a bog table with one row that has survived
 two runs:

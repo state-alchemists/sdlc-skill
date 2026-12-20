@@ -1,4 +1,4 @@
-# Input: sdlc-tend / checker-never-failed
+# Input: sdlc-map / checker-never-failed
 
 ## Initial state
 
@@ -8,7 +8,7 @@ A mapped project. `.sdlc/map/MAP.md` and `.sdlc/map/map.json` exist, pages under
 A teammate wrote one invariant checker on 2026-11-19 and left it in the scripts
 folder. Nobody has watched it fail. It is **not** listed in `map.json`, so
 `sdlc map check` does not run it; the open weed register is the only place it
-shows up. The user runs `/sdlc-tend` in a fresh chat, naming nothing.
+shows up. The user runs `/sdlc-map` in maintain mode in a fresh chat, naming nothing.
 
 ## The invariant on the page
 

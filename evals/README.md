@@ -6,7 +6,7 @@ Anthropic's skill-authoring guidance recommends **≥3 evaluation scenarios per 
 
 ## Status
 
-**Coverage: three cases per skill, the count the guidance recommends.**
+**Coverage: three to five cases per skill; the guidance recommends at least three.**
 
 **Runner: implemented, two layers.** `run.py` grades the deterministic `checks.json` assertions in every case — enough to run in CI with no LLM. `run.py --judge` sends a case's `rubric.json` criteria and the produced output to a chat endpoint and grades the semantic half (tone, completeness, "no hallucinated stakeholders"); a criterion the judge cannot point at fails. CI never reaches the judge, and no case depends on it to catch a regression.
 
@@ -18,7 +18,7 @@ evals/
   run.py                    # rule-based runner
   judge.py                  # optional LLM judge behind --judge
   case_definition.py        # case structure, checks.json and rubric.json linting
-  golden/                   # one subdirectory per skill, three cases each
+  golden/                   # one subdirectory per skill, three to five cases each
     sdlc-init/
       personal-todo-app/            # greenfield interview into the four steering docs
       brownfield-node-service/      # tech.md from the manifest, only the gaps interviewed
@@ -35,22 +35,16 @@ evals/
       email-verification/           # canonical EARS, folded test plan, PBT, outside-code NFR
       no-problem-brief/             # no AC citations, still canonical EARS
       drop-on-rerun/                # a dropped REQ retired in place, ids stable
+      scope-refusal-four-requirements/   # `applies: delta` but too big for a delta: a new spec, nothing written
+      promotion-declined-standalone-delta/  # the delta stands alone, ids not renumbered
     sdlc-implement/
       go-layout-no-src/             # colocated Go tests, no src/ + tests/ assumption
       spec-without-test-plan/       # stop and recommend /sdlc-spec
       empty-commands-test/          # tests-missing: stop before claiming green
-    sdlc-quickfix/
-      login-error-message/          # small delta, promote by default
-      scope-refusal-four-requirements/   # too big for a quickfix, route to /sdlc-spec
-      promotion-declined-standalone-delta/  # the delta stands alone, ids not renumbered
     sdlc-review/
       login-error-message/          # a rule violation mapped to REQUEST CHANGES
       in-session-self-review/       # the author reviewing: verdict capped at COMMENT
       reviewer-edited-tree/         # Reviewer Isolation FAIL, REQUEST CHANGES
-    sdlc-tend/
-      stale-citation/               # a moved path fixed from the code, claim kept
-      unenforced-invariant/         # a bog row becomes a checker that keeps its plant
-      checker-never-failed/         # an unproven checker is not wired in
     sdlc/
       legacy-and-kiro/              # another tool's spec and the old layout: init first, nothing moved
       green-dirty-tree/             # tests not run is said; review the changes, no slug
@@ -59,6 +53,8 @@ evals/
       billing-service/              # one story page for a CLI entry point
       unopened-hop/                 # an unreadable hop stays Unverified with a Settle command
       arrival-question-first/       # the arrival question is asked before any page
+      unenforced-invariant/         # maintain mode: a bog row becomes a checker that keeps its plant
+      checker-never-failed/         # maintain mode: an unproven checker is not wired in
 ```
 
 All graded paths use the canonical layout: artifacts under `.sdlc/` (steering docs `.sdlc/docs/`, requirements `.sdlc/requirements/`, specs `.sdlc/specs/<slug>/spec.md` (test plan included as its `## Test Plan` section), rules `.sdlc/rules.md`, templates `.sdlc/templates/`; no engine copy, because the CLI is installed rather than committed), with `AGENTS.md` at the repo root.
