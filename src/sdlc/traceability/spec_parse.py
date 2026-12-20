@@ -1,7 +1,7 @@
 """Parsing a `spec.md` into IDs, texts, citations, and its test plan."""
 
 # SPEC: .sdlc/specs/validator/spec.md
-# IMPLEMENTS: VAL:REQ-010, VAL:REQ-011, VAL:REQ-020
+# IMPLEMENTS: VAL:REQ-010, VAL:REQ-011, VAL:REQ-020, VAL:REQ-026, VAL:REQ-027
 
 from __future__ import annotations
 

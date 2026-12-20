@@ -1,7 +1,7 @@
 """Collecting traceability tags, then checking their targets and their roles."""
 
 # SPEC: .sdlc/specs/validator/spec.md
-# IMPLEMENTS: VAL:REQ-006, VAL:REQ-012, VAL:REQ-014
+# IMPLEMENTS: VAL:REQ-006, VAL:REQ-012, VAL:REQ-014, VAL:REQ-029, VAL:REQ-030
 
 from __future__ import annotations
 

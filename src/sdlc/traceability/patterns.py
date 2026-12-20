@@ -1,7 +1,7 @@
 """Every regular expression and fixed vocabulary list the engine matches with."""
 
 # SPEC: .sdlc/specs/validator/spec.md
-# IMPLEMENTS: VAL:REQ-009, VAL:REQ-012, VAL:REQ-020
+# IMPLEMENTS: VAL:REQ-009, VAL:REQ-012, VAL:REQ-020, VAL:REQ-028
 
 from __future__ import annotations
 
