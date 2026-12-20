@@ -22,6 +22,7 @@ from sdlc.traceability.patterns import (
     CODE_FENCE_PATTERN,
     SKIP_MARKERS_BY_EXTENSION,
     SKIP_MARKER_ESCAPE,
+    TEST_PLAN_LIST_ID_PATTERN,
     TEST_PLAN_ROW_ID_PATTERN,
 )
 
@@ -163,15 +164,14 @@ def get_table_row_ids(text, row_pattern, first_line=1):
     return found
 
 
-def get_plan_ids(plan_text, first_line=1):
-    """Return `(first_line_by_id, repeats)` for a test plan's table rows.
-
-    `repeats` lists `(id, line, first_line)` for each row that reuses an ID.
-    """
+def get_plan_ids(plan_text, first_line=1, legacy=False):
+    """Return `(first_line_by_id, repeats)` for a plan's table rows (and, in a
+    `legacy` plan file, list items); `repeats` holds `(id, line, first_line)`."""
     first_line_by_id, repeats = {}, []
-    for test_id, line_number in get_table_row_ids(
-        plan_text, TEST_PLAN_ROW_ID_PATTERN, first_line
-    ):
+    rows = get_table_row_ids(plan_text, TEST_PLAN_ROW_ID_PATTERN, first_line)
+    if legacy:
+        rows += get_table_row_ids(plan_text, TEST_PLAN_LIST_ID_PATTERN, first_line)
+    for test_id, line_number in sorted(rows, key=lambda row: row[1]):
         if test_id in first_line_by_id:
             repeats.append((test_id, line_number, first_line_by_id[test_id]))
         else:

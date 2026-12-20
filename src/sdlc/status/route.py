@@ -205,16 +205,26 @@ def _has_code_to_trace(spec: Dict[str, Any]) -> bool:
 
 
 def _count_feature_errors(root: Path, slug: str) -> int:
-    """Run the check engine for one feature, without map checkers or external gates."""
-    report = run_checks(
-        root, only_feature=slug, with_map_checkers=False, with_external_gates=False
-    )
+    """Run the check engine for one feature, without map checkers or external gates.
+
+    A crash inside the engine counts as an error: status still answers (REQ-009)
+    and routes to fixing the feature, where `sdlc check` shows the traceback.
+    """
+    try:
+        report = run_checks(
+            root, only_feature=slug, with_map_checkers=False, with_external_gates=False
+        )
+    except Exception:  # noqa: BLE001 - status must exit 0 in every state
+        return 1
     return report.get_counts()["errors"]
 
 
 def _is_check_clean(root: Path) -> bool:
     """True when `check --strict` (no tests, no map checkers, no gates) is clean."""
-    report = run_checks(root, with_map_checkers=False, with_external_gates=False)
+    try:
+        report = run_checks(root, with_map_checkers=False, with_external_gates=False)
+    except Exception:  # noqa: BLE001 - a crashing gate is not a clean one
+        return False
     counts = report.get_counts()
     return counts["errors"] == 0 and counts["warnings"] == 0
 
