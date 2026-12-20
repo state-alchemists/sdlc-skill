@@ -2,7 +2,7 @@
 """Tests for `sdlc adopt survey` and `sdlc adopt import`, on real foreign specs."""
 
 # SPEC: .sdlc/specs/adopt-import/spec.md
-# COVERS: IMPORT:REQ-001..010, IMPORT:NFR-001, IMPORT:UT-001..012, IMPORT:UT-015..016
+# COVERS: IMPORT:REQ-001..010, IMPORT:NFR-001, IMPORT:UT-001..012, IMPORT:UT-015..017
 
 from __future__ import annotations
 
@@ -260,6 +260,15 @@ def case_a_source_that_cannot_be_imported_fails_the_run():
     assert (root / ".sdlc/specs/change-creation/spec.md").read_text() == (
         "# Feature Spec: taken\n"
     ), "the taken spec was overwritten"
+
+
+def case_spec_kit_specs_are_not_moved_as_legacy():
+    """UT-017: `specs/` beside `.specify/` is Spec Kit's; legacy import names the import."""
+    root = make_project("speckit")
+    code, out, err = run("adopt", "import", "legacy", "--root", root)
+    assert code != 0 and "sdlc adopt import speckit" in out + err, (code, out, err)
+    assert (root / "specs/001-google-drive-auth-migration/spec.md").is_file()
+    assert not (root / ".sdlc/specs").exists(), "Spec Kit specs were moved"
 
 
 def case_dry_run_and_json_report_without_writing():

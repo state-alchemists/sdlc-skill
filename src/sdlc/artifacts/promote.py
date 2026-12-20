@@ -12,13 +12,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from sdlc.plan_table import PlanTableError, add_test_rows
+
 # `- `REQ-003` (AC-001): text`, the form a spec holds and a short delta uses.
 REQ_BULLET_PATTERN = re.compile(
     r"^-\s+`(REQ-[A-Z]?\d+)`(?:\s*\((AC-\d+)\))?:\s*(.+?)\s*$"
 )
 # `- `REQ-003` — now: "text"`, the form the shipped quickfix template uses.
 DASH_ITEM_PATTERN = re.compile(
-    r"^-\s+`([A-Z0-9]+-[A-Z]?\d+)`(?:\s*\((AC-\d+)\))?\s*[—–-]+\s*"
+    r"^-\s+`(?:[A-Z][A-Z0-9_-]*:)?([A-Z0-9]+-[A-Z]?\d+)`(?:\s*\((AC-\d+)\))?\s*[—–-]+\s*"
     r"(was|now|reason|updated expectation)\s*:\s*(.*?)\s*$"
 )
 TEST_ITEM_PATTERN = re.compile(r"^-\s+`((?:UT|IT|E2E|PBT)-[A-Z]?\d+)`:?\s*(.*?)\s*$")
@@ -42,9 +44,11 @@ class DeltaChanges:
     added_tests: List[Tuple[str, str, str]] = field(default_factory=list)
     # IDs a person must edit: changed or removed tests, NFRs
     by_hand: List[str] = field(default_factory=list)
+    # requirement lines in no form promote reads; any refuses the promotion
+    unreadable: List[str] = field(default_factory=list)
 
 
-class PromoteError(ValueError):
+class PromoteError(PlanTableError):
     """A change the spec has no place for; nothing is written."""
 
 
@@ -72,7 +76,14 @@ def promote_quickfix_delta(
     if not spec_path.is_file():
         return False, "Sibling spec.md not found beside %s" % delta_path
     delta_text = delta_path.read_text(encoding="utf-8")
+    header = PROMOTED_HEADER_PATTERN.search(delta_text)
+    if header and header.group(2).strip().lower().startswith("yes"):
+        return False, "Not promoted: the delta is already promoted (`Promoted: yes`)."
     changes = parse_quickfix_delta(delta_text)
+    if changes.unreadable:
+        return False, "Not promoted: %s is not `- `REQ-NNN`: text`." % ", ".join(
+            changes.unreadable
+        )
     if not (
         changes.added
         or changes.added_exempt
@@ -86,7 +97,7 @@ def promote_quickfix_delta(
         updated_spec, summary = _apply_changes_to_spec(
             spec_path.read_text(encoding="utf-8"), changes, date_str
         )
-    except PromoteError as error:
+    except PlanTableError as error:
         return False, "Not promoted: %s; spec.md is unchanged." % error
     spec_path.write_text(updated_spec, encoding="utf-8")
     delta_path.write_text(_mark_delta_promoted(delta_text), encoding="utf-8")
@@ -138,8 +149,14 @@ def _read_item(changes, part, action, exempt, stripped) -> None:
         if removed:
             reason = removed.group(3).strip() or "retired via quickfix"
             changes.removed[removed.group(1)] = reason
+        else:
+            changes.unreadable.append(stripped.split("`")[1])
     elif dash or bullet is None:
-        changes.by_hand.append(stripped.split("`")[1] + " (%s)" % action)
+        item = stripped.split("`")[1]
+        is_requirement = item.split(":")[-1].startswith("REQ-")
+        (changes.unreadable if is_requirement else changes.by_hand).append(
+            item if is_requirement else "%s (%s)" % (item, action)
+        )
 
 
 def _read_dash_item(changes: DeltaChanges, action: str, dash) -> None:
@@ -151,21 +168,31 @@ def _read_dash_item(changes: DeltaChanges, action: str, dash) -> None:
         changes.modified[requirement] = (citation, text)
     elif action == "removed":
         changes.removed[requirement] = text or "retired via quickfix"
+    elif action == "added":
+        changes.unreadable.append(requirement)
 
 
 def _apply_changes_to_spec(
     spec_text: str, changes: DeltaChanges, date_str: str
 ) -> Tuple[str, str]:
     lines = spec_text.splitlines()
+    existing = {m.group(1) for m in map(REQ_BULLET_PATTERN.match, lines) if m}
+    added_ids = [REQ_BULLET_PATTERN.match(line).group(1) for line in changes.added]
+    added_ids += [REQ_BULLET_PATTERN.match(l).group(1) for l in changes.added_exempt]
+    if existing & set(added_ids):
+        raise PromoteError(
+            "%s already in spec.md" % ", ".join(sorted(existing & set(added_ids)))
+        )
     exempt = list(changes.added_exempt)  # emptied once placed
     seen = set()
     out_lines: List[str] = []
-    section = ""
-    for line in lines + ["## "]:
+    section, placed = "", False
+    for line in lines + ["## end of spec"]:
         stripped = line.strip()
         if stripped.startswith("## "):
             if section == "## requirements" and changes.added:
                 _insert_before_trailing_blanks(out_lines, changes.added)
+                placed = True
             if section == EXEMPT_HEADING.lower() and exempt:
                 _insert_before_trailing_blanks(out_lines, exempt)
                 exempt = []
@@ -181,10 +208,14 @@ def _apply_changes_to_spec(
             line = _get_changed_line(match, changes, date_str)
             seen.add(match.group(1))
         out_lines.append(line)
+    if changes.added and not placed:
+        raise PromoteError(
+            "spec.md has no `## Requirements` section for %s" % added_ids[0]
+        )
     missing = sorted((set(changes.modified) | set(changes.removed)) - seen)
     if missing:
         raise PromoteError("%s not in spec.md" % ", ".join(missing))
-    out_lines = _add_test_rows(out_lines[:-1], changes.added_tests)
+    out_lines = add_test_rows(out_lines[:-1], changes.added_tests)
     return "\n".join(out_lines) + "\n", _build_summary(changes)
 
 
@@ -200,57 +231,6 @@ def _get_changed_line(match, changes: DeltaChanges, date_str: str) -> str:
         reason = changes.removed[requirement]
         return "- `%s`%s: REMOVED (%s) — %s" % (requirement, cited, date_str, reason)
     return match.group(0)
-
-
-def _add_test_rows(lines: List[str], tests: List[Tuple[str, str, str]]) -> List[str]:
-    """Put each new row after the last Test Plan row of its kind, or the last row."""
-    for test_id, name, requirements in tests:
-        rows, header = _find_plan_rows(lines)
-        if any(lines[i].split("|")[1].strip() == test_id for i in rows):
-            continue
-        if not rows:
-            raise PromoteError("no Test Plan table to add %s to" % test_id)
-        kind = test_id.split("-")[0] + "-"
-        same = [i for i in rows if lines[i].split("|")[1].strip().startswith(kind)]
-        position = (same or rows)[-1] + 1
-        lines.insert(
-            position, _build_row(lines[header[position]], test_id, name, requirements)
-        )
-    return lines
-
-
-def _find_plan_rows(lines: List[str]) -> Tuple[List[int], Dict[int, int]]:
-    """Return the Test Plan row indexes, and the header index over each insert point."""
-    rows: List[int] = []
-    header: Dict[int, int] = {}
-    in_plan, current = False, -1
-    for index, line in enumerate(lines):
-        if line.startswith("## "):
-            in_plan = line.strip().lower() == "## test plan"
-            continue
-        if not in_plan or not line.startswith("|"):
-            continue
-        cells = [cell.strip() for cell in line.strip("|").split("|")]
-        if re.match(r"^(?:UT|IT|E2E|PBT)-", cells[0]):
-            rows.append(index)
-            header[index + 1] = current
-        elif cells[0].lower() == "id":
-            current = index
-    return rows, header
-
-
-def _build_row(header_line: str, test_id: str, name: str, requirements: str) -> str:
-    cells = []
-    for title in [cell.strip().lower() for cell in header_line.strip("|").split("|")]:
-        if title == "id":
-            cells.append(test_id)
-        elif title.startswith("req"):
-            cells.append(requirements)
-        elif "test" in title:
-            cells.append("`%s`" % name if name else "")
-        else:
-            cells.append("")
-    return "| %s |" % " | ".join(cells)
 
 
 def _build_summary(changes: DeltaChanges) -> str:
