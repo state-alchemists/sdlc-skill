@@ -98,7 +98,7 @@ Without `.specify/`, a plain `specs/<name>/spec.md` stays `sdlc-legacy`, as it i
 | IT-002 | REQ-006 | `case_status_next_block_resolves_slugs` | `--next` output contains no `<slug>` placeholder |
 | UT-006 | REQ-007 | `case_status_feature_next_free_id` | spec with REQ-001..003 plus a delta adding REQ-004 → next free is REQ-005 |
 | IT-003 | REQ-008 | `case_status_is_read_only` | tree fingerprint (as `workflow/isolation.py`) identical before and after |
-| IT-004 | REQ-009 | `case_status_exit_zero_everywhere` | every state fixture → exit 0 |
+| IT-004 | REQ-009 | `case_status_exit_zero_everywhere`, `case_status_survives_a_failing_check_engine` | every state fixture; a check engine that raises | exit 0; a raising engine routes to `/sdlc-implement` |
 | IT-005 | REQ-010 | `case_init_names_foreign_layouts_and_adopt` | Kiro fixture plus `docs/product.md`; `init` text and `--json --dry-run` | each layout and `/sdlc-adopt` named; JSON `foreign` lists `kiro` and `sdlc-legacy`, and `next` is `/sdlc-adopt` |
 | UT-007 | REQ-002 | `case_status_read_anchors_name_real_headings` | every `read` entry names a heading of the shipped `CONVENTIONS.md` |
 
