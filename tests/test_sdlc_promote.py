@@ -61,6 +61,18 @@ def case_a_change_promote_cannot_place_writes_nothing():
     refusals += (
         ("# Feature Spec: X\n\n## Test Plan\n", DELTA % ("no", exempt), "Requirements"),
     )
+    refusals += (
+        (
+            SPEC % ("## Requirements", ""),
+            DELTA % ("no", added + "\n- REQ-003: The system SHALL c."),
+            "REQ-003: The system",
+        ),
+        (
+            SPEC % ("## Requirements", ""),
+            "**Promoted**: no\n\n### REMOVED\n- malformed requirement\n",
+            "malformed requirement",
+        ),
+    )
     for spec_text, delta_text, reason in refusals:
         ok, message, spec_after, delta = promote(spec_text, delta_text)
         assert not ok and reason in message, (reason, message)
