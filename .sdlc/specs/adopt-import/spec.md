@@ -35,7 +35,7 @@ Someone arriving with a Kiro, Spec Kit or OpenSpec project, with this tool's own
 | `src/sdlc/adopt/openspec.py` | Reads an OpenSpec `spec.md` | `adopt/model.py` |
 | `src/sdlc/adopt/model.py` | What an importer reads, and the SHALL count | stdlib |
 | `src/sdlc/adopt/render.py` | Writes the imported content into the draft | `adopt/model.py` |
-| `src/sdlc/adopt/legacy.py` | Moves the old layout | `traceability/config.py`, `traceability/patterns.py` |
+| `src/sdlc/adopt/legacy.py` | Moves the old layout | `status/foreign.py`, `traceability/config.py`, `traceability/patterns.py` |
 | `src/sdlc/artifacts/imported_from.py` | Which source files imported specs name | stdlib |
 | `src/sdlc/status/foreign.py` | Stops listing an imported source as a foreign layout | `artifacts/imported_from.py`, `traceability/config.py` |
 | `src/sdlc/traceability/spec_key.py` | Stops reading an imported source as a spec | `artifacts/imported_from.py` |
@@ -69,3 +69,4 @@ Someone arriving with a Kiro, Spec Kit or OpenSpec project, with this tool's own
 | UT-014 | REQ-004 | `case_a_spec_kit_scenario_is_linked_to_a_requirement_or_kept_as_background` | the fixture has no test-plan row with an empty Req cell and its ten scenarios sit under Background; a source whose FR names `User Story 2` links that story's scenario to the FR |
 | UT-015 | REQ-008 | `case_documents_already_at_docs_root_are_not_legacy` | with `layout.docs_root` set to `docs`, `docs/product.md` and `docs/adr` are not legacy: `adopt import legacy` reports nothing to move and `status` names no `/sdlc-adopt` |
 | UT-016 | REQ-003 | `case_a_source_that_cannot_be_imported_fails_the_run` | two OpenSpec sources, one whose slug is taken → exit 2 with a `skipped` line naming it, the other draft written, the taken spec unchanged |
+| UT-017 | REQ-008 | `case_spec_kit_specs_are_not_moved_as_legacy` | the Spec Kit fixture, `adopt import legacy` → nothing moved, exit 2, the message names `sdlc adopt import speckit`; with a `specs/old-billing/design.md` beside it, that folder alone is legacy in `status` and is moved |

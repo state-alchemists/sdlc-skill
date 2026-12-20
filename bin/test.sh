@@ -36,6 +36,7 @@ step "SDLC CLI checks, workflow, and installed-layout tests"
 "${PYTHON}" tests/test_sdlc_status.py
 "${PYTHON}" tests/test_sdlc_fix_hints.py
 "${PYTHON}" tests/test_sdlc_workflow.py
+"${PYTHON}" tests/test_sdlc_promote.py
 "${PYTHON}" tests/test_agent_runner.py
 "${PYTHON}" tests/test_sdlc_cli.py
 "${PYTHON}" tests/test_sdlc_garden.py

@@ -29,7 +29,7 @@ Skill names are today's. The Phase 4 renames update this table only.
 | 3 | `untraced` | Source files exist and no spec exists | `sdlc-init` when `.sdlc/config.json` is absent, else `sdlc-adopt` | `legacy-layout` |
 | 4 | `scaffolded` | `.sdlc/config.json` exists, no spec exists, no source file | `sdlc-plan` when `problem-brief.md` is absent, else `sdlc-spec` | `dates--approval-tiers`, `feature-slugs-ears--ids` |
 | 5 | `drafted` | A spec has `**Status:** draft` | `sdlc-spec <slug>` | `feature-slugs-ears--ids` |
-| 6 | `approved` | A spec that is not a draft, and has a requirement that is not exempt from `IMPLEMENTS:`, has no `IMPLEMENTS:` tag for its key anywhere | `sdlc-implement <slug>` | `code-shape` |
+| 6 | `approved` | A spec that is not a draft, and has a requirement that is not exempt from `IMPLEMENTS:`, has no `IMPLEMENTS:` tag for its key anywhere | `sdlc-adopt` when untagged source files sit under its Code Layout paths, or anywhere when it declares none; else `sdlc-implement <slug>` | `code-shape` |
 | 7 | `partial` | A spec that is not a draft has tags for its key and `sdlc check --feature <slug>` reports errors | `sdlc-implement <slug>` | `code-shape` |
 | 8 | `green` | No other state matches, and `sdlc check --strict` (without `--with-tests`) is clean | `sdlc-review`, with no argument (it reviews the uncommitted changes), when `git status --porcelain` is non-empty; otherwise none | `review-independence` |
 
@@ -101,6 +101,7 @@ Without `.specify/`, a plain `specs/<name>/spec.md` stays `sdlc-legacy`, as it i
 | IT-004 | REQ-009 | `case_status_exit_zero_everywhere`, `case_status_survives_a_failing_check_engine` | every state fixture; a check engine that raises | exit 0; a raising engine routes to `/sdlc-implement` |
 | IT-005 | REQ-010 | `case_init_names_foreign_layouts_and_adopt` | Kiro fixture plus `docs/product.md`; `init` text and `--json --dry-run` | each layout and `/sdlc-adopt` named; JSON `foreign` lists `kiro` and `sdlc-legacy`, and `next` is `/sdlc-adopt` |
 | UT-007 | REQ-002 | `case_status_read_anchors_name_real_headings` | every `read` entry names a heading of the shipped `CONVENTIONS.md` |
+| UT-008 | REQ-001 | `case_approved_spec_over_untagged_code_routes_to_tagging` | an approved spec with untagged `src/shop/core.py`: no layout; layout `src/shop/`; layout `src/billing/` | `sdlc-adopt`, `sdlc-adopt`, `sdlc-implement`; the state stays `approved` |
 
 ## Not in this spec
 

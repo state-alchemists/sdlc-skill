@@ -11,6 +11,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from sdlc.checks.finding import CheckReport
 from sdlc.checks.runner import run_checks
+from sdlc.checks.shape.files import collect_project_files
 from sdlc.checks.traceability import TraceabilityContext, run_traceability_check
 from sdlc.config.loader import load_engine_config
 from sdlc.spec_status import STATUS_DRAFT
@@ -187,11 +188,43 @@ def _find_code_states(
         if slug in drafts or not _has_code_to_trace(specs[slug]):
             continue
         if specs[slug]["feature_key"] not in implemented_keys:
-            why = "Spec '%s' is approved and has no code yet." % slug
-            steps.setdefault("approved", []).append(("sdlc-implement", [slug], why))
+            untagged = _count_untagged_source(root, context, specs[slug])
+            steps.setdefault("approved", []).append(_get_approved_step(slug, untagged))
         elif _count_feature_errors(root, slug):
             why = "Spec '%s' has code, but its checks report errors." % slug
             steps.setdefault("partial", []).append(("sdlc-implement", [slug], why))
+
+
+def _get_approved_step(slug: str, untagged: int) -> Step:
+    """Tag code that already exists; implement only when there is none."""
+    if untagged:
+        why = "Spec '%s' is approved and %s it may cover carry no IMPLEMENTS: tag." % (
+            slug,
+            format_count(untagged, "source file"),
+        )
+        return ("sdlc-adopt", [], why)
+    return (
+        "sdlc-implement",
+        [slug],
+        "Spec '%s' is approved and has no code yet." % slug,
+    )
+
+
+def _count_untagged_source(
+    root: Path, context: TraceabilityContext, spec: Dict[str, Any]
+) -> int:
+    """Count untagged source files under the spec's Code Layout, or anywhere without one."""
+    tagged = {tag.relative_path for tag in context.tags if tag.kind == "IMPLEMENTS"}
+    prefixes = [path.rstrip("/") for path in spec["layout_paths"]]
+    return sum(
+        1
+        for path, role in collect_project_files(root, context)
+        if role == "source"
+        and path not in tagged
+        and (
+            not prefixes or any(path == p or path.startswith(p + "/") for p in prefixes)
+        )
+    )
 
 
 def _has_code_to_trace(spec: Dict[str, Any]) -> bool:
