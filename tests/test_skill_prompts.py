@@ -3,7 +3,9 @@
 
 # SPEC: .sdlc/specs/skill-prompts/spec.md
 # COVERS: SKILL:REQ-002, SKILL:REQ-003, SKILL:REQ-004, SKILL:REQ-005, SKILL:REQ-006, SKILL:REQ-007, SKILL:REQ-008, SKILL:REQ-009, SKILL:REQ-010, SKILL:REQ-011, SKILL:REQ-012, SKILL:REQ-013, SKILL:REQ-014, SKILL:REQ-015, SKILL:UT-001, SKILL:UT-002, SKILL:UT-003, SKILL:UT-004, SKILL:UT-005, SKILL:UT-006, SKILL:UT-007, SKILL:UT-008, SKILL:UT-009, SKILL:UT-010, SKILL:UT-011, SKILL:UT-012, SKILL:UT-013, SKILL:UT-014,
-#   SKILL:REQ-016, SKILL:REQ-017, SKILL:UT-015, SKILL:UT-016
+#   SKILL:REQ-016, SKILL:REQ-017, SKILL:UT-015, SKILL:UT-016,
+#   SKILL:REQ-018, SKILL:REQ-019, SKILL:REQ-020, SKILL:UT-017, SKILL:UT-018, SKILL:UT-019,
+#   SKILL:REQ-021, SKILL:UT-020
 
 import json
 import os
@@ -309,6 +311,13 @@ def case_only_the_router_skill_is_model_invocable():
         if "disable-model-invocation: true" not in read_text(path):
             invocable.append(skill_name)
     assert invocable == ["sdlc"], invocable
+
+
+def case_handoff_starts_from_the_status_next_step():
+    """§ Session handoff tells every skill to carry the CLI's one next step."""
+    conventions = read_text(os.path.join(ASSETS_DIRECTORY, "CONVENTIONS.md"))
+    section = conventions.split("## Session handoff", 1)[1].split("\n## ", 1)[0]
+    assert "sdlc status --next" in section, section
 
 
 def case_skills_stay_concise_and_route_to_cli():
