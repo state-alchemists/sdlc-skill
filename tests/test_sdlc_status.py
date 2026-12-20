@@ -2,11 +2,7 @@
 """Tests for `sdlc status`: state, facts, foreign layouts, next step."""
 
 # SPEC: .sdlc/specs/project-status/spec.md
-# COVERS: STATUS:REQ-001, STATUS:REQ-002, STATUS:REQ-003, STATUS:REQ-004,
-#   STATUS:REQ-005, STATUS:REQ-006, STATUS:REQ-007, STATUS:REQ-008, STATUS:REQ-009, STATUS:REQ-010,
-#   STATUS:UT-001, STATUS:UT-002, STATUS:UT-003, STATUS:UT-004, STATUS:UT-005,
-#   STATUS:UT-006, STATUS:UT-007, STATUS:IT-001, STATUS:IT-002, STATUS:IT-003,
-#   STATUS:IT-004, STATUS:IT-005
+# COVERS: STATUS:REQ-001..010, STATUS:UT-001..008, STATUS:IT-001..005
 
 from __future__ import annotations
 
@@ -425,6 +421,29 @@ def case_init_names_foreign_layouts_and_adopt():
         kinds = {item["kind"] for item in payload["foreign"]}
         assert {"kiro", "sdlc-legacy"} <= kinds, kinds
         assert payload["next"] == "/sdlc-adopt", "JSON must carry the next step too"
+
+
+def case_approved_spec_over_untagged_code_routes_to_tagging():
+    """UT-008: untagged code already there → `sdlc-adopt` to tag it, not implement."""
+    layout = "\n## Code Layout\n\n| Path | Owns |\n|------|------|\n| `%s` | x |\n"
+    cases = (
+        ("", "src/shop/core.py", "sdlc-adopt"),  # no layout, untagged source
+        (layout % "src/shop/", "src/shop/core.py", "sdlc-adopt"),
+        (layout % "src/billing/", "src/shop/core.py", "sdlc-implement"),
+    )
+    for extra, source_path, skill in cases:
+        root = make_project("approved")
+        try:
+            spec_path = Path(root) / ".sdlc/specs/demo/spec.md"
+            spec_path.write_text(
+                spec_path.read_text(encoding="utf-8") + extra, encoding="utf-8"
+            )
+            write(root, source_path, "x = 1\n")
+            payload = get_status(root)
+            assert payload["next"]["skill"] == skill, (extra, payload["next"])
+            assert payload["state"][0] == "approved", payload["state"]
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
 
 
 def case_status_survives_a_failing_check_engine():

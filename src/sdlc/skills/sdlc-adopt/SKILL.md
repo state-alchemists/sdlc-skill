@@ -12,7 +12,7 @@ Use when a project keeps specs, ADRs or docs outside `.sdlc/` (legacy layout, or
 
 ## Steps
 
-0. Run `sdlc status --json`. Missing `.sdlc/templates/` → stop and send the user to `/sdlc-init`. Nothing foreign, untraced or unspecced → stop and say why.
+0. Run `sdlc status --json`. Missing `.sdlc/templates/` → stop and send the user to `/sdlc-init`. Nothing foreign, untraced, unspecced or untagged (an approved spec whose code carries no headers) → stop and say why.
 1. Survey, read-only: `sdlc rules legacy-layout` says how to recognise legacy artifacts (by content, never by directory name; never move a project's own non-SDLC `docs/` or `ARCHITECTURE.md`). Note which of these apply, in this order:
    - **relocate:** confirmed legacy artifacts, a separate `test-plan.md`, or unkeyed tags;
    - **finish setup:** steering docs, `AGENTS.md` or `.sdlc/rules.md` still missing after relocating (with nothing to relocate, send the user to `/sdlc-init` instead);
