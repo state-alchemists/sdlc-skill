@@ -9,7 +9,11 @@ import subprocess
 from pathlib import Path
 from typing import List, Optional, Sequence
 
-from sdlc.checks.shape.files import is_matching_scope_pattern, list_untracked_files
+from sdlc.checks.shape.files import (
+    get_diff_base,
+    is_matching_scope_pattern,
+    list_untracked_files,
+)
 
 MAX_DIFF_CHARS = 12000
 
@@ -24,7 +28,7 @@ def read_review_diff(
     if not (root / ".git").exists():
         return ""
     effective_ref = diff_ref or "HEAD"
-    command = ["git", "diff", effective_ref]
+    command = ["git", "diff", get_diff_base(root, effective_ref)]
     if only_paths:
         command.append("--")
         command.extend(only_paths)

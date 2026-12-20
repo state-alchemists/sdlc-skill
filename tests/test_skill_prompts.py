@@ -290,12 +290,12 @@ def case_annotation_documents_ranges_and_an_optional_spec_line():
 
 
 def case_adopt_skill_tags_code_with_the_verb():
-    """`sdlc-adopt` tags code with `sdlc tag`, never by hand."""
+    """`sdlc-adopt` tags code with `sdlc tag`; header-mechanics covers where it refuses."""
     text = read_text(get_skill_path("sdlc-adopt"))
     step = [line for line in text.splitlines() if line.startswith("7. **Tag code")]
     assert len(step) == 1, "one step tags code"
     assert "sdlc tag <file> <KEY:ID>" in step[0], "the step names the verb"
-    assert "never by hand" in step[0], "and forbids a hand-written header"
+    assert "sdlc rules header-mechanics" in text, "and says where it refuses"
     assert "Emit `SPEC:`" not in text, "no instruction to write the header lines"
 
 

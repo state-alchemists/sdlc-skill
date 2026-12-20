@@ -11,6 +11,11 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from sdlc.artifacts.id_ranges import build_id_tokens, get_range_ids
+from sdlc.artifacts.placement.markup import (
+    TagHeaderError,
+    find_php_open,
+    find_script_open,
+)
 
 DEFAULT_WIDTH = 88
 OPENING_PATTERN = re.compile(r"^(SPEC|IMPLEMENTS|COVERS):\s*(.*)$")
@@ -23,25 +28,11 @@ ENCODING_PATTERN = re.compile(r"coding[:=]|-\*-|frozen_string_literal")
 LICENCE_PATTERN = re.compile(r"copyright|licen[sc]e|spdx", re.I)
 SQL_DIRECTIVE_PATTERN = re.compile(r"^\s*--\s*(\+goose|\+migrate|migrate:)")
 XML_PROLOG_PREFIXES = ("<?xml", "<!DOCTYPE", "<!doctype")
-XML_LIKE = {
-    ".xml",
-    ".xsl",
-    ".xslt",
-    ".svg",
-    ".plist",
-    ".html",
-    ".htm",
-    ".xaml",
-    ".xhtml",
-}
+XML_LIKE = set(".xml .xsl .xslt .svg .plist .html .htm .xaml .xhtml".split())
 SCRIPT_ANCHORED = {".vue", ".svelte", ".astro"}
 DOCSTRING_ANCHORED = {".ex", ".exs", ".clj", ".cljs", ".rkt"}
 COMMENT_STARTS = ("#", "//", "--", "/*", "*", "<!--", "-->", "{-")
 NO_COMMENT_EXTENSIONS = {".json", ".geojson", ".csv", ".tsv", ".lock", ".ipynb"}
-
-
-class TagHeaderError(ValueError):
-    """A header that cannot be written safely; the message says why."""
 
 
 @dataclass(frozen=True)
@@ -237,11 +228,11 @@ def _build_id_lines(kind: str, tokens: Sequence[str], budget: int) -> List[str]:
 def _find_anchor(lines, syntax, extension, text, texts) -> int:
     """Return the index a new header goes at, per the placement rules in ANNOTATION.md."""
     if extension == ".php":
-        return _find_line(lines, "<?php", "a <?php line") + 1
+        return find_php_open(lines) + 1
     if extension == ".astro" and lines and lines[0].strip() == "---":
         return 1  # the component script is the frontmatter fence
     if extension in SCRIPT_ANCHORED:
-        return _find_line(lines, "<script", "a <script block") + 1
+        return find_script_open(lines, extension) + 1
     if extension in DOCSTRING_ANCHORED:
         raise TagHeaderError(
             "%s needs its header after the module docstring; place it by hand "
@@ -256,13 +247,6 @@ def _find_anchor(lines, syntax, extension, text, texts) -> int:
     while index < len(lines) and _is_preamble(lines[index], extension):
         index += 1
     return index
-
-
-def _find_line(lines: List[str], marker: str, label: str) -> int:
-    for index, line in enumerate(lines):
-        if line.lstrip().startswith(marker):
-            return index
-    raise TagHeaderError("no %s to place the header after" % label)
 
 
 def _is_encoding_line(line: str) -> bool:

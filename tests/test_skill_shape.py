@@ -2,7 +2,7 @@
 """Static invariants over the shape of the skills: five parts, short, plain words."""
 
 # SPEC: .sdlc/specs/skill-prompts/spec.md
-# COVERS: SKILL:REQ-011, SKILL:REQ-031..033, SKILL:UT-010, SKILL:UT-029..031
+# COVERS: SKILL:REQ-011, SKILL:REQ-031..035, SKILL:UT-010, SKILL:UT-029..033
 
 import os
 import re
@@ -136,6 +136,67 @@ def case_skills_stay_concise_and_route_to_cli():
             skill_name,
             cmd,
         )
+
+
+def case_no_skill_names_a_flag_the_cli_lacks():
+    """UT-032: a flag a skill names is one the command named before it on that line takes."""
+    sys.path.insert(0, os.path.join(REPOSITORY_ROOT, "src"))
+    from sdlc.cli.app import create_argument_parser
+
+    parsers = dict(get_all_parsers(create_argument_parser()))
+    offenders = []
+    for skill_name, path in get_skill_paths():
+        for number, line in enumerate(read_text(path).splitlines(), 1):
+            accepted = set()
+            for span in re.findall(r"`([^`]+)`", line):
+                words = span.split()
+                if words[:1] == ["sdlc"]:
+                    accepted |= get_option_strings(parsers, words[1:])
+                elif not span.startswith("--"):
+                    continue
+                for flag in re.findall(r"(?<!\S)--[a-z][a-z-]*", span):
+                    if words[:1] != ["sdlc"] and not accepted:
+                        continue  # a flag of a script or of a command named elsewhere
+                    if flag not in accepted | {"--help"}:
+                        offenders.append("%s:%d %s" % (skill_name, number, flag))
+    assert not offenders, "a flag the command does not take: " + "; ".join(offenders)
+
+
+def get_option_strings(parsers, words):
+    """Return the options of the deepest sub-command named by `words`."""
+    name = ""
+    for word in words:
+        if (name + " " + word).strip() not in parsers:
+            break
+        name = (name + " " + word).strip()
+    return {
+        option
+        for action in parsers[name]._actions
+        for option in action.option_strings
+        if option.startswith("--")
+    }
+
+
+def case_no_skill_restates_a_rule_that_lives_elsewhere():
+    """UT-033: rules are printed by `sdlc rules` or decided by the CLI, not copied into skills."""
+    texts = {name: read_text(path) for name, path in get_skill_paths()}
+    offenders = []
+    for name, text in texts.items():
+        if re.search(r"(REQUEST CHANGES|COMMENT|APPROVE):", text):
+            offenders.append("%s lists verdict tiers (the CLI decides them)" % name)
+        if re.search(r"RULE-\d{3}", text):
+            offenders.append(
+                "%s names a RULE number (rules.md template holds them)" % name
+            )
+        for phrase in ("directory name", "one SHALL"):
+            if phrase in text:
+                offenders.append(
+                    "%s restates `%s` (sdlc rules says it)" % (name, phrase)
+                )
+    repeated = [name for name, text in texts.items() if "never by hand" in text]
+    if len(repeated) > 1:
+        offenders.append("`never by hand` is said in %s" % ", ".join(repeated))
+    assert not offenders, "; ".join(offenders)
 
 
 if __name__ == "__main__":

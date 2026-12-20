@@ -9,6 +9,12 @@ import hashlib
 import subprocess
 from pathlib import Path
 
+from sdlc.checks.shape.files import get_diff_base, list_untracked_files
+from sdlc.traceability.base import SKIPPED_DIRECTORIES
+
+# Untracked files are hashed in chunks of this size, so a large one costs no memory.
+CHUNK_BYTES = 1024 * 1024
+
 
 def check_review_isolation(root, fingerprint, judgement_checks, provenance):
     """Fail a review whose reviewer changed the worktree; PARTIAL without git."""
@@ -35,14 +41,15 @@ def check_review_isolation(root, fingerprint, judgement_checks, provenance):
 
 
 def get_worktree_fingerprint(root):
-    """Hash HEAD, the working tree status, and the full diff, or None without git."""
+    """Hash HEAD, the status, the diff and every untracked file, or None without git."""
     if not (Path(root) / ".git").exists():
         return None
     parts = []
+    base = get_diff_base(Path(root))
     for arguments in (
-        ["rev-parse", "HEAD"],
+        ["rev-parse", base],
         ["status", "--porcelain"],
-        ["diff", "HEAD"],
+        ["diff", base],
     ):
         completed = subprocess.run(
             ["git"] + arguments,
@@ -56,4 +63,25 @@ def get_worktree_fingerprint(root):
     digest = hashlib.sha256()
     for part in parts:
         digest.update(part.encode("utf-8"))
+    digest.update(_build_untracked_digest(Path(root)).encode("utf-8"))
+    return digest.hexdigest()
+
+
+def _build_untracked_digest(root: Path) -> str:
+    """Hash each untracked file's path and content, sorted; `status` alone shows only names.
+
+    Files git ignores are not listed, and files below a directory the scan skips
+    (`node_modules`, caches) are left out, so tool output cannot fail a review.
+    """
+    digest = hashlib.sha256()
+    for relative in list_untracked_files(root):
+        if SKIPPED_DIRECTORIES & set(relative.split("/")[:-1]):
+            continue
+        digest.update(b"\0" + relative.encode("utf-8") + b"\0")
+        try:
+            with open(str(root / relative), "rb") as handle:
+                for chunk in iter(lambda: handle.read(CHUNK_BYTES), b""):
+                    digest.update(chunk)
+        except OSError:
+            digest.update(b"unreadable")
     return digest.hexdigest()
