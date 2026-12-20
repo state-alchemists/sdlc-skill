@@ -18,7 +18,7 @@ of a redesign; later phases are NOT in scope. Read `AGENTS.md` and `.sdlc/rules.
 - Write the requirement change before the code, as quickfix deltas
   (template `.sdlc/templates/quickfix.md`; timestamp from `date -u +%Y-%m-%dT%H-%M-%SZ`):
   - `.sdlc/specs/validator/quickfix-<ts>.md` (key `VAL`) for bugs 1–4;
-  - `.sdlc/specs/cli-engine/quickfix-<ts>.md` (key `CLI`) for items 5–8 (split it in two
+  - `.sdlc/specs/cli-engine/quickfix-<ts>.md` (key `CLI`) for items 5–9 (split it in two
     if it needs more than 3 requirement changes).
   Before writing each delta, grep the spec for the REQ that already states the behaviour
   and MODIFY it rather than adding a duplicate (for example, `CLI:REQ-002` lists the
@@ -74,6 +74,16 @@ touch any code.
    change this repository's own `.sdlc/config.json`: existing project configs are
    project-owned and keep their value. Tests: `info` naming findings leave
    `check --strict` at exit 0; `warning` still exits 1.
+9. **Nested checkouts are scanned as part of the project.** With a git worktree at
+   `.claude/worktrees/gate-trust/` inside the repository, `sdlc check --strict` on the
+   main checkout went from 0 errors to 5 `ratchet-regression` errors and 145 warnings,
+   because it read the worktree's copy of every file. Rule: skip any directory below the
+   root that contains a `.git` entry, whether a directory (a nested repository) or a file
+   (a worktree or submodule). Several walkers exist: `traceability/tags.py`,
+   `traceability/base.py` (default excludes), `checks/shape/files.py`,
+   `checks/shape/documents.py`, `config/tooling.py`, `map/survey.py`. Put the rule in one
+   helper they all call, and add one test per walker with a nested `.git` file and one
+   with a nested `.git` directory.
 
 ## Safety
 
