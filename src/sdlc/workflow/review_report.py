@@ -1,7 +1,7 @@
 """Rendering a review report: evidence, reviewer checks, every finding, the verdict."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-009, CLI:NFR-001
+# IMPLEMENTS: CLI:REQ-009, CLI:NFR-001, FIX:REQ-009
 
 from __future__ import annotations
 
@@ -139,7 +139,7 @@ def _get_gate_rows(report: CheckReport) -> List[Tuple[str, ...]]:
             (
                 finding.severity,
                 finding.location or NO_LOCATION,
-                "`%s` — %s" % (finding.check, finding.message),
+                _format_issue(finding),
                 (
                     "`sdlc check` exits 2; the verdict is REQUEST CHANGES"
                     if finding.severity == ERROR
@@ -161,6 +161,12 @@ def _get_gate_rows(report: CheckReport) -> List[Tuple[str, ...]]:
             )
         )
     return rows
+
+
+def _format_issue(finding) -> str:
+    """The Issue cell: the check, its message, and the fix when it has one."""
+    issue = "`%s` — %s" % (finding.check, finding.message)
+    return "%s Fix: %s" % (issue, finding.fix) if finding.fix else issue
 
 
 def _format_cell(text: str) -> str:

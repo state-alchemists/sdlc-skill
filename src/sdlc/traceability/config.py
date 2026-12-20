@@ -227,6 +227,7 @@ def check_legacy_layout(root, report, config):
             "Legacy %s at %s — run /sdlc-adopt to consolidate under .sdlc/."
             % (label, legacy_path),
             legacy_path,
+            "run /sdlc-init, then /sdlc-adopt to consolidate under .sdlc/",
         )
 
 

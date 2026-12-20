@@ -119,4 +119,4 @@ def _convert_finding(finding: Tuple[str, str, str, str]) -> Any:
     from sdlc.checks.finding import Finding
 
     severity, check, message, location = finding
-    return Finding(severity=severity, check=check, message=message, location=location)
+    return Finding(severity, check, message, location, finding.fix)

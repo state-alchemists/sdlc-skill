@@ -19,7 +19,7 @@ from sdlc.checks.opinions.naming_rules import (
     is_language_idiom_exempt,
 )
 from sdlc.checks.shape import find_shape_exemption
-from sdlc.checks.shape.report import emit
+from sdlc.checks.shape.report import emit, get_allow_fix
 from sdlc.config.schema import EngineConfig, NamingConfig
 
 CAMEL_SPLIT_RE = re.compile(r"([a-z0-9])([A-Z])|([A-Z]+)([A-Z][a-z])")
@@ -88,6 +88,7 @@ def _check_file_stem(
             "Generic filename stem '%s' violates S-I-D; name the file for its responsibility."
             % stem,
             rel,
+            _get_fix(rel, "rename the file for the one thing it does, not '%s'" % stem),
         )
 
 
@@ -116,6 +117,7 @@ def _check_symbol_naming(
             "Name '%s' is on naming.denied_names; use a descriptive A/HC/LC name."
             % name,
             location,
+            _get_fix(location, "rename '%s' to action + subject" % name),
         )
         return
     _check_identifier_length(
@@ -124,14 +126,33 @@ def _check_symbol_naming(
     if cfg.forbid_contractions:
         _check_contractions(name, words, short_ok, cfg, severity, location, report)
     if cfg.enforce_language_casing:
-        casing_msg = check_identifier_casing(name, symbol.kind, language)
-        if casing_msg:
-            emit(report, severity, "naming-casing", casing_msg, location)
+        _check_casing(name, symbol, language, severity, location, report)
     if cfg.forbid_context_duplication and symbol.owner:
         _check_context_duplication(
             name, symbol.owner, words, severity, location, report
         )
     _check_verb_naming(name, words, symbol, language, cfg, severity, location, report)
+
+
+def _check_casing(
+    name: str,
+    symbol: FunctionSymbol,
+    language: str,
+    severity: str,
+    location: str,
+    report: CheckReport,
+) -> None:
+    casing_msg = check_identifier_casing(name, symbol.kind, language)
+    if casing_msg:
+        remedy = "rewrite '%s' in the casing %s asks for" % (name, language)
+        emit(
+            report,
+            severity,
+            "naming-casing",
+            casing_msg,
+            location,
+            _get_fix(location, remedy),
+        )
 
 
 def _check_identifier_length(
@@ -154,6 +175,7 @@ def _check_identifier_length(
             "Name '%s' is shorter than %d characters (S-I-D)."
             % (name, cfg.min_identifier_length),
             location,
+            _get_fix(location, "give '%s' a descriptive name" % name),
         )
     elif len(clean_name) > cfg.max_identifier_length:
         emit(
@@ -163,6 +185,7 @@ def _check_identifier_length(
             "Name '%s' exceeds %d characters (S-I-D Short)."
             % (name, cfg.max_identifier_length),
             location,
+            _get_fix(location, "shorten '%s' to the essential words" % name),
         )
 
 
@@ -193,6 +216,9 @@ def _check_verb_naming(
                 "Function '%s' uses '%s'; prefer canonical verb '%s' (one verb per meaning)."
                 % (name, synonym[0], synonym[1]),
                 location,
+                _get_fix(
+                    location, "rename '%s' to start with '%s'" % (name, synonym[1])
+                ),
             )
 
 
@@ -215,6 +241,9 @@ def _check_contractions(
             "Name '%s' uses contraction(s) %s; spell full words (S-I-D)."
             % (name, ", ".join(sorted(set(hits)))),
             location,
+            _get_fix(
+                location, "spell out %s in '%s'" % (", ".join(sorted(set(hits))), name)
+            ),
         )
 
 
@@ -235,6 +264,10 @@ def _check_context_duplication(
             "Method '%s.%s' duplicates its enclosing context '%s'."
             % (owner, name, owner),
             location,
+            _get_fix(
+                location,
+                "drop '%s' from '%s'; the class already says it" % (owner, name),
+            ),
         )
 
 
@@ -257,6 +290,7 @@ def _check_bool_naming(
         "Boolean-returning '%s' should read as a question (%s_...)."
         % (name, "/".join(cfg.bool_prefixes[:5])),
         location,
+        _get_fix(location, "rename '%s' with a prefix like is_/has_/can_" % name),
     )
 
 
@@ -285,7 +319,15 @@ def _check_action_prefix(
             "Function '%s' does not start with an A/HC/LC action verb (found '%s')."
             % (name, words[0]),
             location,
+            _get_fix(
+                location, "start '%s' with a verb like get_, create_ or check_" % name
+            ),
         )
+
+
+def _get_fix(location: str, remedy: str) -> str:
+    """Build a naming fix: the remedy, or an allow entry for the file."""
+    return get_allow_fix("naming", location.rsplit(":", 1)[0], remedy)
 
 
 def _has_word_subsequence(words: List[str], target: List[str]) -> bool:

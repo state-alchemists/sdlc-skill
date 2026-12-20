@@ -13,7 +13,7 @@ from sdlc.artifacts.symbols import ParsedFileSymbols
 from sdlc.checks.finding import CheckReport, get_finding_severity
 from sdlc.checks.naming import split_identifier_words
 from sdlc.checks.shape import find_shape_exemption
-from sdlc.checks.shape.report import emit
+from sdlc.checks.shape.report import emit, get_allow_fix
 from sdlc.config.schema import EngineConfig
 
 GLOSSARY_RELATIVE_PATH = ".sdlc/requirements/entity-dictionary.md"
@@ -130,6 +130,7 @@ def _report_name(
             "%s '%s' uses '%s'; the entity dictionary says '%s'."
             % (kind.capitalize(), label, word, canonical),
             "%s:%d" % (relative, start_line),
+            "rename '%s' to use '%s' in place of '%s'" % (label, canonical, word),
         )
         return
 

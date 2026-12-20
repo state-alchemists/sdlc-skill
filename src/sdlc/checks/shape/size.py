@@ -15,7 +15,7 @@ from sdlc.artifacts.symbols import ParsedFileSymbols
 from sdlc.checks.finding import CheckReport
 from sdlc.checks.shape.exempt import find_shape_exemption
 from sdlc.checks.shape.files import count_lines
-from sdlc.checks.shape.report import emit
+from sdlc.checks.shape.report import emit, get_allow_fix
 
 
 def check_file_sizes(
@@ -86,6 +86,7 @@ def check_file_byte_sizes(
             "File size is %d bytes (limit %d bytes); split by responsibility."
             % (actual, limit),
             relative,
+            get_allow_fix("file_size", relative, "split it by responsibility"),
         )
 
 
@@ -127,6 +128,7 @@ def check_function_sizes(
                 "Function '%s' has %d lines (limit %d); extract focused helpers."
                 % (label, length, limit),
                 location,
+                get_allow_fix("lines", relative, "extract focused helpers"),
             )
 
 
@@ -161,6 +163,7 @@ def check_requirements_per_file(
             "Source file implements %d distinct requirements (limit %d)."
             % (len(ids), limit),
             relative,
+            get_allow_fix("organization", relative, "move some into another file"),
         )
 
 
@@ -201,6 +204,7 @@ def check_spec_sizes(
             "Spec defines %d active requirements (limit %d); split by capability."
             % (len(active), limit),
             relative,
+            get_allow_fix("organization", relative, "split the spec by capability"),
         )
 
 
@@ -235,6 +239,7 @@ def _check_one_file_lines(
         check_id,
         "File has %d lines (limit %d); split by responsibility." % (line_count, limit),
         relative,
+        get_allow_fix("lines", relative, "split it by responsibility"),
     )
 
 
@@ -265,6 +270,8 @@ def _check_one_file_line_widths(
         "%d line(s) exceed %d characters (first at line %d with %d chars)."
         % (len(over), col_limit, first_line, first_len),
         "%s:%d" % (relative, first_line),
+        "wrap line %d (and the other %d) at %d characters, or run the formatter"
+        % (first_line, len(over) - 1, col_limit),
     )
 
 

@@ -1,7 +1,7 @@
 # Feature Spec: Fix hints on findings
 
 **Feature Key:** FIX
-**Status:** draft
+**Status:** approved 2026-12-20
 
 ## Why
 

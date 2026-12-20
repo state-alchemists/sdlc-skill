@@ -146,7 +146,13 @@ def report_garden_debt(root: Path, report: Any) -> None:
         return
     weeds, errors = load_weeds(root)
     for error in errors:
-        report.add_warning("garden-debt", error, WEEDS_RELATIVE_PATH)
+        report.add_warning(
+            "garden-debt",
+            error,
+            WEEDS_RELATIVE_PATH,
+            "repair .sdlc/weeds.json, or list it with `sdlc weed list` to see what "
+            "parses",
+        )
     if errors:
         return
     open_count = len([weed for weed in weeds if weed.status == OPEN])

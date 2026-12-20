@@ -54,6 +54,8 @@ def _check_paths_exist(
                 "layout-missing",
                 "Code Layout declares '%s', which does not exist." % path_str,
                 relative,
+                "create %s, or correct the path in the spec's `## Code Layout` table"
+                % path_str,
             )
 
 
@@ -81,4 +83,6 @@ def _check_tagged_files_under_layout(
                 "Tagged source file for %s sits outside declared Code Layout (%s)."
                 % (feature_key, ", ".join(declared)),
                 tag.relative_path,
+                "move %s under %s, or add its directory to the spec's `## Code Layout`"
+                % (tag.relative_path, declared[0]),
             )

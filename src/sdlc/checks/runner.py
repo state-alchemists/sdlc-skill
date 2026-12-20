@@ -34,6 +34,7 @@ from sdlc.config.tooling import (
     describe_ast_backend_advice,
     describe_lint_advice,
     describe_missing_program,
+    get_test_command_example,
     get_tooling_recommendations,
 )
 
@@ -239,7 +240,13 @@ def _resolve_diff_scope(
         return None, False
     changed_files, scope_error = resolve_changed_files(root, diff_ref)
     if scope_error is not None:
-        report.add_error("diff-scope", scope_error, "")
+        report.add_error(
+            "diff-scope",
+            scope_error,
+            "",
+            "pass a ref that exists, for example `sdlc check --diff HEAD`, or "
+            "drop --diff",
+        )
         return None, True
     return changed_files, False
 
@@ -327,6 +334,7 @@ def _run_map_checkers_if_present(root: Path, report: CheckReport) -> None:
                 gate.name,
                 "%s exited %d." % (gate.command, gate.exit_code),
                 ".sdlc/map/",
+                "run `%s` and fix what it prints" % gate.command,
             )
 
 
@@ -338,6 +346,8 @@ def _run_configured_command_gates(
             "tests-missing",
             "No commands.test configured; `--with-tests` ran no tests.",
             CONFIG_RELATIVE_PATH,
+            'set commands.test in .sdlc/config.json, for example "%s"'
+            % get_test_command_example(root),
         )
     for attr, label in (
         ("test", "tests"),
@@ -351,12 +361,23 @@ def _run_configured_command_gates(
             continue
         missing = describe_missing_program(cmd, root)
         if missing is not None:
-            report.add_error("tool-missing", missing, label)
+            report.add_error(
+                "tool-missing",
+                missing,
+                label,
+                "install the program the message names, or point commands.%s in "
+                ".sdlc/config.json at one that runs here" % attr,
+            )
             continue
         gate = run_shell_gate(root, label, cmd)
         report.add_command_gate(gate)
         if not gate.is_passing():
-            report.add_error(label, "Command '%s' exited %d." % (cmd, gate.exit_code))
+            report.add_error(
+                label,
+                "Command '%s' exited %d." % (cmd, gate.exit_code),
+                "",
+                "run `%s` and fix the failures it prints" % cmd,
+            )
 
 
 def _report_lint_advice(root: Path, commands: object, report: CheckReport) -> None:

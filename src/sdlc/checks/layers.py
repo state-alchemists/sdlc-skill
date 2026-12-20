@@ -19,7 +19,7 @@ from sdlc.checks.opinions.import_resolve import (
     resolve_internal_imports,
 )
 from sdlc.checks.shape import find_shape_exemption
-from sdlc.checks.shape.report import emit
+from sdlc.checks.shape.report import emit, get_allow_fix
 from sdlc.checks.traceability import TraceabilityContext
 from sdlc.config.schema import EngineConfig, LayerRuleConfig
 
@@ -98,6 +98,8 @@ def _report_import_cycles(
             "import-cycle",
             "Circular internal import detected: %s." % chain,
             location,
+            "break the cycle: move what %s shares into a module both can import"
+            % cycle[0],
         )
 
 
@@ -132,6 +134,9 @@ def _report_config_layer_violations(
                 "'%s' (layer %s) imports '%s' (layer %s), which is not in depends_on."
                 % (src_file, src_layer, dst_file, dst_layer),
                 src_file,
+                "remove the import of %s, or add layer %s to the depends_on of "
+                "layer %s in opinions.organization.layers"
+                % (dst_file, dst_layer, src_layer),
             )
 
 
@@ -173,6 +178,8 @@ def _report_layout_dependency_violations(
                     "'%s' (%s) imports '%s' (%s), which is not listed in Code Layout `Depends on`."
                     % (src_file, src_row, dst_file, dst_row),
                     src_file,
+                    "add `%s` to the `Depends on` cell of the `%s` row in the spec's "
+                    "`## Code Layout`, or remove the import" % (dst_row, src_row),
                 )
 
 

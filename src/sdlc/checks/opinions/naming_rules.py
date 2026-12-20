@@ -10,7 +10,7 @@ from typing import Dict, Optional, Set, Tuple
 
 from sdlc.artifacts.symbols import FunctionSymbol, NameSymbol
 from sdlc.checks.finding import CheckReport
-from sdlc.checks.shape.report import emit
+from sdlc.checks.shape.report import emit, get_allow_fix
 from sdlc.config.schema import NamingConfig
 
 LANGUAGE_IDIOM_FUNCTIONS: Dict[str, Set[str]] = {
@@ -177,20 +177,42 @@ def check_variable_names(
                 "%s '%s' is vague (S-I-D); use a descriptive domain name."
                 % (sym.kind.capitalize(), sym.name),
                 location,
+                get_allow_fix(
+                    "naming", rel, "rename '%s' for what it holds" % sym.name
+                ),
             )
             continue
         if cfg.forbid_contractions:
             hits = [w for w in words if w in denied_contractions]
-            if hits:
-                emit(
-                    report,
-                    severity,
-                    "naming-contraction",
-                    "Name '%s' uses contraction(s) %s; spell full words (S-I-D)."
-                    % (sym.name, ", ".join(sorted(set(hits)))),
-                    location,
-                )
+            _report_contractions(rel, sym, hits, severity, location, report)
         if cfg.enforce_language_casing:
-            msg = check_identifier_casing(sym.name, sym.kind, language)
-            if msg:
-                emit(report, severity, "naming-casing", msg, location)
+            _report_casing(rel, sym, language, severity, location, report)
+
+
+def _report_contractions(rel, sym, hits, severity, location, report) -> None:
+    if not hits:
+        return
+    spelled = ", ".join(sorted(set(hits)))
+    emit(
+        report,
+        severity,
+        "naming-contraction",
+        "Name '%s' uses contraction(s) %s; spell full words (S-I-D)."
+        % (sym.name, spelled),
+        location,
+        get_allow_fix("naming", rel, "spell out %s" % spelled),
+    )
+
+
+def _report_casing(rel, sym, language, severity, location, report) -> None:
+    msg = check_identifier_casing(sym.name, sym.kind, language)
+    if msg:
+        remedy = "rename '%s' to the casing for %s" % (sym.name, language)
+        emit(
+            report,
+            severity,
+            "naming-casing",
+            msg,
+            location,
+            get_allow_fix("naming", rel, remedy),
+        )

@@ -1,8 +1,9 @@
-"""Requirement coverage, AC citations, and the skipped-test warning."""
+"""Requirement and test-plan coverage, and what a draft spec is still missing."""
 
 # SPEC: .sdlc/specs/validator/spec.md
 # IMPLEMENTS: SPECSTATUS:REQ-004, SPECSTATUS:REQ-005, SPECSTATUS:REQ-006,
-#   VAL:REQ-001, VAL:REQ-002, VAL:REQ-003, VAL:REQ-024
+#   VAL:REQ-001, VAL:REQ-002, VAL:REQ-003, VAL:REQ-024, FIX:REQ-004, FIX:REQ-005,
+#   FIX:REQ-006
 
 from __future__ import annotations
 
@@ -10,51 +11,10 @@ import os
 import re
 
 from sdlc.spec_status import STATUS_DRAFT
-from sdlc.traceability.base import ROLE_TEST, Report, read_file_text
-from sdlc.traceability.files import get_skip_markers
-from sdlc.traceability.patterns import REQUIREMENT_ID_PATTERN, SKIP_MARKER_ESCAPE
+from sdlc.traceability.base import LINE_COMMENT_LEADERS_BY_EXTENSION, Report
+from sdlc.traceability.patterns import REQUIREMENT_ID_PATTERN
+from sdlc.traceability.spec_key import get_plan_row_example
 from sdlc.traceability.tags import get_misplaced_hint, is_misplaced_tag
-
-
-def check_skipped_covers(root, tags, report):
-    """skipped-cover — a COVERS: header in a file whose tests are switched off.
-
-    The gate counts a header, and a header on a skipped test is a requirement
-    that is tagged rather than tested. A WARNING, not an ERROR: a file may skip
-    one case and run nine, and skip shapes differ by framework and by scope, so
-    the finding prints what it saw and lets the reader judge. One finding per
-    file, naming the first marker and the ids that file covers.
-    """
-    covered_ids_by_path = {}
-    for tag in tags:
-        if tag.kind != "COVERS" or not tag.feature_key or tag.role != ROLE_TEST:
-            continue
-        covered_ids_by_path.setdefault(tag.relative_path, set()).add(tag.requirement_id)
-
-    for relative_path, covered_ids in sorted(covered_ids_by_path.items()):
-        file_text = read_file_text(os.path.join(root, relative_path))
-        if file_text is None:
-            continue
-        extension = os.path.splitext(relative_path)[1].lower()
-        markers = get_skip_markers(file_text, extension)
-        if not markers:
-            continue
-        line_number, marker = markers[0]
-        report.add_warning(
-            "skipped-cover",
-            "%s carries a COVERS: header and switches a test off at line %d "
-            "(%s). A requirement covered only by a skipped test is tagged, not "
-            "tested: check that another file covers %s, or run it. Mark the "
-            "line %s when the skip is deliberate and the other tests still run."
-            % (
-                relative_path,
-                line_number,
-                marker,
-                ", ".join(sorted(covered_ids)),
-                SKIP_MARKER_ESCAPE,
-            ),
-            relative_path,
-        )
 
 
 def check_requirement_coverage(
@@ -68,6 +28,7 @@ def check_requirement_coverage(
     counted_targets, misplaced_paths = _collect_counted_targets(
         tags, is_enforcing_roles
     )
+    leaders = _get_comment_leaders(tags)
     for slug, spec in specs_by_slug.items():
         location = os.path.relpath(spec_paths_by_slug[slug], root)
         # A draft's missing code is counted, not failed: its findings go to a
@@ -75,7 +36,7 @@ def check_requirement_coverage(
         is_draft = spec["status"] == STATUS_DRAFT
         spec_report = Report() if is_draft else report
         _report_requirements(
-            spec, location, counted_targets, misplaced_paths, spec_report
+            spec, location, counted_targets, misplaced_paths, spec_report, leaders
         )
         _report_plan_rows(slug, spec, spec_report)
         _report_uncovered_tests(spec["feature_key"], spec, counted_targets, spec_report)
@@ -101,21 +62,25 @@ def _collect_counted_targets(tags, is_enforcing_roles):
     return counted_targets, misplaced_paths_by_target
 
 
-def _report_requirements(spec, location, counted_targets, misplaced_paths, report):
+def _report_requirements(
+    spec, location, counted_targets, misplaced_paths, report, leaders
+):
     """Report exemptions, missing implementation/test tags, and plan rows per spec."""
     feature_key = spec["feature_key"]
     for requirement_id in sorted(spec["active_ids"]):
-        if _report_exemption(feature_key, requirement_id, spec, location, report):
+        line_location = "%s:%d" % (location, spec["active_ids"][requirement_id])
+        if _report_exemption(feature_key, requirement_id, spec, line_location, report):
             continue
         _report_missing_tags(
-            feature_key,
+            spec,
             requirement_id,
             counted_targets,
             misplaced_paths,
-            location,
+            line_location,
             report,
+            leaders,
         )
-        _report_plan_reference(requirement_id, spec, report)
+        _report_plan_reference(requirement_id, spec, report, line_location)
 
 
 def _report_exemption(feature_key, requirement_id, spec, location, report):
@@ -128,6 +93,8 @@ def _report_exemption(feature_key, requirement_id, spec, location, report):
             "heading — '## Requirements With No In-Code Verification' — "
             "or a real test that COVERS it." % (feature_key, requirement_id),
             location,
+            "move %s under `## Requirements With No In-Code Verification`, or "
+            "write a test that COVERS it" % requirement_id,
         )
     if requirement_id in spec["outside_code_nfrs"]:
         exemption = "validated outside code"
@@ -145,14 +112,10 @@ def _report_exemption(feature_key, requirement_id, spec, location, report):
 
 
 def _report_missing_tags(
-    feature_key,
-    requirement_id,
-    counted_targets,
-    misplaced_paths,
-    location,
-    report,
+    spec, requirement_id, counted_targets, misplaced_paths, location, report, leaders
 ):
     """Report each missing IMPLEMENTS/COVERS header, naming a misplaced tag."""
+    feature_key = spec["feature_key"]
     for kind, check, file_kind in (
         ("IMPLEMENTS", "trace-code", "source"),
         ("COVERS", "trace-test", "test"),
@@ -174,10 +137,55 @@ def _report_missing_tags(
                 ),
             ),
             location,
+            _get_trace_fix(kind, spec, requirement_id, leaders[kind]),
         )
 
 
-def _report_plan_reference(requirement_id, spec, report):
+def _get_trace_fix(kind, spec, requirement_id, leader):
+    """Name the exact tag line to add, and the Code Layout paths for source."""
+    key = spec["feature_key"]
+    if kind == "IMPLEMENTS":
+        paths = ", ".join(spec["layout_paths"])
+        where = " (declared in Code Layout: %s)" % paths if paths else ""
+        return "add `%s IMPLEMENTS: %s:%s` to the source file that implements it%s" % (
+            leader,
+            key,
+            requirement_id,
+            where,
+        )
+    ids = [requirement_id] + _get_plan_ids_for(spec, requirement_id)
+    tag = ", ".join("%s:%s" % (key, item) for item in ids)
+    return "add `%s COVERS: %s` to the test that checks it" % (leader, tag)
+
+
+def _get_plan_ids_for(spec, requirement_id):
+    """Return the plan row IDs whose row cites `requirement_id`, sorted."""
+    plan_lines = spec["test_plan_text"].splitlines()
+    pattern = re.compile(r"\b%s\b" % re.escape(requirement_id))
+    return sorted(
+        test_id
+        for test_id, line in spec["plan_lines"].items()
+        if pattern.search(_get_plan_line(spec, plan_lines, line))
+    )
+
+
+def _get_plan_line(spec, plan_lines, line_number):
+    """Return the text of the plan row at file line `line_number`, or ''."""
+    index = line_number - spec["plan_first_line"]
+    return plan_lines[index] if 0 <= index < len(plan_lines) else ""
+
+
+def _get_comment_leaders(tags):
+    """Return the line-comment leader of the first tagged file of each kind, else `#`."""
+    leaders = {}
+    for kind in ("IMPLEMENTS", "COVERS"):
+        paths = sorted(tag.relative_path for tag in tags if tag.kind == kind)
+        extension = os.path.splitext(paths[0])[1].lower() if paths else ""
+        leaders[kind] = (LINE_COMMENT_LEADERS_BY_EXTENSION.get(extension) or ["#"])[0]
+    return leaders
+
+
+def _report_plan_reference(requirement_id, spec, report, location):
     """Warn when a requirement is absent from its spec's test plan."""
     test_plan_text = spec["test_plan_text"]
     is_planned = re.search(r"\b%s\b" % re.escape(requirement_id), test_plan_text)
@@ -185,28 +193,45 @@ def _report_plan_reference(requirement_id, spec, report):
         report.add_warning(
             "plan-coverage",
             "%s not referenced by any row in the test plan." % requirement_id,
-            spec["test_plan_location"],
+            location,
+            "add a row `%s` under `## Test Plan`"
+            % get_plan_row_example(spec, requirement_id),
         )
 
 
 def _report_plan_rows(slug, spec, report):
     """Report test-plan rows that name a removed or undefined requirement."""
     test_plan_text = spec["test_plan_text"]
+    plan_lines = test_plan_text.splitlines()
     for referenced_id in sorted(set(REQUIREMENT_ID_PATTERN.findall(test_plan_text))):
+        pattern = re.compile(r"\b%s\b" % re.escape(referenced_id))
+        row_line = next(
+            (
+                spec["plan_first_line"] + offset
+                for offset, line in enumerate(plan_lines)
+                if pattern.search(line)
+            ),
+            spec["plan_first_line"],
+        )
+        location = "%s:%d" % (spec["test_plan_location"], row_line)
         if referenced_id in spec["removed_ids"]:
             report.add_error(
                 "plan-stale-row",
                 "The test plan references %s, which is REMOVED. "
                 "Delete the row — the requirement it planned is "
                 "retired." % referenced_id,
-                spec["test_plan_location"],
+                location,
+                "delete the plan row on line %d: %s is retired"
+                % (row_line, referenced_id),
             )
         elif referenced_id not in spec["active_ids"]:
             report.add_error(
                 "plan-unknown-row",
                 "The test plan references %s, which feature '%s' "
                 "does not define." % (referenced_id, slug),
-                spec["test_plan_location"],
+                location,
+                "change the row on line %d to cite a requirement that %s defines, or "
+                "delete it" % (row_line, slug),
             )
 
 
@@ -214,11 +239,14 @@ def _report_uncovered_tests(feature_key, spec, counted_targets, report):
     """Warn about a planned test id that no test file COVERS."""
     for test_id in sorted(spec["test_ids"]):
         if (feature_key, test_id) not in counted_targets["COVERS"]:
+            row_line = spec["plan_lines"][test_id]
             report.add_warning(
                 "plan-test-uncovered",
                 "%s is planned in the test plan but no test file "
                 "COVERS it." % test_id,
-                spec["test_plan_location"],
+                "%s:%d" % (spec["test_plan_location"], row_line),
+                "add `%s:%s` to the `COVERS:` header of the test that implements "
+                "that row" % (feature_key, test_id),
             )
 
 
@@ -262,5 +290,11 @@ def _report_draft(spec, location, tags, scratch, report):
             "%s is still a draft but %s already carries its tags. Change "
             "the spec's '**Status:**' line to approved, or drop the tags."
             % (spec["feature_key"], tagged_paths[0]),
-            location,
+            (
+                "%s:%d" % (location, spec["status_line"])
+                if spec["status_line"]
+                else location
+            ),
+            "change line %d to `**Status:** approved`, or remove the tags from %s"
+            % (spec["status_line"], tagged_paths[0]),
         )
