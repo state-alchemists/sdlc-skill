@@ -159,7 +159,9 @@ def find_imported_notes(text: str) -> List[str]:
         if line.startswith("## "):
             in_table = line.strip() == "## Imported IDs"
         elif in_table and line.lstrip().startswith("|"):
-            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            cells = [
+                cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip())[1:-1]
+            ]
             if len(cells) >= 3 and cells[0].startswith("REQ-") and cells[2]:
                 found.append("%s still carries a Note: %s" % (cells[0], cells[2]))
     return found

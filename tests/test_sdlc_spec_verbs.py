@@ -25,6 +25,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT / "tests"))
 
 from harness import run_cases
+from sdlc.artifacts.spec_verbs import find_imported_notes
 from sdlc.cli.app import main
 
 TODAY = datetime.date.today().isoformat()
@@ -219,6 +220,17 @@ def case_approve_refuses_an_imported_requirement_with_a_note():
     path.write_text(draft + table % "", encoding="utf-8")
     code, out, errors = run_spec(root, "approve", "demo")
     assert code == 0, (out, errors)
+
+
+def case_an_escaped_pipe_does_not_move_text_into_the_note():
+    """UT-008: only an unescaped `|` ends a cell of the Imported IDs table."""
+    table = (
+        "## Imported IDs\n\n| ID | Original | Note |\n|----|----------|------|\n"
+        "| REQ-001 | Requirement: A \\| B |  |\n"
+        "| REQ-002 | FR-2 | 2 SHALLs \\| split |\n"
+    )
+    found = find_imported_notes("# Spec\n\n" + table)
+    assert found == ["REQ-002 still carries a Note: 2 SHALLs \\| split"], found
 
 
 def case_approve_refuses_a_placeholder_in_a_code_layout_path():
