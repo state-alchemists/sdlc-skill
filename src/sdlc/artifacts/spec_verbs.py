@@ -125,7 +125,7 @@ def approve_spec(
         and not status["status_error"]
     ):
         return True, "already approved", payload
-    problems = problems + find_placeholders(text)
+    problems = problems + find_placeholders(text) + find_imported_notes(text)
     payload["problems"] = problems
     if problems:
         return _fail("Not approved:\n  " + "\n  ".join(problems), payload)
@@ -148,6 +148,20 @@ def find_placeholders(text: str) -> List[str]:
         names += PLACEHOLDER_PATTERN.findall(layout_lines.get(number, ""))
         if names:
             found.append("line %d holds %s" % (number, ", ".join(names)))
+    return found
+
+
+def find_imported_notes(text: str) -> List[str]:
+    """Name each `## Imported IDs` row whose Note the author has not cleared."""
+    found = []
+    in_table = False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            in_table = line.strip() == "## Imported IDs"
+        elif in_table and line.lstrip().startswith("|"):
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if len(cells) >= 3 and cells[0].startswith("REQ-") and cells[2]:
+                found.append("%s still carries a Note: %s" % (cells[0], cells[2]))
     return found
 
 
