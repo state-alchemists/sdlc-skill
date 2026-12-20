@@ -6,7 +6,8 @@
 #   SKILL:REQ-016, SKILL:REQ-017, SKILL:UT-015, SKILL:UT-016,
 #   SKILL:REQ-018, SKILL:REQ-019, SKILL:REQ-020, SKILL:UT-017, SKILL:UT-018, SKILL:UT-019,
 #   SKILL:REQ-021, SKILL:REQ-022, SKILL:UT-020,
-#   SKILL:REQ-023, SKILL:UT-021
+#   SKILL:REQ-023, SKILL:UT-021,
+#   SKILL:REQ-024, SKILL:UT-022
 
 import json
 import os
@@ -280,6 +281,14 @@ def case_spec_skill_writes_a_draft_and_approves_on_the_affirmative():
     approval = text[text.index("6. **Approve the spec:**") :]
     assert "affirmative" in approval.split("\n")[0], "approval waits for the user"
     assert "expect only" not in text and "pre-code trace errors" not in text
+
+
+def case_annotation_documents_ranges_and_an_optional_spec_line():
+    """ANNOTATION.md shows the `..` range and says the `SPEC:` line is optional."""
+    text = read_text(os.path.join(ASSETS_DIRECTORY, "ANNOTATION.md"))
+    assert re.search(r"[A-Z]+:REQ-\d+\.\.\d+", text), "no range example"
+    header = text[text.index("## Header mechanics") :].split("```")[0]
+    assert "`SPEC:" in header and "optional" in header, header
 
 
 def case_quickfix_skill_writes_its_delta_with_the_verb():

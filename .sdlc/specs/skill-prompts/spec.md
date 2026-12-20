@@ -29,6 +29,7 @@ The ten `skills/sdlc*/SKILL.md` files, and the conventions and templates they sh
 - `REQ-021` (AC-018): WHEN a skill writes its Session handoff action block, the skill SHALL include the step that `sdlc status --next` prints.
 - `REQ-022` (AC-018): The `sdlc` skill SHALL read each rules section that `sdlc status` names in `read` with `sdlc rules <anchor>`.
 - `REQ-023` (AC-010): The `sdlc-quickfix` skill SHALL write its delta with `sdlc spec delta <slug>`.
+- `REQ-024` (AC-004): The annotation reference SHALL document the `KEY:REQ-001..005` range and say that the `SPEC:` line is optional.
 
 ## Requirements With No In-Code Verification
 *These requirements are implemented in Markdown, which the validator never scans (ADR-004), so no file can carry their `IMPLEMENTS:` tag — the framework has no way yet to trace a requirement into a prompt. All but REQ-001 are still verified: `tests/test_skill_prompts.py` carries `COVERS:` for them, and the Test Plan below maps each one. REQ-001 depends on the host model following instructions and has no executable check at all.*
@@ -56,6 +57,7 @@ The ten `skills/sdlc*/SKILL.md` files, and the conventions and templates they sh
 - `REQ-021`: handoffs carry the `sdlc status --next` step — in CONVENTIONS.md; verified by UT-020.
 - `REQ-022`: the router reads rules with `sdlc rules` — in Markdown; verified by UT-017.
 - `REQ-023`: quickfix writes its delta with `sdlc spec delta` — in Markdown; verified by UT-021.
+- `REQ-024`: ANNOTATION.md documents ranges and an optional `SPEC:` line — in Markdown; verified by UT-022.
 
 ## API Surface
 
@@ -106,6 +108,7 @@ See `.sdlc/requirements/entity-dictionary.md` — the skills create every entity
 | UT-019 | REQ-020 | `case_only_the_router_skill_is_model_invocable` | every skill | only `sdlc` lacks `disable-model-invocation: true` |
 | UT-020 | REQ-021 | `case_handoff_starts_from_the_status_next_step` | `CONVENTIONS.md` | § Session handoff names `sdlc status --next` |
 | UT-021 | REQ-023 | `case_quickfix_skill_writes_its_delta_with_the_verb` | `sdlc-quickfix` | runs `sdlc spec delta <slug>`; no hand-made timestamp |
+| UT-022 | REQ-024 | `case_annotation_documents_ranges_and_an_optional_spec_line` | `ANNOTATION.md` | a `..` range example; `SPEC:` called optional |
 
 ### Integration Tests
 N/A — behaviour is graded by the golden evals in `evals/golden/`, not by CI.

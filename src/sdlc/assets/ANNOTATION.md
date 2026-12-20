@@ -137,7 +137,8 @@ Instead: tag the generator's **input** (`.proto`, `openapi.yaml`, the schema fil
 
 ## Header mechanics
 
-- A header is one or two lines: `SPEC: <path>` and then `IMPLEMENTS:` (source) or `COVERS:` (test). One blank line after, before the code.
+- A header is one or two lines: an optional `SPEC: <path>` and then `IMPLEMENTS:` (source) or `COVERS:` (test). The key in each ID already names the spec, so the `SPEC:` line may be left out; an existing one stays valid. One blank line after, before the code.
+- **A run of consecutive IDs is one range**: `IMPLEMENTS: AUTH:REQ-001..005` is `REQ-001` to `REQ-005`, inclusive. Write the prefix once, then `..` and digits only; an end below the start, or anything but digits after `..`, is a `tag-range` ERROR. Each ID of a range is checked like a listed one.
 - **Never wrap a header across lines.** The validator reads one line; a wrapped ID list silently loses its tail.
 - In a block-comment-only language, put both lines inside **one** block comment.
 - The tag must **open** its comment. `# This file does NOT IMPLEMENTS: X` is prose about the format and does not count — which is the point.
