@@ -11,9 +11,9 @@ import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-from sdlc.status.foreign import find_foreign_layouts
+from sdlc.status.foreign import find_foreign_layouts, get_sdlc_legacy_artifacts
 from sdlc.traceability.base import Report, read_file_text
-from sdlc.traceability.config import get_legacy_artifacts, load_config
+from sdlc.traceability.config import load_config
 from sdlc.traceability.patterns import (
     CORROBORATED_LEGACY_STEERING_NAMES,
     LEGACY_SCHEME_REFERENCE_PATTERN,
@@ -27,7 +27,9 @@ def move_legacy_artifacts(root: Path, dry_run: bool = False) -> Outcome:
     """Move each legacy artifact to its canonical path, or refuse and move nothing."""
     config = load_config(str(root), Report())
     moves: List[Tuple[str, str]] = []
-    for label, legacy_path, canonical_path in get_legacy_artifacts(str(root), config):
+    for label, legacy_path, canonical_path in get_sdlc_legacy_artifacts(
+        str(root), config
+    ):
         moves += _list_moves(root, label, legacy_path, canonical_path)
     taken = [target for _, target in moves if (root / target).exists()]
     payload: Dict[str, Any] = {
