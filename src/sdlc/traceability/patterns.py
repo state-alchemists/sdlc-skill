@@ -50,6 +50,13 @@ TEST_PLAN_ROW_ID_PATTERN = re.compile(
     r"^\s*\|[\s`*_]*((?:%s)%s)[\s`*_]*\|" % (_TEST_PREFIXES, _ID_SUFFIX)
 )
 
+# A separate legacy `test-plan.md` may be a list: an ID that OPENS a list item
+# (`- UT-001 ...`, `2. \`UT-002\`: ...`) plans a test there; one inside the
+# sentence is still a mention.
+TEST_PLAN_LIST_ID_PATTERN = re.compile(
+    r"^\s*(?:[-*+]|\d+[.)])\s+[`*_]*((?:%s)%s)\b" % (_TEST_PREFIXES, _ID_SUFFIX)
+)
+
 
 REQUIREMENT_ID_PATTERN = re.compile(
     r"\b((?:%s)%s)\b" % (_REQUIREMENT_PREFIXES, _ID_SUFFIX)

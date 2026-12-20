@@ -116,7 +116,9 @@ def resolve_test_plan(root, slug, spec, spec_location, report):
     )
     spec["test_plan_text"] = read_file_text(legacy_path) or ""
     spec["test_plan_location"] = location
-    plan_line_by_id, spec["repeated_plan_ids"] = get_plan_ids(spec["test_plan_text"])
+    plan_line_by_id, spec["repeated_plan_ids"] = get_plan_ids(
+        spec["test_plan_text"], legacy=True
+    )
     spec["test_ids"] = set(plan_line_by_id)
 
 

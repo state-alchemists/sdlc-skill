@@ -183,6 +183,28 @@ def case_legacy_test_plan_ids_are_valid_targets():
     ), "the legacy test plan was not reported for migration"
 
 
+def case_legacy_list_test_plan_ids_are_valid_targets():
+    """An old test-plan.md written as a list still plans its tests; prose does not."""
+    plan = (
+        "# Test plan\n\n- UT-001 \u2014 sign-up stores the user\n"
+        "2. `UT-002`: duplicate e-mail is refused\n\n"
+        "UT-009 is mentioned here only in passing.\n"
+    )
+    findings = get_findings(
+        requirements=["- `REQ-001` (AC-001): The system SHALL sign up users."],
+        test_plan_rows=None,
+        legacy_test_plan=plan,
+        source="# IMPLEMENTS: USERMGMT:REQ-001\n",
+        test="# COVERS: USERMGMT:REQ-001, USERMGMT:UT-001, USERMGMT:UT-002\n",
+    )
+    assert not has_finding(
+        findings, check="dangling-tag"
+    ), "a UT id from a list-style legacy test-plan.md did not resolve"
+    assert not has_finding(
+        findings, check="plan-test-uncovered", message="UT-009"
+    ), "an ID mentioned in prose was read as a planned test"
+
+
 def case_missing_test_plan_warns():
     """A spec with no plan anywhere is a warning, not silence."""
     findings = get_findings(
