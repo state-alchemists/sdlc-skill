@@ -1,7 +1,8 @@
 """`sdlc init`, `key`, `spec` and `promote`: scaffold and maintain spec artifacts."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-007, INITB:REQ-003, INITB:REQ-005, SPECV:REQ-007, SPECV:REQ-010
+# IMPLEMENTS: ALIAS:REQ-003, CLI:REQ-007, INITB:REQ-003, INITB:REQ-005, SPECV:REQ-007,
+#   SPECV:REQ-010
 
 from __future__ import annotations
 
@@ -41,15 +42,18 @@ def add_init_parser(sub: argparse._SubParsersAction) -> None:
         help="Do not record the shape baseline in .sdlc/ratchet.json.",
     )
     p.add_argument(
+        "--minimal",
         "--config-only",
         action="store_true",
-        help="Write only a stack-aware .sdlc/config.json without templates or docs.",
+        dest="config_only",
+        help="Write only a stack-aware .sdlc/config.json, without templates or docs "
+        "(--config-only is the older name).",
     )
     p.add_argument(
         "--preset",
         choices=VALID_PRESETS,
         default="standard",
-        help="Opinion preset used with --config-only (minimal, standard, strict).",
+        help="Opinion preset used with --minimal (minimal, standard, strict).",
     )
     p.add_argument(
         "--json", action="store_true", dest="as_json", help="Emit JSON output."
