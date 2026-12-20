@@ -78,7 +78,7 @@ LINE_COMMENT_EXTENSIONS_BY_LEADER = {
     " .dockerfile",
     "//": ".js .jsx .mjs .cjs .ts .tsx .go .rs .java .c .h .cpp .hpp .cc .hh .cs"
     " .swift .kt .kts .scala .dart .php .proto .gradle .groovy .sol .zig .m .mm"
-    " .scss .less .jsonc .json5 .v .sv .glsl .hlsl",
+    " .scss .less .jsonc .json5 .v .sv .glsl .hlsl .vue .svelte .astro",
     "--": ".sql .hs .lhs .lua .elm .adb .ads .vhd .vhdl .applescript",
     ";": ".lisp .cl .clj .cljs .cljc .el .scm .rkt .ini .asm .s",
     "%": ".tex .sty .erl .hrl .prolog",
@@ -91,7 +91,7 @@ LINE_COMMENT_EXTENSIONS_BY_LEADER = {
 BLOCK_COMMENT_EXTENSIONS_BY_PAIR = {
     ("/*", "*/"): ".js .jsx .mjs .cjs .ts .tsx .go .rs .java .c .h .cpp .hpp .cc"
     " .hh .cs .swift .kt .kts .scala .dart .php .css .scss .less .proto .sol"
-    " .groovy .gradle .m .mm .v .sv .glsl .hlsl",
+    " .groovy .gradle .m .mm .v .sv .glsl .hlsl .vue .svelte .astro",
     ("<!--", "-->"): ".html .htm .xhtml .xml .xsl .xslt .svg .vue .svelte .astro"
     " .plist .resx",
     ("=begin", "=end"): ".rb",

@@ -145,3 +145,26 @@ def case_ears_keyword_inside_quoted_copy_is_not_deprecated():
     assert not has_finding(
         findings, check="ears"
     ), "an EARS keyword inside quoted copy was read as the deprecated dialect"
+
+
+def case_apostrophes_do_not_hide_a_shall():
+    """Two possessives are not a quoted span: the SHALL between them is read."""
+    findings = get_ears_findings(
+        "WHILE a spec's status is draft, the validator SHALL report the spec's "
+        "missing tags as one finding."
+    )
+    assert not has_finding(
+        findings, check="ears"
+    ), "the text between two apostrophes was blanked as quoted copy"
+    findings = get_ears_findings(
+        "WHEN a user's order ships, the system SHALL send mail and SHALL bill "
+        "the user's card."
+    )
+    assert has_finding(
+        findings, check="ears", message="SHALL clauses"
+    ), "a compound requirement hid between two possessives"
+    findings = get_ears_findings(
+        "WHEN validation fails, the system SHALL display 'Access denied UNLESS "
+        "verified'."
+    )
+    assert not has_finding(findings, check="ears"), "single-quoted copy was read"

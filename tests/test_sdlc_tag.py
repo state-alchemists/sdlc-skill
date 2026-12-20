@@ -2,7 +2,7 @@
 """Tests for `sdlc tag <file> <ID>...`: placing and merging a traceability header."""
 
 # SPEC: .sdlc/specs/sdlc-tag/spec.md
-# COVERS: TAG:REQ-001..010, TAG:UT-001..011
+# COVERS: TAG:REQ-001..010, TAG:UT-001..012
 
 from __future__ import annotations
 
@@ -181,6 +181,36 @@ def get_ids(text, extension=".py", kind="IMPLEMENTS"):
 
     tags = parse_traceability_tags(text, extension, get_default_config())
     return sorted("%s:%s" % pair for pair in tags[kind])
+
+
+def case_a_component_file_is_tagged_inside_its_script():
+    """UT-012: `.vue`, `.svelte` and `.astro` → `//` in the script; the validator reads it."""
+    root = make_project()
+    fixtures = {
+        "src/A.vue": (
+            '<template><div/></template>\n<script setup lang="ts">\nconst a = 1\n'
+            "</script>\n",
+            '<template><div/></template>\n<script setup lang="ts">\n\n'
+            "// IMPLEMENTS: DEMO:REQ-001\n\nconst a = 1\n</script>\n",
+        ),
+        "src/B.svelte": (
+            "<script>\n  let a = 1;\n</script>\n<p>x</p>\n",
+            "<script>\n\n// IMPLEMENTS: DEMO:REQ-001\n\n  let a = 1;\n</script>\n<p>x</p>\n",
+        ),
+        "src/C.astro": (
+            "---\nconst a = 1\n---\n<p>x</p>\n",
+            "---\n\n// IMPLEMENTS: DEMO:REQ-001\n\nconst a = 1\n---\n<p>x</p>\n",
+        ),
+    }
+    for path, (before, after) in fixtures.items():
+        assert tag(root, path, before, "DEMO:REQ-001") == after, path
+        extension = Path(path).suffix
+        assert get_ids(after, extension) == ["DEMO:REQ-001"], path
+        assert get_ids("<!-- IMPLEMENTS: DEMO:REQ-002 -->\n", extension) == [
+            "DEMO:REQ-002"
+        ], "an HTML comment still counts"
+    script_astro = "<p>x</p>\n<script>\nlet a = 1\n</script>\n"
+    assert "// IMPLEMENTS" in tag(root, "src/D.astro", script_astro, "DEMO:REQ-001")
 
 
 def case_a_long_header_wraps_after_a_comma():

@@ -2,7 +2,7 @@
 """Unit tests for key claims, delta promotion, and implement/review workflows."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# COVERS: CLI:REQ-007, CLI:REQ-008, CLI:REQ-009, CLI:UT-007, CLI:UT-008, CLI:UT-009
+# COVERS: CLI:REQ-007, CLI:REQ-008, CLI:REQ-009, CLI:UT-007, CLI:UT-008, CLI:UT-009, CLI:UT-019
 
 from __future__ import annotations
 
@@ -118,6 +118,72 @@ def case_promote_reads_letter_and_number_requirement_ids():
         promoted, summary = promote_quickfix_delta(delta_file, today="2026-12-05")
         assert promoted, summary
         assert "Argon2id" in spec_file.read_text(encoding="utf-8")
+
+
+TEMPLATE_DELTA = """**Promoted**: no
+
+## Requirements Delta
+### ADDED
+- `REQ-004` (AC-001): The system SHALL lock an account after 5 failures.
+#### Requirements With No In-Code Verification
+- `REQ-005` (AC-002): The guide SHALL name the lockout period.
+
+### MODIFIED
+- `REQ-001` — was: "The system SHALL hash passwords."
+- `REQ-001` — now: "The system SHALL hash passwords with Argon2id."
+
+### REMOVED
+- `REQ-002` — reason: insecure hash retired
+
+## Test Delta
+### ADDED
+- `UT-003`: case_lockout_after_five_failures — covers AUTH:REQ-004
+- `IT-002`: case_login_flow_locks — covers AUTH:REQ-004, AUTH:REQ-001
+
+### MODIFIED
+- `UT-001` — updated expectation: Argon2id
+"""
+
+
+def case_promote_applies_the_shipped_template_form():
+    """UT-019: `— now:`/`— reason:`, exempt REQs, Test Delta rows; a gap writes nothing."""
+    with tempfile.TemporaryDirectory() as tmp:
+        spec_dir = Path(tmp) / ".sdlc" / "specs" / "auth"
+        spec_dir.mkdir(parents=True)
+        spec_file = spec_dir / "spec.md"
+        spec_text = (
+            "# Feature Spec: Auth\n\n**Feature Key:** AUTH\n\n## Requirements\n\n"
+            "- `REQ-001` (AC-001): The system SHALL hash passwords.\n"
+            "- `REQ-002` (AC-001): The system SHALL support MD5.\n\n## Test Plan\n\n"
+            "| ID | Req | Test Name | Scenario |\n|----|-----|-----------|----|\n"
+            "| UT-001 | REQ-001 | `case_hash` | x |\n| UT-002 | REQ-002 | `case_md5` | y |\n"
+            "| IT-001 | REQ-001 | `case_login` | z |\n"
+        )
+        spec_file.write_text(spec_text, encoding="utf-8")
+        delta = spec_dir / "quickfix-2026-12-20T00-00-00Z.md"
+        delta.write_text(TEMPLATE_DELTA.replace("REQ-002`", "REQ-009`"), "utf-8")
+        ok, message = promote_quickfix_delta(delta, today="2026-12-20")
+        assert not ok and "REQ-009" in message, message
+        assert spec_file.read_text(encoding="utf-8") == spec_text and delta.exists()
+        delta.write_text(TEMPLATE_DELTA, encoding="utf-8")
+        ok, message = promote_quickfix_delta(delta, today="2026-12-20")
+        assert ok and "UT-001 (modified)" in message, message
+        assert "2 added, 1 modified, 1 removed, 2 test rows" in message, message
+        lines = spec_file.read_text(encoding="utf-8").splitlines()
+        expected = [
+            "- `REQ-001` (AC-001): The system SHALL hash passwords with Argon2id.",
+            "- `REQ-002` (AC-001): REMOVED (2026-12-20) — insecure hash retired",
+            "- `REQ-004` (AC-001): The system SHALL lock an account after 5 failures.",
+            "",
+            "## Requirements With No In-Code Verification",
+            "",
+            "- `REQ-005` (AC-002): The guide SHALL name the lockout period.",
+        ]
+        start = lines.index(expected[0])
+        assert lines[start : start + len(expected)] == expected, lines
+        rows = [line for line in lines if line.startswith("| UT-") or "| IT-" in line]
+        assert rows[2] == "| UT-003 | REQ-004 | `case_lockout_after_five_failures` |  |"
+        assert rows[4].startswith("| IT-002 | REQ-004, REQ-001 |"), rows
 
 
 def case_implement_workflow_reverts_sdlc_edits_retries_and_guards_depth():
