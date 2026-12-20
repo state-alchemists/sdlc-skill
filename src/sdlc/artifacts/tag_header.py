@@ -233,15 +233,15 @@ def _build_id_lines(kind: str, tokens: Sequence[str], budget: int) -> List[str]:
 
 
 def _find_anchor(lines, syntax, extension, text, texts) -> int:
-    """Return the index a new header goes at, per ANNOTATION.md placement anchors."""
+    """Return the index a new header goes at, per the placement rules in ANNOTATION.md."""
     if extension == ".php":
         return _find_line(lines, "<?php", "a <?php line") + 1
     if extension in SCRIPT_ANCHORED:
         return _find_line(lines, "<script", "a <script block") + 1
     if extension in DOCSTRING_ANCHORED:
         raise TagHeaderError(
-            "%s needs its header after the module docstring (anchor P4); "
-            "place it by hand, see ANNOTATION.md" % extension
+            "%s needs its header after the module docstring; place it by hand "
+            "(`sdlc rules placement-anchors` says where)" % extension
         )
     index = 1 if lines and lines[0].startswith("#!") else 0
     while index < min(2, len(lines)) and _is_encoding_line(lines[index]):

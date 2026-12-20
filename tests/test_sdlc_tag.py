@@ -272,11 +272,13 @@ def case_a_file_that_cannot_carry_a_header_is_refused():
         ("thing.weird", "abc\n", "comments"),
         ("src/a.h", "int x;\n", "comments"),
         ("src/p.py", "# IMPLEMENTS: DEMO:REQ-001 and some prose\nx = 1\n", "prose"),
+        ("src/m.ex", "defmodule M do\nend\n", "module docstring"),
     )
     for path, text, reason in cases:
         write(root, path, text)
         code, out, err = run_tag(root, path, "DEMO:REQ-002")
         assert code == 2 and reason in err, (path, err)
+        assert "anchor P" not in err, "the refusal names an old anchor code: " + err
         assert read(root, path) == text
     declared = make_project('{"comments": {".h": {"line": ["//"], "block": []}}}')
     assert tag(declared, "src/a.h", "int x;\n", "DEMO:REQ-002").startswith(

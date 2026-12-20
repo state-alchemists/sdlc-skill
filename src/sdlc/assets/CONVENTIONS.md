@@ -20,14 +20,14 @@ Install it once. Every command — `init`, `validate`, `check`, `key claim`, `pr
 | Feature spec & deltas | `.sdlc/specs/<slug>/{spec,quickfix-{ts},drift-report-{ts}}.md` | `spec.md`, `quickfix.md`, `drift-report.md` |
 | Review reports | `.sdlc/reviews/<slug>/report-{ts}.md` | `review-report.md` |
 | Tooling & claims | `.sdlc/{CONVENTIONS,ANNOTATION}.md`, `config.json`, `ratchet.json`, `keys/<KEY>` | — |
-| Weeds | `.sdlc/weeds.json` | — |
+| Recorded corrections | `.sdlc/weeds.json` | — |
 | Code map | `.sdlc/map/{MAP.md,map.json,pages/,templates/,scripts/}` | `sdlc map init` |
 
 Templates in `.sdlc/templates/` are project-owned; `sdlc init` never overwrites them or `.sdlc/config.json`.
 
 ## Map pages
 
-`.sdlc/` owns **intent** (`{docs_root}/architecture.md`); a map owns **what is running** and lives under `.sdlc/map/` (`pages/`, `MAP.md`, `map.json`, `scripts/`). `sdlc map init` installs that bundle once and never overwrites; `sdlc map check` runs the four checkers and the `--self-test` pass. Where both exist, `architecture.md` wins on intent and map pages link ADRs rather than restating them. `/sdlc-map` in maintain mode may add at most one `PLANT`-tested `.sdlc/map/scripts/check_<invariant>.py` per run and list it in `.sdlc/map/map.json` → `checkers`.
+`.sdlc/` owns **intent** (`{docs_root}/architecture.md`); a map owns **what is running** and lives under `.sdlc/map/` (`pages/`, `MAP.md`, `map.json`, `scripts/`). `sdlc map init` installs that bundle once and never overwrites; `sdlc map check` runs the four checkers and the `--self-test` pass. Where both exist, `architecture.md` wins on intent and map pages link ADRs rather than restating them. `/sdlc-map` in maintain mode may add at most one `.sdlc/map/scripts/check_<invariant>.py` per run, proved by a planted violation it must catch, and list it in `.sdlc/map/map.json` → `checkers`.
 
 ## Enforcement hierarchy
 
@@ -40,23 +40,23 @@ Prefer the strongest deterministic layer; keep `.sdlc/rules.md` short so prose n
 
 `sdlc check --with-tests` runs `commands.test`, `commands.lint` and `commands.runtime_verify`; when one names a program that is not on `PATH`, the finding says which program and how to install it, and an empty `commands.test` is a `tests-missing` warning — asking for tests and running none is the one result a green gate must not hide. Separately, every whole-project `sdlc check` — with or without `--with-tests` — recommends the detected stack's linter and its install line when `commands.lint` is empty, so the gap is visible before the first test run.
 
-## Weeds
+## Recorded corrections (weeds)
 
-A weed is one correction recorded as state: the symptom, the `file:line` that showed it, and the gate that now prevents it. It is how "fix the pattern, not the instance" survives the next session.
+A recorded correction (`sdlc weed` keeps its name) is one correction kept as state: the symptom, the `file:line` that showed it, and the gate that now prevents it. It is how "fix the pattern, not the instance" survives the next session.
 
 - `sdlc weed add "<symptom>" --evidence <file:line> --gate <check>` records one; a duplicate symptom is refused and its id named.
-- `sdlc weed list [--status open\|pruned]` shows the register; `sdlc weed close <id>` marks one pruned only after its gate fails on the old pattern and the pattern is gone.
-- `sdlc check` reports `garden-debt` with the open count. A closed weed keeps its record; nothing is deleted.
-- A comment that excuses the code (`for now`, `temporary`, `workaround`, `should be fine`, `probably`, `in theory`) is a `comment-excuse` finding: fix the root cause or record a weed.
+- `sdlc weed list [--status open\|pruned]` shows the register; `sdlc weed close <id>` marks one closed (status `pruned`) only after its gate fails on the old pattern and the pattern is gone.
+- `sdlc check` reports `garden-debt` with the open count. A closed correction keeps its record; nothing is deleted.
+- A comment that excuses the code (`for now`, `temporary`, `workaround`, `should be fine`, `probably`, `in theory`) is a `comment-excuse` finding: fix the root cause or record a correction.
 
 ## Code shape
 
-What writers follow and reviewers check (numeric caps in `.sdlc/config.json` → `shape`; brownfield baselines in `.sdlc/ratchet.json`):
+What writers follow and reviewers check (numeric caps in `.sdlc/config.json` → `shape`; existing-project baselines in `.sdlc/ratchet.json`):
 
 - **Size:** keep files readable in one sitting (`shape.max_file_lines`, `shape.max_requirements_per_file`, `shape.max_document_lines`, `shape.max_spec_lines`); split by responsibility.
 - **Hierarchy & layout:** directories name responsibilities top-down. Declare the feature tree in `spec.md` → `## Code Layout`; stay within `shape.max_files_per_directory` source files; never invent a new top-level root.
 - **Public above private:** define public entry points, classes, and exported functions above `_private` helpers, and a caller above the callee it calls.
-- **Names:** follow [S-I-D](https://github.com/kettanaito/naming-cheatsheet) (Short, Intuitive, Descriptive) and A/HC/LC (`prefix? + action + high context + low context?`). Avoid contractions and duplicated context; keep language idioms (`i`, `err`, `ctx`). Use the entity dictionary's `## Vocabulary` table: a function, method, class, parameter or variable name that contains a word listed under `Not` is a `naming-glossary` finding.
+- **Names:** verb first, then the specific thing, with no abbreviations (the table below has examples). Avoid contractions and duplicated context; keep language idioms (`i`, `err`, `ctx`). Use the entity dictionary's `## Vocabulary` table: a function, method, class, parameter or variable name that contains a word listed under `Not` is a `naming-glossary` finding.
 - **Comments:** explain non-obvious constraints (*why*), never *how* or workaround excuses. Traceability tags (`SPEC:`, `IMPLEMENTS:`, `COVERS:`, `@sdlc`, `@sdlc-adr`) are one-line metadata, never prose.
 
 Each limit has a reason, so a writer can tell a real violation from a number they could tune:
@@ -130,12 +130,12 @@ Next:
 
 ## Review independence
 
-An `APPROVE` from the session that wrote the code is invalid. `sdlc review <slug>` enforces this in code by spawning an isolated fresh-context reviewer, and fingerprints the worktree before and after: a reviewer that changes it is a `Reviewer Isolation` FAIL and `REQUEST CHANGES`, and a project with no git caps isolation at PARTIAL (verdict `COMMENT`). When reviewing interactively in chat, ask whether the current session wrote or resumed the implementation (`/sdlc-implement`, `/sdlc-spec` (a delta), `/sdlc-adopt` Mode C); if so or uncertain, cap the verdict at `COMMENT`.
+An `APPROVE` from the session that wrote the code is invalid. `sdlc review <slug>` enforces this in code by spawning an isolated fresh-context reviewer, and fingerprints the worktree before and after: a reviewer that changes it is a `Reviewer Isolation` FAIL and `REQUEST CHANGES`, and a project with no git caps isolation at PARTIAL (verdict `COMMENT`). When reviewing interactively in chat, ask whether the current session wrote or resumed the implementation (`/sdlc-implement`, `/sdlc-spec` (a delta), `/sdlc-adopt` when it tags code); if so or uncertain, cap the verdict at `COMMENT`.
 
 ## Dates & approval tiers
 
 Obtain dates from `date +%Y-%m-%d` (`{{TODAY}}`) and `date -u +%Y-%m-%dT%H-%M-%SZ` (`{{TIMESTAMP}}`) — never guess.
 
-- **Tier 1 (per-item affirmative):** modifying rules, superseding ADRs, overwriting specs, moving files, adding a checker.
-- **Tier 2 (batched affirmative):** first-time document or spec generation, implementation delegation.
-- **Tier 3 (no approval):** read-only analysis, `sdlc check`, review reports.
+- **Ask per item (a yes for each):** modifying rules, superseding ADRs, overwriting specs, moving files, adding a checker.
+- **Ask once (one yes for the batch):** first-time document or spec generation, implementation delegation.
+- **No need to ask:** read-only analysis, `sdlc check`, review reports.

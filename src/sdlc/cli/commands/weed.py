@@ -15,7 +15,7 @@ from sdlc.garden.weeds import add_weed, close_weed, list_weeds
 
 
 def add_weed_parser(sub: argparse._SubParsersAction) -> None:
-    p = sub.add_parser("weed", help="Record, list, or close a garden weed.")
+    p = sub.add_parser("weed", help="Record, list, or close a recorded correction.")
     weed_sub = p.add_subparsers(dest="weed_command")
 
     add = weed_sub.add_parser(
@@ -30,7 +30,7 @@ def add_weed_parser(sub: argparse._SubParsersAction) -> None:
     )
     add.set_defaults(handler=handle_weed_add)
 
-    listing = weed_sub.add_parser("list", help="Show the weed register.")
+    listing = weed_sub.add_parser("list", help="Show the recorded corrections.")
     listing.add_argument("--status", choices=("open", "pruned"), default=None)
     listing.add_argument("--root", default=".", help="Project root directory.")
     listing.add_argument(
@@ -38,8 +38,8 @@ def add_weed_parser(sub: argparse._SubParsersAction) -> None:
     )
     listing.set_defaults(handler=handle_weed_list)
 
-    close = weed_sub.add_parser("close", help="Mark a weed pruned.")
-    close.add_argument("weed_id", help="Weed id, e.g. WEED-001.")
+    close = weed_sub.add_parser("close", help="Mark a recorded correction closed.")
+    close.add_argument("weed_id", help="Id of the recorded correction, e.g. WEED-001.")
     close.add_argument("--root", default=".", help="Project root directory.")
     close.add_argument(
         "--json", action="store_true", dest="as_json", help="Emit JSON output."

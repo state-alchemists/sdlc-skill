@@ -27,20 +27,20 @@ A header is not decoration. Put it in the wrong place and the file stops working
 
 ## Placement anchors
 
-The header goes **after** whatever the file requires to come first. General rule, for anything not listed: *if the first line of a file is required by anything to be exactly what it is, the header goes after it.*
+`sdlc tag` places the header for you; this section is for when it refuses. The header goes **after** whatever the file requires to come first. General rule, for anything not listed: *if the first line of a file is required by anything to be exactly what it is, the header goes after it.*
 
-| ID | Put the header after | Applies to |
-|----|----------------------|------------|
-| **P0** | Nothing — first line is fine | most languages |
-| **P1** | the `#!` shebang | `.py .sh .bash .zsh .rb .pl .lua`, any CLI entrypoint |
-| **P2** | the encoding / magic comment (must stay on line 1–2) | `.py` (`coding:`), `.rb` (`frozen_string_literal:`), `.pl` |
-| **P3** | the licence / copyright block | any — SPDX and licence scanners require it first |
-| **P4** | the module docstring | `.py .ex .exs .clj .rkt` — a string that is no longer the first statement stops being a docstring. The header goes after it, in comment syntax: a docstring is a string, and a header written **inside** one does not count as a tag |
-| **P5** | `<?php` — never above it | `.php` |
-| **P6** | the XML prolog / doctype, before the root element | `.xml .xsl .svg .plist .html` |
-| **P7** | inside the `<script>` block, in that block's syntax | `.vue .svelte .astro` |
-| **P8** | a first line a tool requires | `.sql` migrations (`-- +goose Up`, `-- migrate:up`), Haskell `{-# LANGUAGE #-}` pragmas |
-| **P9** | **No header. Do not tag.** | formats with no comment syntax — see below |
+| Put the header after | Applies to |
+|----------------------|------------|
+| Nothing — first line is fine | most languages |
+| the `#!` shebang | `.py .sh .bash .zsh .rb .pl .lua`, any CLI entrypoint |
+| the encoding / magic comment (must stay on line 1–2) | `.py` (`coding:`), `.rb` (`frozen_string_literal:`), `.pl` |
+| the licence / copyright block | any — SPDX and licence scanners require it first |
+| the module docstring | `.py .ex .exs .clj .rkt` — a string that is no longer the first statement stops being a docstring. The header goes after it, in comment syntax: a docstring is a string, and a header written **inside** one does not count as a tag |
+| `<?php` — never above it | `.php` |
+| the XML prolog / doctype, before the root element | `.xml .xsl .svg .plist .html` |
+| inside the `<script>` block, in that block's syntax | `.vue .svelte .astro` |
+| a first line a tool requires | `.sql` migrations (`-- +goose Up`, `-- migrate:up`), Haskell `{-# LANGUAGE #-}` pragmas |
+| **No header. Do not tag.** | formats with no comment syntax — see below |
 
 Go has one extra rule: leave a **blank line** between the header and `package`, or the header becomes the package doc comment.
 
@@ -48,31 +48,31 @@ Go has one extra rule: leave a **blank line** between the header and `package`, 
 
 ## Comment syntax by extension
 
-| Line comment | Extensions | Anchor |
+| Line comment | Extensions | Header goes |
 |---|---|---|
-| `//` | `.js .jsx .mjs .cjs .ts .tsx .go .rs .java .kt .kts .swift .c .h .cpp .hpp .cc .cs .scala .dart .zig .groovy .proto .gradle .sol .v .sv` | P0 (P1 for JS CLI entrypoints; P3 where a licence header leads) |
-| `//` | `.php` | **P5** |
-| `#` | `.py` | **P1 → P2 → P4** |
-| `#` | `.rb` | P1 → P2 |
-| `#` | `.sh .bash .zsh .fish .pl .ps1` | P1 |
-| `#` | `.yaml .yml .toml .tf .tfvars .r .jl .nim .cr .cmake .conf`, `Dockerfile`, `Makefile`/`.mk` | P0 — in a Makefile the header must sit at column 0, tabs are significant |
-| `#` | `.ex .exs` | P4 (after `@moduledoc`) |
-| `--` | `.sql` | **P8** |
-| `--` | `.lua` | P1 |
-| `--` | `.hs .lhs` | P8 (after `{-# LANGUAGE #-}`) |
-| `--` | `.elm .adb .ads .vhd` | P0 |
-| `;` | `.lisp .cl .clj .cljs .el .scm .rkt .asm .ini` | P4 for Clojure `ns` docstrings |
-| `%` | `.tex .erl .m` (MATLAB) | P0 |
-| `!` | `.f90 .f95 .f03 .f08` | P0 — fixed-form `.f`/`.for` needs `C` in column 1; prefer not to tag |
-| `'` | `.vb .vbs` | P0 |
-| `"` | `.vim` | P0 |
+| `//` | `.js .jsx .mjs .cjs .ts .tsx .go .rs .java .kt .kts .swift .c .h .cpp .hpp .cc .cs .scala .dart .zig .groovy .proto .gradle .sol .v .sv` | the top of the file (after the `#!` line for JS command-line entry points; after the licence block where one leads) |
+| `//` | `.php` | **after `<?php`** |
+| `#` | `.py` | **after the `#!` line, the encoding line and the docstring** |
+| `#` | `.rb` | after the `#!` line and the encoding line |
+| `#` | `.sh .bash .zsh .fish .pl .ps1` | after the `#!` line |
+| `#` | `.yaml .yml .toml .tf .tfvars .r .jl .nim .cr .cmake .conf`, `Dockerfile`, `Makefile`/`.mk` | the top of the file — in a Makefile the header must sit at column 0, tabs are significant |
+| `#` | `.ex .exs` | after the docstring (after `@moduledoc`) |
+| `--` | `.sql` | **after the tool's required first line** |
+| `--` | `.lua` | after the `#!` line |
+| `--` | `.hs .lhs` | after the tool's required first line (after `{-# LANGUAGE #-}`) |
+| `--` | `.elm .adb .ads .vhd` | the top of the file |
+| `;` | `.lisp .cl .clj .cljs .el .scm .rkt .asm .ini` | after the docstring (Clojure `ns`) |
+| `%` | `.tex .erl .m` (MATLAB) | the top of the file |
+| `!` | `.f90 .f95 .f03 .f08` | the top of the file — fixed-form `.f`/`.for` needs `C` in column 1; prefer not to tag |
+| `'` | `.vb .vbs` | the top of the file |
+| `"` | `.vim` | the top of the file |
 
-| Block comment only | Extensions | Anchor |
+| Block comment only | Extensions | Header goes |
 |---|---|---|
-| `/* */` | **`.css`** — `//` is a parse error here, always use `/* */` | P0 |
-| `/* */` | `.scss .less .styl` — `//` compiles away, `/* */` survives into the built stylesheet; use `/* */` for consistency across the tree | P0 |
-| `<!-- -->` | `.html .htm .xml .xsl .svg .plist .xaml` | **P6** |
-| `<!-- -->` | `.md .markdown` | P0 — but see "Documentation" below |
+| `/* */` | **`.css`** — `//` is a parse error here, always use `/* */` | the top of the file |
+| `/* */` | `.scss .less .styl` — `//` compiles away, `/* */` survives into the built stylesheet; use `/* */` for consistency across the tree | the top of the file |
+| `<!-- -->` | `.html .htm .xml .xsl .svg .plist .xaml` | **after the XML prolog** |
+| `<!-- -->` | `.md .markdown` | the top of the file — but see "Documentation" below |
 
 **Ambiguous by extension — resolve in `.sdlc/config.json`, never guess:** `.m` (MATLAB `%` vs Objective-C `//`), `.h` (C/C++ vs Objective-C), `.pl` (Perl `#` vs Prolog `%`), `.t`, `.sc`, `.res`.
 
@@ -96,10 +96,10 @@ An IaC manifest is not always configuration *for* code. In a Terraform, Kubernet
 
 | File | Leader | Where the header goes |
 |---|---|---|
-| `.tf`, `.tfvars` | `#` | **P0** — top of the file, above the first `terraform`/`resource` block |
-| `.hcl` | `#` | P0 |
-| `.yaml`, `.yml` (k8s, Ansible, CI) | `#` | P0 — above the first document. `---` may precede it |
-| `.sql` | `--` | **P8** — after any tool directive (`-- +goose Up`, `-- migrate:up`) |
+| `.tf`, `.tfvars` | `#` | **the top of the file**, above the first `terraform`/`resource` block |
+| `.hcl` | `#` | the top of the file |
+| `.yaml`, `.yml` (k8s, Ansible, CI) | `#` | the top of the file, above the first document. `---` may precede it |
+| `.sql` | `--` | **after the tool's required first line**, which is any tool directive (`-- +goose Up`, `-- migrate:up`) |
 
 A `.sql` migration file usually holds several statements behind one ID. That is correct: the header claims the file's requirement, not each statement.
 
@@ -143,7 +143,7 @@ Instead: tag the generator's **input** (`.proto`, `openapi.yaml`, the schema fil
 - **Never wrap a header across lines.** The validator reads one line; a wrapped ID list silently loses its tail.
 - In a block-comment-only language, put both lines inside **one** block comment.
 - The tag must **open** its comment. `# This file does NOT IMPLEMENTS: X` is prose about the format and does not count — which is the point.
-- A tag only counts inside a real comment, and only from the right kind of file: `IMPLEMENTS:` from source, `COVERS:` from a test. See `.sdlc/CONVENTIONS.md` § File roles.
+- A tag only counts inside a real comment, and only from the right kind of file: `IMPLEMENTS:` from source, `COVERS:` from a test. See `sdlc rules file-roles--exemptions`.
 - **Idempotent**: if a header already exists, edit it in place. Never add a second.
 
 ```python
