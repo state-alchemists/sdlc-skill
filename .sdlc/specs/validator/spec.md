@@ -36,6 +36,15 @@
 - `REQ-028` (AC-004): The validator SHALL read every ID of the shape prefix, hyphen, optional capital letter and digits (`REQ-001`, `E2E-A001`) in a tag and in a test-plan row.
 - `REQ-029` (AC-004): WHEN a tag line ends in a comma, the validator SHALL read the IDs on each directly following comment line.
 - `REQ-030` (AC-004): IF a tag line ends in a comma and the next line is not a comment holding only IDs and commas, THEN the validator SHALL report a `tag-continuation` ERROR.
+- `REQ-031` (AC-004): The validator SHALL read `KEY:REQ-001..005` in an `IMPLEMENTS:` or `COVERS:` tag as every ID from the first to the last, inclusive.
+- `REQ-032` (AC-004): IF a tag range ends below its start, ends in anything but digits, or spans more than 1000 IDs, THEN the validator SHALL report a `tag-range` ERROR at the tag's file and line.
+- `REQ-033` (AC-004): The validator SHALL apply the dangling-tag and coverage checks to each ID of a range as to a listed ID.
+- `REQ-034` (AC-004): The validator SHALL trace a file that carries `IMPLEMENTS:` or `COVERS:` and no `SPEC:` line exactly as it traces one that carries the line.
+
+## Requirements With No In-Code Verification
+*No source file implements this requirement: the engine never reads the `SPEC:` line, so nothing carries an `IMPLEMENTS:` tag for it. It is verified by UT-033.*
+
+- `REQ-034`: tracing ignores the `SPEC:` line — nothing reads it; verified by UT-033.
 
 ## Non-Functional Requirements
 
@@ -102,6 +111,10 @@ See `.sdlc/requirements/entity-dictionary.md` — Feature (slug, feature_key), R
 | UT-027 | REQ-028 | `case_letter_and_number_tag_id_is_read`, `case_letter_and_number_test_plan_id_is_checked` | `E2E-A001` in a tag and in a plan row | the tag counts; an uncovered row warns |
 | UT-028 | REQ-029 | `case_wrapped_tag_counts_every_id` | `# COVERS: X:REQ-001,` then `#   X:UT-001` | both IDs covered |
 | UT-029 | REQ-030 | `case_unreadable_continuation_is_an_error` | a comma-ended tag followed by prose | `tag-continuation` ERROR at the second line |
+| UT-030 | REQ-031 | `case_a_range_stands_for_every_id_it_spans`, `case_a_range_may_wrap_like_a_list` | `X:REQ-001..003` in `IMPLEMENTS:`/`COVERS:`, also across a wrapped line | the three IDs count; no finding |
+| UT-031 | REQ-032 | `case_a_bad_range_is_a_tag_range_error_at_its_line` | `REQ-003..001`, `REQ-001..UT-003`, `REQ-001..`, `REQ-001..5000` | one `tag-range` ERROR at the tag line, whose fix shows the grammar |
+| UT-032 | REQ-033 | `case_every_id_in_a_range_is_checked` | a range over an undefined ID and a gap in coverage | `dangling-tag` per undefined ID; `trace-code` for the uncovered one |
+| UT-033 | REQ-034 | `case_a_file_without_a_spec_line_traces_like_one_with_it` | the same tags with and without a `SPEC:` line | identical findings |
 
 ### Integration Tests
 N/A — the validator is a single file; every case above runs it end to end over a temporary project tree.

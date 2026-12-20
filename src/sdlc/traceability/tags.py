@@ -1,7 +1,7 @@
 """Collecting traceability tags, then checking their targets and their roles."""
 
 # SPEC: .sdlc/specs/validator/spec.md
-# IMPLEMENTS: VAL:REQ-006, VAL:REQ-012, VAL:REQ-014, VAL:REQ-029, VAL:REQ-030
+# IMPLEMENTS: VAL:REQ-006, VAL:REQ-012, VAL:REQ-014, VAL:REQ-029..033
 
 from __future__ import annotations
 
@@ -23,6 +23,8 @@ from sdlc.traceability.files import (
     is_matching_any_glob,
 )
 from sdlc.traceability.patterns import ANCHORED_TAG_PATTERNS_BY_KIND, TAG_TOKEN_PATTERN
+
+MAXIMUM_RANGE_SIZE = 1000
 
 
 def collect_traceability_tags(root, config, report, excluded_patterns=()):
@@ -97,7 +99,9 @@ def parse_traceability_tags(
             _report_unread_continuation(open_tag, report, relative_path)
             open_tag = None
         if kind:
-            _add_tokens(tags_by_kind[kind], tag_text)
+            _add_tokens(
+                tags_by_kind[kind], tag_text, (report, relative_path, line_number)
+            )
             open_tag = (kind, line_number) if _has_trailing_comma(tag_text) else None
     if open_tag:
         _report_unread_continuation(open_tag, report, relative_path)
@@ -215,7 +219,7 @@ def _read_continuation(open_tag, line_number, body, tags_by_kind, report, path):
     if not TAG_TOKEN_PATTERN.search(body) or leftover:
         _report_unread_continuation(open_tag, report, path, line_number)
         return None
-    _add_tokens(tags_by_kind[open_tag[0]], body)
+    _add_tokens(tags_by_kind[open_tag[0]], body, (report, path, line_number))
     return (open_tag[0], line_number) if _has_trailing_comma(body) else None
 
 
@@ -260,10 +264,35 @@ def _get_tag_opening(body):
     return None, ""
 
 
-def _add_tokens(tags, text):
-    """Append the `(key, id)` of every ID token in `text` to `tags`."""
+def _add_tokens(tags, text, where):
+    """Append the `(key, id)` of every ID in `text` to `tags`, expanding ranges."""
     for token in TAG_TOKEN_PATTERN.finditer(text):
-        tags.append((token.group(1), token.group(2)))
+        key, first, last = token.groups()
+        ids = [first] if last is None else _get_range_ids(first, last, where)
+        tags.extend((key, requirement_id) for requirement_id in ids)
+
+
+def _get_range_ids(first, last, where):
+    """Return the IDs `REQ-001..005` stands for; a bad range reports and keeps `first`."""
+    prefix, _, number = first.partition("-")
+    digits = number.lstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+    letter = number[: len(number) - len(digits)]
+    if last.isdigit() and 0 <= int(last) - int(digits) < MAXIMUM_RANGE_SIZE:
+        return [
+            "%s-%s%0*d" % (prefix, letter, len(digits), n)
+            for n in range(int(digits), int(last) + 1)
+        ]
+    report, path, line_number = where
+    if report is not None:
+        report.add_error(
+            "tag-range",
+            "%s..%s is not a range: the end must be digits, not below the start, "
+            "within %d IDs." % (first, last, MAXIMUM_RANGE_SIZE),
+            "%s:%d" % (path, line_number),
+            "write the range as `KEY:REQ-001..005`: same prefix, only digits after "
+            "`..`, the end not below the start",
+        )
+    return [first]
 
 
 def _has_trailing_comma(text):

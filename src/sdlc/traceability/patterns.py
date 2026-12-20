@@ -1,7 +1,7 @@
 """Every regular expression and fixed vocabulary list the engine matches with."""
 
 # SPEC: .sdlc/specs/validator/spec.md
-# IMPLEMENTS: VAL:REQ-009, VAL:REQ-012, VAL:REQ-020, VAL:REQ-028
+# IMPLEMENTS: VAL:REQ-009, VAL:REQ-012, VAL:REQ-020, VAL:REQ-028, VAL:REQ-031
 
 from __future__ import annotations
 
@@ -30,9 +30,10 @@ _REQUIREMENT_PREFIXES = "REQ|NFR"
 _TEST_PREFIXES = "UT|IT|E2E|PBT"
 
 
-# An ID token, optionally key-prefixed: KEY:REQ-001 or REQ-001.
+# An ID token, optionally key-prefixed: KEY:REQ-001 or REQ-001, optionally a
+# range KEY:REQ-001..005 whose end is captured as written, so a bad one reports.
 TAG_TOKEN_PATTERN = re.compile(
-    r"\b(?:([A-Z][A-Z0-9_-]*):)?((?:%s|%s)%s)\b"
+    r"\b(?:([A-Z][A-Z0-9_-]*):)?((?:%s|%s)%s)(?:\.\.([\w-]*)|\b)"
     % (_REQUIREMENT_PREFIXES, _TEST_PREFIXES, _ID_SUFFIX)
 )
 
