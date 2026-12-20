@@ -266,6 +266,24 @@ def case_init_never_overwrites_project_owned_files():
     assert "| `config.json` | **Never overwrite.**" in text
 
 
+def case_spec_skill_writes_a_draft_and_approves_on_the_affirmative():
+    """`sdlc-spec` writes `**Status:** draft`, flips it only on the user's yes."""
+    text = read_text(get_skill_path("sdlc-spec"))
+    assert "`**Status:** draft`" in text, "new specs are written as drafts"
+    assert "`**Status:** approved <today>`" in text, "approval writes the date"
+    approval = text[text.index("6. **Approve the spec:**") :]
+    assert "affirmative" in approval.split("\n")[0], "approval waits for the user"
+    assert "expect only" not in text and "pre-code trace errors" not in text
+
+
+def case_implement_skill_stops_on_a_draft_spec():
+    """`sdlc-implement` stops on a draft spec and points to `/sdlc-spec`."""
+    text = read_text(get_skill_path("sdlc-implement"))
+    first_paragraph = text.split("\n\n")[1]
+    assert "`draft`" in first_paragraph, first_paragraph
+    assert "Stop and recommend `/sdlc-spec <slug>`" in first_paragraph
+
+
 def case_skills_stay_concise_and_route_to_cli():
     """Thin v2 skills stay <= 120 lines and route build-lane mechanics to `sdlc`."""
     for skill_name, path in get_skill_paths():

@@ -219,6 +219,7 @@ class Report:
 
     def __init__(self):
         self.findings = []
+        self.specs = []
 
     def add_error(self, check, message, location=""):
         self.findings.append((ERROR, check, message, location))
@@ -232,11 +233,7 @@ class Report:
     def count_by_severity(self):
         """Return (error_count, warning_count, info_count)."""
         severities = [finding[0] for finding in self.findings]
-        return (
-            severities.count(ERROR),
-            severities.count(WARNING),
-            severities.count(INFO),
-        )
+        return tuple(severities.count(s) for s in (ERROR, WARNING, INFO))
 
 
 def emit_text_report(report, verbose=False):
@@ -277,6 +274,7 @@ def emit_json_report(report):
                     "warnings": warning_count,
                     "info": info_count,
                 },
+                "specs": report.specs,
                 "findings": [
                     {
                         "severity": severity,

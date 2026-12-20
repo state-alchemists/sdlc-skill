@@ -1,13 +1,14 @@
 """Parsing a `spec.md` into IDs, texts, citations, and its test plan."""
 
 # SPEC: .sdlc/specs/validator/spec.md
-# IMPLEMENTS: VAL:REQ-010, VAL:REQ-011, VAL:REQ-020, VAL:REQ-026, VAL:REQ-027
+# IMPLEMENTS: SPECSTATUS:REQ-001, VAL:REQ-010, VAL:REQ-011, VAL:REQ-020, VAL:REQ-026, VAL:REQ-027
 
 from __future__ import annotations
 
 import os
 import re
 
+from sdlc.spec_status import read_spec_status
 from sdlc.traceability.base import read_file_text
 from sdlc.traceability.config import get_default_config
 from sdlc.traceability.files import (
@@ -70,6 +71,7 @@ def parse_spec(text, config=None):
         "test_ids": set(plan_line_by_id),
         "repeated_plan_ids": repeated_plan_ids,
         "unclosed_fence_line": unclosed_fence_line,
+        **read_spec_status(text),
     }
 
 

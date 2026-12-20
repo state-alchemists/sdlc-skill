@@ -1,6 +1,7 @@
 # Feature Spec: {{FEATURE_NAME}}
 
 **Feature Key:** {{KEY}}
+**Status:** draft
 
 ## Requirements
 *Cite `AC-*` from the problem brief (omit only when no brief exists). Uppercase canonical EARS, one SHALL per requirement. Retire in place: ``- `REQ-NNN` (AC-NNN): REMOVED ({{TODAY}}) — reason``.*

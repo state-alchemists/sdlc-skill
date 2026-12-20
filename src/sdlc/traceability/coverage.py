@@ -1,14 +1,16 @@
 """Requirement coverage, AC citations, and the skipped-test warning."""
 
 # SPEC: .sdlc/specs/validator/spec.md
-# IMPLEMENTS: VAL:REQ-001, VAL:REQ-002, VAL:REQ-003, VAL:REQ-024
+# IMPLEMENTS: SPECSTATUS:REQ-004, SPECSTATUS:REQ-005, SPECSTATUS:REQ-006,
+#   VAL:REQ-001, VAL:REQ-002, VAL:REQ-003, VAL:REQ-024
 
 from __future__ import annotations
 
 import os
 import re
 
-from sdlc.traceability.base import ROLE_TEST, read_file_text
+from sdlc.spec_status import STATUS_DRAFT
+from sdlc.traceability.base import ROLE_TEST, Report, read_file_text
 from sdlc.traceability.files import get_skip_markers
 from sdlc.traceability.patterns import REQUIREMENT_ID_PATTERN, SKIP_MARKER_ESCAPE
 from sdlc.traceability.tags import get_misplaced_hint, is_misplaced_tag
@@ -68,9 +70,17 @@ def check_requirement_coverage(
     )
     for slug, spec in specs_by_slug.items():
         location = os.path.relpath(spec_paths_by_slug[slug], root)
-        _report_requirements(spec, location, counted_targets, misplaced_paths, report)
-        _report_plan_rows(slug, spec, report)
-        _report_uncovered_tests(spec["feature_key"], spec, counted_targets, report)
+        # A draft's missing code is counted, not failed: its findings go to a
+        # scratch report first.
+        is_draft = spec["status"] == STATUS_DRAFT
+        spec_report = Report() if is_draft else report
+        _report_requirements(
+            spec, location, counted_targets, misplaced_paths, spec_report
+        )
+        _report_plan_rows(slug, spec, spec_report)
+        _report_uncovered_tests(spec["feature_key"], spec, counted_targets, spec_report)
+        if is_draft:
+            _report_draft(spec, location, tags, spec_report, report)
 
 
 def _collect_counted_targets(tags, is_enforcing_roles):
@@ -210,3 +220,45 @@ def _report_uncovered_tests(feature_key, spec, counted_targets, report):
                 "COVERS it." % test_id,
                 spec["test_plan_location"],
             )
+
+
+def _report_draft(spec, location, tags, scratch, report):
+    """trace-pending, draft-with-code — what a draft spec still lacks, and its code.
+
+    Every finding of the scratch report passes through at its own severity,
+    except the three about missing code and tests, which become one count.
+    """
+    pending = {"trace-code": 0, "trace-test": 0, "plan-test-uncovered": 0}
+    for finding in scratch.findings:
+        if finding[1] in pending:
+            pending[finding[1]] += 1
+        else:
+            report.findings.append(finding)
+    if any(pending.values()):
+        report.add_info(
+            "trace-pending",
+            "%s is a draft with %d requirements with no IMPLEMENTS: header, "
+            "%d with no COVERS: header and %d planned tests no test file "
+            "COVERS. Approve it once its code exists."
+            % (
+                spec["feature_key"],
+                pending["trace-code"],
+                pending["trace-test"],
+                pending["plan-test-uncovered"],
+            ),
+            location,
+        )
+    tagged_paths = sorted(
+        tag.relative_path
+        for tag in tags
+        if tag.feature_key == spec["feature_key"]
+        and tag.kind in ("IMPLEMENTS", "COVERS")
+    )
+    if tagged_paths:
+        report.add_warning(
+            "draft-with-code",
+            "%s is still a draft but %s already carries its tags. Change "
+            "the spec's '**Status:**' line to approved, or drop the tags."
+            % (spec["feature_key"], tagged_paths[0]),
+            location,
+        )
