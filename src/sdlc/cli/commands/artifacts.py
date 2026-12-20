@@ -24,7 +24,7 @@ from sdlc.config.tooling import get_tooling_recommendations
 from sdlc.status.feature import get_feature_status
 from sdlc.traceability.spec_key import get_spec_paths_by_slug
 from sdlc.workflow.tag_file import write_file_header
-from sdlc.workflow.init_project import run_init_scaffolding
+from sdlc.workflow.init_project import ADOPT_STEP, run_init_scaffolding
 
 # Findings that approving a spec must not wait on: code and tests come after it.
 TRACE_CHECKS = ("trace-code", "trace-test")
@@ -280,6 +280,6 @@ def _write_init_outcome(root: Path, result, dry_run: bool) -> None:
     for item in result.foreign:
         print("found %s layout at %s" % (item["kind"], item["path"]))
     if result.foreign:
-        print("wrote scaffolding only; next: /sdlc-adopt")
+        print("wrote scaffolding only; next: %s" % ADOPT_STEP)
     for error in result.errors:
         print("ERROR: %s" % error, file=sys.stderr)

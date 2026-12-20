@@ -25,6 +25,9 @@ from sdlc.status.foreign import find_foreign_layouts
 from sdlc.traceability.base import Report
 from sdlc.traceability.config import load_config
 
+# The step after scaffolding beside a foreign layout (STATUS:REQ-010).
+ADOPT_STEP = "/sdlc-adopt"
+
 
 @dataclass
 class InitResult:
@@ -45,6 +48,7 @@ class InitResult:
             "foreign": self.foreign,
             "baseline": self.baseline,
             "baseline_note": self.baseline_note,
+            "next": ADOPT_STEP if self.foreign else None,
         }
 
 
