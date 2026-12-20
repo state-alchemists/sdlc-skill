@@ -30,10 +30,11 @@ Modular stdlib Python CLI (`src/sdlc/`) and pluggable headless agent harness wit
 | `src/sdlc/__init__.py` | Package facade and version | stdlib |
 | `src/sdlc/__main__.py` | `python -m sdlc` entry point | `cli/` |
 | `src/sdlc/assets/` | The one copy of everything `sdlc init` and `sdlc map init` install: templates, `CONVENTIONS.md`, `ANNOTATION.md`, `config.json`, and the map bundle | stdlib |
-| `src/sdlc/traceability/` | Traceability, EARS, ID-hygiene and coverage engine behind `sdlc validate` | stdlib |
-| `src/sdlc/config/` | Config schema, defaults, stack/linter discovery | stdlib |
+| `src/sdlc/scan_scope.py` | The one rule for which directories belong to the scanned project: skip any directory below the root holding a `.git` entry | stdlib |
+| `src/sdlc/traceability/` | Traceability, EARS, ID-hygiene and coverage engine behind `sdlc validate` | stdlib, `scan_scope.py` |
+| `src/sdlc/config/` | Config schema, defaults, stack/linter discovery | stdlib, `scan_scope.py` |
 | `src/sdlc/artifacts/` | Spec layout, Feature Key claims, rules parsing, delta promotion | `config/` |
-| `src/sdlc/checks/` | Deterministic gates: shape, multi-language declaration order and naming, rules audit, ratchet, traceability adapter, unified runner | `config/`, `artifacts/`, `traceability/` |
+| `src/sdlc/checks/` | Deterministic gates: shape, multi-language declaration order and naming, rules audit, ratchet, traceability adapter, unified runner | `config/`, `artifacts/`, `traceability/`, `scan_scope.py` |
 | `src/sdlc/agents/` | `AnyAgentRunner` contract and headless CLI subprocess runner (`zrb`, `claude`, `codex`, `agy`) | `config/` |
 | `src/sdlc/workflow/` | Deterministic `init`, `implement`, and `review` orchestrators | `config/`, `checks/`, `artifacts/`, `agents/`, `traceability/` |
 | `src/sdlc/cli/` | Argument parsing, per-command parsers and handlers, text/JSON formatting, exit-code dispatch | `config/`, `checks/`, `artifacts/`, `workflow/`, `traceability/`, `garden/`, `map/` |

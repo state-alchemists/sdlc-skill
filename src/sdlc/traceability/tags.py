@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 
+from sdlc.scan_scope import remove_nested_checkouts
 from sdlc.traceability.base import (
     COMMENT_CONTINUATION_PATTERN,
     CONFIG_RELATIVE_PATH,
@@ -40,9 +41,10 @@ def collect_traceability_tags(root, config, report, excluded_patterns=()):
     )
     tags = []
     for directory_path, directory_names, file_names in os.walk(root):
-        directory_names[:] = [
-            name for name in directory_names if name not in skipped_directories
-        ]
+        directory_names[:] = remove_nested_checkouts(
+            directory_path,
+            [name for name in directory_names if name not in skipped_directories],
+        )
         for file_name in file_names:
             extension = os.path.splitext(file_name)[1].lower()
             if extension in SKIPPED_EXTENSIONS:

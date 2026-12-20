@@ -11,6 +11,7 @@ from typing import Any, Dict, List
 
 from sdlc.config.bootstrap import detect_canonical_languages, discover_project_commands
 from sdlc.config.tooling import SKIP_DIRECTORIES
+from sdlc.scan_scope import is_nested_checkout, remove_nested_checkouts
 
 ENTRY_FILENAMES = frozenset(
     {
@@ -105,12 +106,16 @@ def _collect_top_tree(root: Path) -> List[str]:
     for child in sorted(root.iterdir(), key=lambda p: (not p.is_dir(), p.name)):
         if child.name in SKIP_DIRECTORIES or child.name.startswith("."):
             continue
+        if child.is_dir() and is_nested_checkout(str(child)):
+            continue
         if child.is_dir():
             entries.append("%s/" % child.name)
             for grand in sorted(
                 child.iterdir(), key=lambda p: (not p.is_dir(), p.name)
             ):
                 if grand.name in SKIP_DIRECTORIES or grand.name.startswith("."):
+                    continue
+                if grand.is_dir() and is_nested_checkout(str(grand)):
                     continue
                 suffix = "/" if grand.is_dir() else ""
                 entries.append("%s/%s%s" % (child.name, grand.name, suffix))
@@ -122,8 +127,13 @@ def _collect_top_tree(root: Path) -> List[str]:
 def _find_entry_points(root: Path) -> List[str]:
     found: List[str] = []
     for current, dirnames, filenames in os.walk(str(root)):
-        dirnames[:] = sorted(
-            d for d in dirnames if d not in SKIP_DIRECTORIES and not d.startswith(".")
+        dirnames[:] = remove_nested_checkouts(
+            current,
+            sorted(
+                d
+                for d in dirnames
+                if d not in SKIP_DIRECTORIES and not d.startswith(".")
+            ),
         )
         for filename in sorted(filenames):
             if filename in ENTRY_FILENAMES:

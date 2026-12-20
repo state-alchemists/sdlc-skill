@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 from typing import Any, List, Set
@@ -13,6 +14,7 @@ from sdlc.checks.finding import CheckReport
 from sdlc.checks.shape.exempt import find_shape_exemption
 from sdlc.checks.shape.files import count_lines, to_relative
 from sdlc.checks.shape.report import emit
+from sdlc.scan_scope import remove_nested_checkouts
 
 ROOT_DOCS = ("README.md", "AGENTS.md")
 EXCLUDED_DOC_FILENAMES = frozenset({"CONVENTIONS.md", "ANNOTATION.md"})
@@ -118,7 +120,7 @@ def _collect_document_paths(root: Path, docs_root: str) -> List[str]:
         root / docs_root,
     ):
         if folder.is_dir():
-            candidates.extend(sorted(folder.rglob("*.md")))
+            candidates.extend(_find_markdown_files(folder))
     seen: Set[str] = set()
     paths: List[str] = []
     for path in candidates:
@@ -129,3 +131,12 @@ def _collect_document_paths(root: Path, docs_root: str) -> List[str]:
             seen.add(relative)
             paths.append(relative)
     return paths
+
+
+def _find_markdown_files(folder: Path) -> List[Path]:
+    """Return every `.md` file below `folder`, skipping nested checkouts."""
+    found: List[Path] = []
+    for current, dirnames, filenames in os.walk(str(folder)):
+        dirnames[:] = remove_nested_checkouts(current, dirnames)
+        found.extend(Path(current) / name for name in filenames if name.endswith(".md"))
+    return sorted(found)
