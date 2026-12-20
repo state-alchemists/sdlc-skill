@@ -111,6 +111,7 @@ Routing: no scaffolding → `/sdlc-init`; already under `.sdlc/` → `/sdlc-init
   - Optional: `WHERE <feature>, the <system> SHALL <response>.`
   - Unwanted: `IF <condition>, THEN the <system> SHALL <response>.`
 - **IDs & tags:** each spec declares `**Feature Key:** <KEY>` (`[A-Z][A-Z0-9_-]*`, claimed via `sdlc key claim <KEY> <slug>`). Tags use `KEY:REQ-NNN` per `.sdlc/ANNOTATION.md`. IDs are immutable; retire in place as ``- `REQ-NNN` (AC-NNN): REMOVED (YYYY-MM-DD) — reason``.
+- **Spec status:** a spec may carry `**Status:** draft`, `**Status:** approved` or `**Status:** approved YYYY-MM-DD` on the line after its Feature Key (lowercase, case-sensitive; only the first such line counts, never one inside a code fence). No line means `approved`. A draft is not failed for missing `IMPLEMENTS:`/`COVERS:` tags (one `trace-pending` INFO counts them), `sdlc implement` refuses it, and a tag naming its key is a `draft-with-code` WARNING. Any other value is a `spec-status` ERROR.
 - **CI gate:** `sdlc check --strict` (or `sdlc validate --strict` for traceability alone). Exit `0` clean, `1` warnings under `--strict`, `2` errors. Text output groups repeated INFO findings by check; `--verbose` prints each, and `--json` always carries them all.
 
 ## Parallel sessions

@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import os
 
+from sdlc.spec_status import get_spec_summaries
 from sdlc.traceability.base import (
     CONFIG_RELATIVE_PATH,
     EXIT_CLEAN,
@@ -169,6 +170,7 @@ def _collect_specs(root, only_feature, report, config):
     specs_by_slug, slug_by_key = check_spec_hygiene(
         root, spec_paths_by_slug, report, reported_slugs, config
     )
+    report.specs = get_spec_summaries(specs_by_slug)
     return specs_by_slug, spec_paths_by_slug, slug_by_key, reported_slugs
 
 

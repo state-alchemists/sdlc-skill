@@ -1,7 +1,7 @@
 """Feature Key resolution, spec hygiene, and test-plan resolution."""
 
 # SPEC: .sdlc/specs/validator/spec.md
-# IMPLEMENTS: VAL:REQ-008, VAL:REQ-009
+# IMPLEMENTS: SPECSTATUS:REQ-003, VAL:REQ-008, VAL:REQ-009
 
 from __future__ import annotations
 
@@ -37,6 +37,7 @@ def check_spec_hygiene(
             continue
         _register_feature_key(feature_key, slug, location, spec_report, slug_by_key)
         _check_spec_ids(spec, slug, location, spec_report)
+        _check_spec_status(spec, location, spec_report)
         check_ears_syntax(spec["requirement_texts"], location, spec_report)
         # Here, not in the coverage pass: a legacy test plan's UT-/IT- ids are
         # COVERS targets, so they must be known before tags are resolved.
@@ -161,6 +162,12 @@ def _check_repeated_plan_ids(spec, spec_report):
             "Give each planned test its own ID." % (test_id, first_line),
             "%s:%d" % (spec["test_plan_location"], line_number),
         )
+
+
+def _check_spec_status(spec, location, spec_report):
+    """spec-status — the `**Status:**` line holds a value the grammar allows."""
+    if spec["status_error"]:
+        spec_report.add_error("spec-status", spec["status_error"], location)
 
 
 def _check_spec_ids(spec, slug, location, spec_report):

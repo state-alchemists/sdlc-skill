@@ -2,7 +2,8 @@
 """Static invariants over the skill prompts and templates."""
 
 # SPEC: .sdlc/specs/skill-prompts/spec.md
-# COVERS: SKILL:REQ-002, SKILL:REQ-003, SKILL:REQ-004, SKILL:REQ-005, SKILL:REQ-006, SKILL:REQ-007, SKILL:REQ-008, SKILL:REQ-009, SKILL:REQ-010, SKILL:REQ-011, SKILL:REQ-012, SKILL:REQ-013, SKILL:REQ-014, SKILL:REQ-015, SKILL:UT-001, SKILL:UT-002, SKILL:UT-003, SKILL:UT-004, SKILL:UT-005, SKILL:UT-006, SKILL:UT-007, SKILL:UT-008, SKILL:UT-009, SKILL:UT-010, SKILL:UT-011, SKILL:UT-012, SKILL:UT-013, SKILL:UT-014
+# COVERS: SKILL:REQ-002, SKILL:REQ-003, SKILL:REQ-004, SKILL:REQ-005, SKILL:REQ-006, SKILL:REQ-007, SKILL:REQ-008, SKILL:REQ-009, SKILL:REQ-010, SKILL:REQ-011, SKILL:REQ-012, SKILL:REQ-013, SKILL:REQ-014, SKILL:REQ-015, SKILL:UT-001, SKILL:UT-002, SKILL:UT-003, SKILL:UT-004, SKILL:UT-005, SKILL:UT-006, SKILL:UT-007, SKILL:UT-008, SKILL:UT-009, SKILL:UT-010, SKILL:UT-011, SKILL:UT-012, SKILL:UT-013, SKILL:UT-014,
+#   SKILL:REQ-016, SKILL:REQ-017, SKILL:UT-015, SKILL:UT-016
 
 import json
 import os
@@ -264,6 +265,24 @@ def case_init_never_overwrites_project_owned_files():
     text = read_text(get_skill_path("sdlc-init"))
     assert "| `templates/*.md` | **Never overwrite.**" in text
     assert "| `config.json` | **Never overwrite.**" in text
+
+
+def case_spec_skill_writes_a_draft_and_approves_on_the_affirmative():
+    """`sdlc-spec` writes `**Status:** draft`, flips it only on the user's yes."""
+    text = read_text(get_skill_path("sdlc-spec"))
+    assert "`**Status:** draft`" in text, "new specs are written as drafts"
+    assert "`**Status:** approved <today>`" in text, "approval writes the date"
+    approval = text[text.index("6. **Approve the spec:**") :]
+    assert "affirmative" in approval.split("\n")[0], "approval waits for the user"
+    assert "expect only" not in text and "pre-code trace errors" not in text
+
+
+def case_implement_skill_stops_on_a_draft_spec():
+    """`sdlc-implement` stops on a draft spec and points to `/sdlc-spec`."""
+    text = read_text(get_skill_path("sdlc-implement"))
+    first_paragraph = text.split("\n\n")[1]
+    assert "`draft`" in first_paragraph, first_paragraph
+    assert "Stop and recommend `/sdlc-spec <slug>`" in first_paragraph
 
 
 def case_skills_stay_concise_and_route_to_cli():

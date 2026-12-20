@@ -66,6 +66,7 @@ class CommandGateResult:
 class CheckReport:
     findings: List[Finding] = field(default_factory=list)
     command_gates: List[CommandGateResult] = field(default_factory=list)
+    specs: List[Dict[str, Any]] = field(default_factory=list)
 
     def add_error(self, check: str, message: str, location: str = "") -> None:
         self.findings.append(Finding(ERROR, check, message, location))
@@ -101,5 +102,6 @@ class CheckReport:
         return {
             "summary": counts,
             "command_gates": [gate.to_dict() for gate in self.command_gates],
+            "specs": self.specs,
             "findings": [item.to_dict() for item in self.findings],
         }

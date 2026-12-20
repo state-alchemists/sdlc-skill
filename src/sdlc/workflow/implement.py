@@ -1,7 +1,7 @@
 """Deterministic implementation loop: `.sdlc/` guard, check gate, retry cap 2."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-008, CLI:NFR-001
+# IMPLEMENTS: CLI:REQ-008, CLI:NFR-001, SPECSTATUS:REQ-007
 
 from __future__ import annotations
 
@@ -20,6 +20,8 @@ from sdlc.artifacts.keys import create_feature_slug
 from sdlc.checks.finding import CheckReport, EXIT_CLEAN, EXIT_ERRORS
 from sdlc.checks.runner import run_checks
 from sdlc.config.loader import load_engine_config
+from sdlc.spec_status import STATUS_DRAFT
+from sdlc.traceability import parse_spec, read_file_text
 
 EXIT_BLOCKED = 3
 
@@ -58,14 +60,14 @@ def run_implement_workflow(
 ) -> ImplementResult:
     """Run implementation in a bounded deterministic loop with `.sdlc/` write protection."""
     slug = create_feature_slug(raw_slug)
-    spec_path = root / ".sdlc" / "specs" / slug / "spec.md"
-    if not spec_path.is_file():
+    refusal = _get_spec_refusal(root / ".sdlc" / "specs" / slug / "spec.md", slug)
+    if refusal:
         return ImplementResult(
             slug=slug,
             exit_code=EXIT_ERRORS,
             attempts=0,
             runner_name="none",
-            message="Spec not found at .sdlc/specs/%s/spec.md" % slug,
+            message=refusal,
         )
     engine_config, _ = load_engine_config(root)
     base_prompt = build_implement_prompt(root, slug, engine_config.docs_root)
@@ -274,3 +276,16 @@ def _format_retry_feedback(
     if not lines and agent_output:
         lines.append(agent_output[:500])
     return "\n".join(lines)
+
+
+def _get_spec_refusal(spec_path: Path, slug: str) -> str:
+    """Return why the spec cannot be implemented (absent, or a draft), else ''."""
+    if not spec_path.is_file():
+        return "Spec not found at .sdlc/specs/%s/spec.md" % slug
+    spec = parse_spec(read_file_text(str(spec_path)) or "")
+    if spec["status"] != STATUS_DRAFT:
+        return ""
+    return (
+        "Spec '%s' is a draft. Review it, then change its '**Status:**' line "
+        "in .sdlc/specs/%s/spec.md to 'approved' and run again." % (slug, slug)
+    )

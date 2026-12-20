@@ -54,6 +54,7 @@ def run_traceability_check(
         report=validator_report,
         config=validator_config,
     )
+    report.specs = validator_report.specs
     for finding in validator_report.findings:
         report.findings.append(_convert_finding(finding))
     return _collect_context(validator, root, validator_config)

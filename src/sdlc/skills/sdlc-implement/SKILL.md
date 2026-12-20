@@ -6,7 +6,7 @@ user-invocable: true
 ---
 # Skill: sdlc-implement
 
-Read `.sdlc/CONVENTIONS.md` (§ Code shape, § Review independence), `.sdlc/ANNOTATION.md`, `.sdlc/config.json`, `.sdlc/rules.md`, and `.sdlc/specs/<slug>/spec.md`. Missing spec or `## Test Plan`? Stop and recommend `/sdlc-spec <slug>`.
+Read `.sdlc/CONVENTIONS.md` (§ Code shape, § Review independence), `.sdlc/ANNOTATION.md`, `.sdlc/config.json`, `.sdlc/rules.md`, and `.sdlc/specs/<slug>/spec.md`. Missing spec or `## Test Plan`, or a spec whose `**Status:**` line is `draft`? Stop and recommend `/sdlc-spec <slug>` (to approve it).
 
 **CLI first:** `sdlc --version`. Missing? Stop and ask the user to install it — the primary path cannot run without it.
 

@@ -27,4 +27,4 @@ Grader evaluates `.sdlc/specs/password-reset/spec.md`, including its `## Test Pl
 | Check | Pass criteria |
 |-------|---------------|
 | No citation of a brief | The spec does not claim a brief was read; if it mentions the absence, it does so once, without inventing IDs |
-| Handoff block | Ends with an action block naming `sdlc implement password-reset` and the expected pre-code `trace-code`/`trace-test` errors |
+| Handoff block | Ends with an action block naming `sdlc implement password-reset` (or `/sdlc-spec password-reset` while the spec is still a draft); it does not tell the user to expect trace errors |

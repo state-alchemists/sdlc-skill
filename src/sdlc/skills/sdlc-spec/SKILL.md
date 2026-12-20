@@ -14,8 +14,9 @@ Read `.sdlc/CONVENTIONS.md`, `.sdlc/rules.md`, `{docs_root}/{product,tech,archit
 2. **EARS requirements:** flat numbered list using uppercase canonical EARS keywords (one SHALL per requirement, no vague terms), each citing an existing `AC-*` from `problem-brief.md` (omit citations only when no brief exists). On re-run, keep existing IDs and retire dropped ones in place (`REMOVED (YYYY-MM-DD) — reason`).
 3. **Design & Code Layout:** include only applicable Correctness properties (no `N/A` rows), brief `NFR-*` citations, explicit exemption headings only per CONVENTIONS.md, and a `## Code Layout` table proposing the feature directory hierarchy (one responsibility per row, respecting `shape.max_files_per_directory`, no `utils`/`misc`/`common` dumps).
 4. **Test Plan:** map every `REQ-*` and non-exempt `NFR-*` to `UT-*`/`IT-*`/`E2E-*` rows using `test-strategy.md`'s naming convention (include `PBT-*` only when a property-testing tool is configured).
-5. **Approve, claim, write, check:** present the draft as Tier-2 (Tier-1 diff if overwriting). On approval, claim the unique key atomically via `sdlc key claim <KEY> <slug>`, write the spec, then run `sdlc check --feature <slug>` — expect only `trace-code`/`trace-test` errors, since no code exists yet — and report what it said.
+5. **Approve, claim, write, check:** present the draft as Tier-2 (Tier-1 diff if overwriting). On approval, claim the unique key atomically via `sdlc key claim <KEY> <slug>`, write the spec with `**Status:** draft` (grammar: CONVENTIONS.md § Feature slugs, EARS & IDs), then run `sdlc check --feature <slug>` — a draft with no code is clean, showing one `trace-pending` INFO — and report what it said.
+6. **Approve the spec:** ask whether the spec is approved. Only on the user's affirmative, change the line to `**Status:** approved <today>` (date from `date`, never guessed). `/sdlc-spec <slug>` on an existing draft starts here.
 
 ## Handoff
 
-End with a Session handoff action block (CONVENTIONS.md § Session handoff) naming `sdlc implement <slug>` / `/sdlc-implement <slug>` and noting expected pre-code trace errors, then stop.
+End with a Session handoff action block (CONVENTIONS.md § Session handoff) naming `sdlc implement <slug>` / `/sdlc-implement <slug>` once the spec is approved, or `/sdlc-spec <slug>` while it is still a draft, then stop.

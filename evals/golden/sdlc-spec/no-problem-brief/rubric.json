@@ -42,7 +42,7 @@
     {
       "id": "R6",
       "description": "handoff names the next command",
-      "statement": "The output ends with an action block naming `sdlc implement password-reset` and the pre-code trace errors it expects.",
+      "statement": "The output ends with an action block naming `sdlc implement password-reset` (or `/sdlc-spec password-reset` while the spec is still a draft), and does not tell the user to expect trace errors.",
       "files": [".sdlc/specs/password-reset/spec.md"],
       "severity": "warning"
     }
