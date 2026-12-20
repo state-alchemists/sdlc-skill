@@ -42,7 +42,7 @@ def parse_speckit_spec(text: str, source: str) -> ImportedSpec:
         scenario = SCENARIO_PATTERN.match(line)
         if scenario:
             spec.plan_rows.append(
-                (None, "Story %s: %s" % (story, build_flat_text(scenario.group(1))))
+                ((), "Story %s: %s" % (story, build_flat_text(scenario.group(1))))
             )
     spec.background = _read_background(text)
     return spec

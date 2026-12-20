@@ -1,4 +1,4 @@
-"""Turn an imported spec into the text of a draft `spec.md`, beside the template's own."""
+"""Turn an imported spec into the text of a draft `spec.md` that can be approved."""
 
 # SPEC: .sdlc/specs/adopt-import/spec.md
 # IMPLEMENTS: IMPORT:REQ-003, IMPORT:REQ-006
@@ -10,51 +10,64 @@ from typing import List
 
 from sdlc.adopt.model import ImportedSpec
 
-STATUS_LINE = re.compile(r"^\*\*Status:\*\*.*$", re.MULTILINE)
-TITLE_LINE = re.compile(r"^# Feature Spec:.*$", re.MULTILINE)
-TEMPLATE_REQUIREMENT = re.compile(r"^- `REQ-\d+` \(AC-NNN\):.*\n?", re.MULTILINE)
-TEMPLATE_ROW = re.compile(r"^\| (?:UT|IT)-001 \|.*\n|^\| IT-001 \|.*\n", re.MULTILINE)
+KEY_LINE = re.compile(r"^\*\*Feature Key:\*\*\s*(\S+)", re.MULTILINE)
+COMPLETION_FIELDS = (
+    "- **Code Layout:** add a `## Code Layout` table when the code exists; "
+    "none was imported, so none is checked.",
+    "- **Test names:** fill the Test Name column of the Test Plan.",
+    "- **Non-functional requirements:** none were imported; add an NFR table "
+    "if the source had any.",
+)
 
 
 def build_imported_spec_text(skeleton: str, spec: ImportedSpec) -> str:
-    """Return the skeleton with the imported requirements, plan rows and aliases in it."""
-    text = TITLE_LINE.sub("# Feature Spec: %s" % spec.name, skeleton, count=1)
-    text = STATUS_LINE.sub(
-        lambda m: "%s\n**Imported from:** %s" % (m.group(0), spec.source), text, 1
-    )
-    requirements = "".join(
+    """Return a draft holding only what the source supplied, plus what is left to write.
+
+    The skeleton supplies the Feature Key. Nothing here uses a `{{` placeholder,
+    so `sdlc spec approve` waits only for the Notes the author must clear.
+    """
+    key = KEY_LINE.search(skeleton)
+    parts = [
+        "# Feature Spec: %s\n\n**Feature Key:** %s\n**Status:** draft\n"
+        "**Imported from:** %s\n"
+        % (spec.name, key.group(1) if key else "", spec.source),
+        _build_background(spec),
+        "## Requirements\n\n" + _build_requirements(spec),
+        "## Test Plan\n\n| ID | Req | Test Name | Scenario / Assertion |\n"
+        "|----|-----|-----------|----------------------|\n" + _build_plan_rows(spec),
+        "## Still to write\n*Added by `sdlc adopt import`; delete once done.*\n\n"
+        + "\n".join(COMPLETION_FIELDS)
+        + "\n",
+        _build_aliases(spec),
+    ]
+    return "\n".join(part for part in parts if part)
+
+
+def _build_requirements(spec: ImportedSpec) -> str:
+    return "".join(
         "- `REQ-%03d`: %s\n" % (number, item.text)
         for number, item in enumerate(spec.requirements, 1)
     )
-    text = TEMPLATE_REQUIREMENT.sub("", text)
-    text = text.replace(
-        "\n\n## Non-Functional", "\n" + requirements + "\n## Non-Functional", 1
-    )
-    text = TEMPLATE_ROW.sub("", text)
-    text = text.rstrip("\n") + "\n" + _build_plan_rows(spec)
-    text = _insert_background(text, spec)
-    return text.rstrip("\n") + "\n\n" + _build_aliases(spec)
 
 
 def _build_plan_rows(spec: ImportedSpec) -> str:
     rows = []
-    for number, (index, scenario) in enumerate(spec.plan_rows, 1):
-        requirement = "REQ-%03d" % (index + 1) if index is not None else ""
+    for number, (indexes, scenario) in enumerate(spec.plan_rows, 1):
+        requirements = ", ".join("REQ-%03d" % (index + 1) for index in indexes)
         rows.append(
-            "| UT-%03d | %s |  | %s |\n" % (number, requirement, _get_escaped(scenario))
+            "| UT-%03d | %s |  | %s |\n"
+            % (number, requirements, _get_escaped(scenario))
         )
     return "".join(rows)
 
 
-def _insert_background(text: str, spec: ImportedSpec) -> str:
+def _build_background(spec: ImportedSpec) -> str:
     if not spec.background:
-        return text
+        return ""
     parts = ["## Background\n*Imported from %s, kept as written.*\n" % spec.source]
     for heading, body in spec.background:
         parts.append("### %s\n%s\n" % (heading, body))
-    return text.replace(
-        "## Requirements\n", "\n".join(parts) + "\n## Requirements\n", 1
-    )
+    return "\n".join(parts)
 
 
 def _build_aliases(spec: ImportedSpec) -> str:

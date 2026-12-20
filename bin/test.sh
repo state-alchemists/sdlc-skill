@@ -31,6 +31,7 @@ step "SDLC CLI checks, workflow, and installed-layout tests"
 "${PYTHON}" tests/test_sdlc_tag.py
 "${PYTHON}" tests/test_sdlc_init_baseline.py
 "${PYTHON}" tests/test_sdlc_adopt_import.py
+"${PYTHON}" tests/test_sdlc_adopt_approve.py
 "${PYTHON}" tests/test_sdlc_cli_aliases.py
 "${PYTHON}" tests/test_sdlc_status.py
 "${PYTHON}" tests/test_sdlc_fix_hints.py

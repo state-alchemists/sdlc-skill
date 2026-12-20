@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import List, Optional, Tuple
+from typing import List, Tuple
 
 SHALL_PATTERN = re.compile(r"\bSHALL\b")
 
@@ -25,8 +25,8 @@ class ImportedSpec:
     source: str
     background: List[Tuple[str, str]] = field(default_factory=list)
     requirements: List[ImportedRequirement] = field(default_factory=list)
-    # (index into `requirements` or None, scenario text) per test-plan row.
-    plan_rows: List[Tuple[Optional[int], str]] = field(default_factory=list)
+    # (indexes into `requirements` the scenario covers, scenario text) per test-plan row.
+    plan_rows: List[Tuple[Tuple[int, ...], str]] = field(default_factory=list)
 
 
 def get_shall_note(text: str) -> str:

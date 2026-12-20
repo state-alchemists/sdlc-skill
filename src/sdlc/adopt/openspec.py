@@ -33,7 +33,7 @@ def parse_openspec_spec(text: str, source: str) -> ImportedSpec:
         if scenario_name and spec.requirements:
             body = "; ".join(build_flat_text(item) for item in scenario)
             spec.plan_rows.append(
-                (len(spec.requirements) - 1, "%s: %s" % (scenario_name, body))
+                ((len(spec.requirements) - 1,), "%s: %s" % (scenario_name, body))
             )
 
     def flush_requirement() -> None:
