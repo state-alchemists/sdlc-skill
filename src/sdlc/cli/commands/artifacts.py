@@ -1,7 +1,7 @@
 """`sdlc init`, `key`, `spec` and `promote`: scaffold and maintain spec artifacts."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-007, SPECV:REQ-007, SPECV:REQ-010
+# IMPLEMENTS: CLI:REQ-007, INITB:REQ-003, INITB:REQ-005, SPECV:REQ-007, SPECV:REQ-010
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Tuple
 
+from sdlc.artifacts.init_baseline import build_dry_run_lines
 from sdlc.artifacts.keys import claim_feature_key, create_feature_slug
 from sdlc.artifacts.promote import promote_quickfix_delta
 from sdlc.artifacts.spec_verbs import approve_spec, create_delta, create_spec
@@ -34,6 +35,11 @@ def add_init_parser(sub: argparse._SubParsersAction) -> None:
     p = sub.add_parser("init", help="Install missing .sdlc/ scaffolding safely.")
     p.add_argument("--root", default=".", help="Project root directory.")
     p.add_argument("--dry-run", action="store_true", help="Preview without writing.")
+    p.add_argument(
+        "--no-baseline",
+        action="store_true",
+        help="Do not record the shape baseline in .sdlc/ratchet.json.",
+    )
     p.add_argument(
         "--config-only",
         action="store_true",
@@ -65,24 +71,13 @@ def handle_init(args: argparse.Namespace) -> int:
         else:
             print(message, file=sys.stdout if ok else sys.stderr)
         return EXIT_CLEAN if ok else EXIT_ERRORS
-    result = run_init_scaffolding(root, dry_run=args.dry_run)
+    result = run_init_scaffolding(
+        root, dry_run=args.dry_run, record_baseline=not args.no_baseline
+    )
     if args.as_json:
         print(format_json_payload(result.to_dict()))
     else:
-        print("copied=%d skipped=%d" % (len(result.copied), len(result.skipped)))
-        if result.stack.get("languages"):
-            print("detected stack: %s" % ", ".join(result.stack["languages"]))
-        for item in get_tooling_recommendations(root):
-            print(
-                "lint for %s: %s — %s"
-                % (item["language"], item["linter"], item["install"])
-            )
-        for item in result.foreign:
-            print("found %s layout at %s" % (item["kind"], item["path"]))
-        if result.foreign:
-            print("wrote scaffolding only; next: /sdlc-adopt")
-        for error in result.errors:
-            print("ERROR: %s" % error, file=sys.stderr)
+        _write_init_outcome(root, result, args.dry_run)
     return EXIT_ERRORS if result.errors else EXIT_CLEAN
 
 
@@ -259,3 +254,30 @@ def _print_outcome(outcome: Tuple[bool, str, Dict[str, Any]], as_json: bool) -> 
     else:
         print(message, file=sys.stdout if ok else sys.stderr)
     return EXIT_CLEAN if ok else EXIT_ERRORS
+
+
+def _write_init_outcome(root: Path, result, dry_run: bool) -> None:
+    """Print what `init` wrote, or with `--dry-run` what it would create."""
+    if dry_run:
+        print("\n".join(build_dry_run_lines(result.copied)))
+    else:
+        print("copied=%d skipped=%d" % (len(result.copied), len(result.skipped)))
+    if result.baseline is not None:
+        print(
+            "recorded the shape baseline in .sdlc/ratchet.json, as `sdlc ratchet "
+            "update` does: %s" % (result.baseline or "clean (0 baselines)")
+        )
+    if result.baseline_note:
+        print(result.baseline_note)
+    if result.stack.get("languages"):
+        print("detected stack: %s" % ", ".join(result.stack["languages"]))
+    for item in get_tooling_recommendations(root):
+        print(
+            "lint for %s: %s — %s" % (item["language"], item["linter"], item["install"])
+        )
+    for item in result.foreign:
+        print("found %s layout at %s" % (item["kind"], item["path"]))
+    if result.foreign:
+        print("wrote scaffolding only; next: /sdlc-adopt")
+    for error in result.errors:
+        print("ERROR: %s" % error, file=sys.stderr)

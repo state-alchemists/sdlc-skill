@@ -56,7 +56,7 @@ Every command supports `--json` for outer AI agents (`zrb chat`, `agy`, `claude`
 | Command | What it enforces |
 |---|---|
 | `sdlc --version` | Prints the package version, or says the tree is an uninstalled checkout. |
-| `sdlc init [--dry-run] [--json]` | Copies missing `.sdlc/` scaffolding from the package, never overwrites an existing file, and detects stack/linters. |
+| `sdlc init [--dry-run] [--no-baseline] [--json]` | Copies missing `.sdlc/` scaffolding from the package, never overwrites an existing file, and detects stack/linters. In a project that already has source files and no `.sdlc/ratchet.json` it also records the shape baseline (what `sdlc ratchet update` writes), so existing lint debt does not fail `sdlc implement`; `--no-baseline` skips that. `--dry-run` prints `would create:` and the paths. |
 | `sdlc key claim <KEY> <slug>` | Atomically creates `.sdlc/keys/<KEY>` and rejects collisions. |
 | `sdlc validate [--feature <slug>] [--strict] [--json] [--verbose] [--relax-tag-roles]` | Traceability, EARS, ID hygiene, and AC citations only — the fast, dependency-free gate. |
 | `sdlc check [--feature <slug>] [--strict] [--with-tests] [--no-external] [--json] [--verbose]` | Traceability, EARS, AC citations, configurable multi-language code-shape (`file-length`, `function-length`, `dir-fanout`, `doc-length`), S-I-D + A/HC/LC naming (`naming-*`), declaration order (`decl-order`), `Code Layout` + `Depends on` layering, import cycles, over-commenting, optional `semgrep` (`.sdlc/semgrep/` + `--test`) and `lizard` complexity gates, `.sdlc/ratchet.json`, and map/project gates. |
