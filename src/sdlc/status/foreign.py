@@ -34,8 +34,6 @@ def find_foreign_layouts(root: str, config: Dict[str, Any]) -> List[Dict[str, st
     if has_speckit:
         found += _list_children(root, "specs", "spec.md", KIND_SPECKIT, imported)
     for _, legacy_path, _ in get_legacy_artifacts(root, config):
-        if has_speckit and legacy_path == "specs":
-            continue
         found.append({"kind": KIND_LEGACY, "path": legacy_path})
     return sorted(found, key=lambda item: (item["path"], item["kind"]))
 
