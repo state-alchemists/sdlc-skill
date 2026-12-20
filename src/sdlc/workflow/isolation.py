@@ -9,6 +9,8 @@ import hashlib
 import subprocess
 from pathlib import Path
 
+from sdlc.checks.shape.files import get_diff_base
+
 
 def check_review_isolation(root, fingerprint, judgement_checks, provenance):
     """Fail a review whose reviewer changed the worktree; PARTIAL without git."""
@@ -39,10 +41,11 @@ def get_worktree_fingerprint(root):
     if not (Path(root) / ".git").exists():
         return None
     parts = []
+    base = get_diff_base(Path(root))
     for arguments in (
-        ["rev-parse", "HEAD"],
+        ["rev-parse", base],
         ["status", "--porcelain"],
-        ["diff", "HEAD"],
+        ["diff", base],
     ):
         completed = subprocess.run(
             ["git"] + arguments,

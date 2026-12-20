@@ -77,7 +77,7 @@ def resolve_changed_files(
         )
     try:
         completed = subprocess.run(
-            ["git", "diff", "--name-only", diff_ref],
+            ["git", "diff", "--name-only", get_diff_base(root_path, diff_ref)],
             cwd=str(root_path),
             capture_output=True,
             text=True,
@@ -96,6 +96,35 @@ def resolve_changed_files(
     if diff_ref == "HEAD":
         changed.update(list_untracked_files(root_path))
     return changed, None
+
+
+def get_diff_base(root: Path, diff_ref: str = "HEAD") -> str:
+    """Return `diff_ref`, or the empty tree when it is HEAD and nothing is committed yet.
+
+    Against the empty tree every tracked file is new, which is what a first review
+    of a repository with no commit means.
+    """
+    if diff_ref != "HEAD":
+        return diff_ref
+    try:
+        head = subprocess.run(
+            ["git", "rev-parse", "--verify", "--quiet", "HEAD"],
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+        )
+        if head.returncode == 0:
+            return diff_ref
+        tree = subprocess.run(
+            ["git", "hash-object", "-t", "tree", "--stdin"],
+            cwd=str(root),
+            input="",
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return diff_ref
+    return tree.stdout.strip() if tree.returncode == 0 else diff_ref
 
 
 def list_untracked_files(root: Path) -> List[str]:
