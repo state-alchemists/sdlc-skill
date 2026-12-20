@@ -2,7 +2,7 @@
 """Tests for `sdlc adopt survey` and `sdlc adopt import`, on real foreign specs."""
 
 # SPEC: .sdlc/specs/adopt-import/spec.md
-# COVERS: IMPORT:REQ-001..010, IMPORT:NFR-001, IMPORT:UT-001..012
+# COVERS: IMPORT:REQ-001..010, IMPORT:NFR-001, IMPORT:UT-001..012, IMPORT:UT-015
 
 from __future__ import annotations
 
@@ -227,6 +227,23 @@ def case_legacy_import_moves_each_artifact_or_refuses():
         text=True,
     ).stdout
     assert re.search(r"^R", status, re.M), "not a git rename: %s" % status
+
+
+def case_documents_already_at_docs_root_are_not_legacy():
+    """UT-015: with `layout.docs_root` = `docs`, `docs/` and `docs/adr` stay put."""
+    root = Path(tempfile.mkdtemp())
+    run("init", "--root", root, "--no-baseline")
+    config_path = root / ".sdlc" / "config.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config.setdefault("layout", {})["docs_root"] = "docs"
+    config_path.write_text(json.dumps(config), encoding="utf-8")
+    write(root, "docs/product.md", "# Product\n")
+    write(root, "docs/adr/ADR-001-choice.md", "# ADR-001\n")
+    code, out, err = run("adopt", "import", "legacy", "--root", root)
+    assert code != 0 and "No legacy artifact" in out + err, (code, out, err)
+    assert "already exist" not in out + err, (out, err)
+    payload = json.loads(run("status", "--root", root, "--json")[1])
+    assert "/sdlc-adopt" not in json.dumps(payload), payload
 
 
 def case_dry_run_and_json_report_without_writing():
