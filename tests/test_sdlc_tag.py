@@ -2,7 +2,7 @@
 """Tests for `sdlc tag <file> <ID>...`: placing and merging a traceability header."""
 
 # SPEC: .sdlc/specs/sdlc-tag/spec.md
-# COVERS: TAG:REQ-001..010, TAG:UT-001..012
+# COVERS: TAG:REQ-001..010, TAG:UT-001..013
 
 from __future__ import annotations
 
@@ -211,6 +211,48 @@ def case_a_component_file_is_tagged_inside_its_script():
         ], "an HTML comment still counts"
     script_astro = "<p>x</p>\n<script>\nlet a = 1\n</script>\n"
     assert "// IMPLEMENTS" in tag(root, "src/D.astro", script_astro, "DEMO:REQ-001")
+    wrapped = '<script\n  lang="ts"\n  generic="T extends Array<string>"\n>\nconst a = 1\n</script>\n'
+    expected = wrapped.replace(">\nconst", ">\n\n// IMPLEMENTS: DEMO:REQ-001\n\nconst")
+    assert tag(root, "src/E.vue", wrapped, "DEMO:REQ-001") == expected
+    attributes = (
+        '<script lang="ts" generic="T extends Array<string>">\nconst a = 1\n</script>\n'
+    )
+    after = tag(root, "src/F.vue", attributes, "DEMO:REQ-001")
+    assert after.splitlines()[1:3] == ["", "// IMPLEMENTS: DEMO:REQ-001"], after
+
+
+def case_a_component_script_that_cannot_hold_a_header_is_refused():
+    """UT-013: code on the opening line, or no script block → exit 2, a reason, a next step."""
+    root = make_project()
+    cases = (
+        ("src/N.svelte", "<script>let n = 1</script>\n<h1>{n}</h1>\n", "its own line"),
+        (
+            "src/O.svelte",
+            "<script>let n = 1\nlet m = 2</script>\n<p/>\n",
+            "its own line",
+        ),
+        (
+            "src/P.vue",
+            "<script>let n = 1</script>\n<template><p/></template>\n",
+            "its own line",
+        ),
+        ("src/Q.vue", "<template><p>x</p></template>\n", "add a <script> block"),
+        ("src/R.svelte", "<h1>no script</h1>\n", "add a <script> block"),
+        ("src/S.astro", "<h1>no script</h1>\n", "add a --- fence"),
+    )
+    for path, text, step in cases:
+        write(root, path, text)
+        code, out, err = run_tag(root, path, "DEMO:REQ-001")
+        assert code == 2 and step in err, (path, code, err)
+        assert "tag the file that uses the component" in err, (path, err)
+        assert "no a " not in err, "ungrammatical refusal: " + err
+        assert read(root, path) == text, path
+    write(root, "src/t.php", "echo 1;\n")
+    code, out, err = run_tag(root, "src/t.php", "DEMO:REQ-001")
+    assert code == 2 and "no a " not in err and "<?php" in err, err
+    assert "<script>" in tag(
+        root, "src/U.svelte", "<script>\n  let n = 1</script>\n", "DEMO:REQ-001"
+    )
 
 
 def case_a_long_header_wraps_after_a_comma():
