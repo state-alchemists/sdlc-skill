@@ -19,7 +19,7 @@ UNKNOWNS_INDEX_RELATIVE_PATH = ".sdlc/map/unknowns/README.md"
 
 INITIAL_MAP_INDEX = (
     "# Code Map\n\n"
-    "Entry point for mapped systems and trails. Add links to new pages here "
+    "Entry point for mapped systems and their call paths. Add links to new pages here "
     "so every page stays reachable.\n"
 )
 INITIAL_UNKNOWNS_INDEX = (

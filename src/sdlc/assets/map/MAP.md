@@ -10,7 +10,7 @@ A reader should be able to **predict** the system, not tour it. Given where a th
 
 | Kind | Answers | Shape |
 | --- | --- | --- |
-| **A map page**, one per system | where the parts are, which seams exist, which trails lead in, what the invariants forbid, what is abandoned | `shape · seams · trails · invariants (the bog) · deadfall` |
+| **A map page**, one per system | where the parts are, which boundaries exist, which call paths lead in, what the invariants forbid, what is abandoned | `shape · boundaries · call paths · invariants · dead code` |
 | **A story page**, one per entry point | why a step exists, what enters it, what it leaves behind | `Where it enters → What comes in → the hops → What goes out`, then one `What is code, and what is your policy` table |
 
 Both carry the same six sections, in the same order, because a reader who has never opened a page must still know where to look.
@@ -35,7 +35,7 @@ python3 .sdlc/map/scripts/check_structure.py    # links resolve, pages reachable
 python3 .sdlc/map/scripts/collect_unknowns.py   # rewrite the unknowns register from every Unverified section
 ```
 
-`sdlc map check` is the one to put in CI: it runs `.sdlc/map/scripts/run_checkers.py` — the four, the register with `--check` so the build never edits the tree it is judging — then every script `.sdlc/map/map.json` → `checkers` names, in order, and its `--self-test` pass. Exit `0` clean, `1` when a checker reported a problem, `2` when a listed checker is missing, which is drift in the list rather than a finding in the map. The `--self-test` half runs the listed checkers alone, each with its plant.
+`sdlc map check` is the one to put in CI: it runs `.sdlc/map/scripts/run_checkers.py` — the four, the register with `--check` so the build never edits the tree it is judging — then every script `.sdlc/map/map.json` → `checkers` names, in order, and its `--self-test` pass. Exit `0` clean, `1` when a checker reported a problem, `2` when a listed checker is missing, which is drift in the list rather than a finding in the map. The `--self-test` half runs the listed checkers alone, each with its planted violation.
 
 None of them writes into the project either. Each script turns off bytecode caching before it imports its siblings, so a run leaves no `__pycache__` beside the checkers — a gate that littered the tree it judges would put its own debris in the next commit.
 
@@ -45,7 +45,7 @@ All four read **`.sdlc/map/map.json`**: where the pages live, where the register
 
 **The four scripts carry no traceability tags.** They are installed into projects that know nothing of this repository's feature keys, and a tag naming an unknown key is an error in the validator that reads them. That is also why they live in `.sdlc/map/scripts/` with no header: they are infrastructure, not a requirement of yours.
 
-**A fifth may exist.** `/sdlc-map` in maintain mode can write one — at most once a run — for an invariant a page's bog table says nothing enforces. Those are listed in `.sdlc/map/map.json` → `checkers` and run after the four, in the order given. They belong to this project rather than to this contract, but one rule carries over: a checker that has never been seen failing is a sentence with an exit code. So each keeps its plant in the file and catches it again on `--self-test`, which is what makes the proof survive the next commit.
+**A fifth may exist.** `/sdlc-map` in maintain mode can write one — at most once a run — for an invariant a page's invariants table says nothing enforces. Those are listed in `.sdlc/map/map.json` → `checkers` and run after the four, in the order given. They belong to this project rather than to this contract, but one rule carries over: a checker that has never been seen failing is a sentence with an exit code. So each keeps its planted violation in the file and catches it again on `--self-test`, which is what makes the proof survive the next commit.
 
 ## Where the checkers are blind
 
@@ -57,7 +57,7 @@ Say this out loud on any page that leans on them:
 
 ## The document that wins on intent
 
-If this project also carries `.sdlc/`, then `architecture.md` at the docs root (`layout.docs_root`, `.sdlc/docs` when unset) owns intent — the decisions, and the shape that was agreed — and a map page owns the present: the shape the code has, the hops a trail crosses, the invariants that hold, the deadfall. Where both exist, architecture.md wins on intent; a map page says only what that document does not, and links the ADR instead of restating it. See `.sdlc/CONVENTIONS.md` § Map pages.
+If this project also carries `.sdlc/`, then `architecture.md` at the docs root (`layout.docs_root`, `.sdlc/docs` when unset) owns intent — the decisions, and the shape that was agreed — and a map page owns the present: the shape the code has, the hops a call path crosses, the invariants that hold, the dead code. Where both exist, architecture.md wins on intent; a map page says only what that document does not, and links the ADR instead of restating it. Run `sdlc rules map-pages` for the rule.
 
 ## What comes next
 

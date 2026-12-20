@@ -31,7 +31,7 @@ Use to understand an unfamiliar codebase (map one entry point at a time), or to 
 10. Ask before turning one recorded correction into a check, at most one per run: only an invariant a machine can decide, that is an open correction or that `sdlc review` named a gate candidate. Prefer the cheapest layer: a `.sdlc/config.json` option, then a linter or Semgrep rule, then a custom checker.
     - Write `.sdlc/map/scripts/check_<invariant>.py` (listed in `map.json` → `checkers`) or, with no map, `.sdlc/checkers/check_<invariant>.py` (listed in `config.json` → `gates.checkers`): stdlib only, `def violations(root: Path) -> list[str]`, exit `0` clean and `1` on violations.
     - Put a planted violation in the file, in a `PLANT` constant, and expose `--self-test`: it writes the planted violation to a temp dir, asserts `violations()` catches it and cleans up in `finally`. A checker that has never been seen failing may read nothing at all.
-    - Prove both directions: `--self-test` catches the plant, and the plain run on the real tree is clean. Then `sdlc weed close <WEED-NNN>`; when mapped, replace `nothing enforces it` with the script path.
+    - Prove both directions: `--self-test` catches the planted violation, and the plain run on the real tree is clean. Then `sdlc weed close <WEED-NNN>`; when mapped, replace `nothing enforces it` with the script path.
 11. Run `collect_unknowns.py` when mapped and print a short summary (checkers, corrections open and closed, wrote, fixed, opened, needs you). A quiet run is a result: report the counts and the date.
 
 ## Rules

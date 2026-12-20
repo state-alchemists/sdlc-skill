@@ -38,7 +38,7 @@ The ten `skills/sdlc*/SKILL.md` files, and the conventions and templates they sh
 - `REQ-030` (AC-004): The `sdlc-adopt` skill SHALL import another tool's specs with `sdlc adopt import <kind>`, choose the next subsystem to document with `sdlc adopt survey`, and leave the approval of each imported draft to the user with `sdlc spec approve`.
 - `REQ-031` (AC-004): No skill SHALL exceed 60 lines.
 - `REQ-032` (AC-004): No skill SHALL open by reading a document or point at a section of one; its rules come from `sdlc rules <topic>` at the step that needs them.
-- `REQ-033` (AC-004): The skills, `CONVENTIONS.md`, `ANNOTATION.md` and every `--help` text SHALL use plain words, keeping jargon only in command, file and finding names.
+- `REQ-033` (AC-004): The skills, `README.md`, `CONVENTIONS.md`, `ANNOTATION.md`, the map bundle's `MAP.md` and page templates and every `--help` text SHALL use plain words, keeping jargon only in command, file and finding names.
 
 ## Requirements With No In-Code Verification
 *These requirements are implemented in Markdown, which the validator never scans (ADR-004), so no file can carry their `IMPLEMENTS:` tag — the framework has no way yet to trace a requirement into a prompt. All but REQ-001 are still verified: `tests/test_skill_prompts.py` carries `COVERS:` for them, and the Test Plan below maps each one. REQ-001 depends on the host model following instructions and has no executable check at all.*
@@ -75,7 +75,7 @@ The ten `skills/sdlc*/SKILL.md` files, and the conventions and templates they sh
 - `REQ-030`: adopt imports and surveys with the verbs — in Markdown; verified by UT-028.
 - `REQ-031`: skills stay within 60 lines — in Markdown; verified by UT-029.
 - `REQ-032`: no skill pre-loads a document — in Markdown; verified by UT-030.
-- `REQ-033`: plain words — in Markdown and help text; verified by UT-031.
+- `REQ-033`: plain words — in Markdown, the map bundle and help text; verified by UT-031.
 
 ## API Surface
 
@@ -135,7 +135,7 @@ See `.sdlc/requirements/entity-dictionary.md` — the skills create every entity
 | UT-028 | REQ-030 | `case_adopt_skill_imports_foreign_specs_and_picks_subsystems_with_the_verbs` | `sdlc-adopt` | Mode B names `sdlc adopt survey`, `sdlc adopt import` with `--dry-run`, and `sdlc spec approve`, and says `Never write` an imported spec by hand |
 | UT-029 | REQ-031 | `case_skills_stay_concise_and_route_to_cli` | every skill | at most 60 lines; each names its `sdlc` command |
 | UT-030 | REQ-032 | `case_no_skill_pre_loads_a_document` | every skill | no read before step 0, no `§` pointer |
-| UT-031 | REQ-033 | `case_skills_docs_and_help_use_plain_words` | skills, CONVENTIONS.md, ANNOTATION.md, every `--help` | no jargon outside backticks, headings and command names |
+| UT-031 | REQ-033 | `case_skills_docs_and_help_use_plain_words` | skills, README, CONVENTIONS.md, ANNOTATION.md, the map bundle, every `--help` | no jargon outside backticks; only CONVENTIONS and ANNOTATION headings (anchors) are exempt |
 
 ### Integration Tests
 N/A — behaviour is graded by the golden evals in `evals/golden/`, not by CI.

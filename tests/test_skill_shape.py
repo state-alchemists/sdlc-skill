@@ -23,7 +23,7 @@ from test_skill_prompts import (
 JARGON_PATTERN = re.compile(
     r"\bTier[- ]?[123]\b|\bMode [ABC]\b|\b[Gg]arden\b|\b[Tt]end\b"
     r"|\b[Bb]og\b|\b[Dd]eadfall\b|\b[Tt]rails?\b|\b[Ss]eams?\b|\b[Aa]rrivals?\b"
-    r"|\bPLANT\b|\b[Rr]atchet\b|\b[Ww]eeds?\b|S-I-D|A/HC/LC|\bP[0-9]\b"
+    r"|\bPLANT\b|\b[Pp]lants?\b|\b[Rr]atchet\b|\b[Ww]eeds?\b|S-I-D|A/HC/LC|\bP[0-9]\b"
 )
 
 
@@ -60,7 +60,7 @@ def case_no_skill_pre_loads_a_document():
 
 
 def case_skills_docs_and_help_use_plain_words():
-    """No skill, CONVENTIONS.md, ANNOTATION.md or `--help` text uses the old jargon."""
+    """No skill, README, shipped doc, map page template or `--help` text uses the old jargon."""
     sys.path.insert(0, os.path.join(REPOSITORY_ROOT, "src"))
     from sdlc.cli.app import create_argument_parser
 
@@ -70,13 +70,19 @@ def case_skills_docs_and_help_use_plain_words():
     }
     for name in ("CONVENTIONS.md", "ANNOTATION.md"):
         texts[name] = read_text(os.path.join(ASSETS_DIRECTORY, name))
+    # Headings of these two are anchors for `sdlc rules`, so they keep their names.
+    anchored = set(texts) & {"CONVENTIONS.md", "ANNOTATION.md"}
+    map_bundle = os.path.join(ASSETS_DIRECTORY, "map")
+    for relative in ("MAP.md", "templates/map-page.md", "templates/story-page.md"):
+        texts["map/" + relative] = read_text(os.path.join(map_bundle, relative))
+    texts["README.md"] = read_text(os.path.join(REPOSITORY_ROOT, "README.md"))
     for name, parser in get_all_parsers(create_argument_parser()):
         texts["sdlc %s --help" % name] = strip_command_names(parser.format_help())
     offenders = []
     for name, text in texts.items():
         prose = re.sub(r"`[^`\n]*`", "", text)
         for line in prose.splitlines():
-            if line.startswith("## "):
+            if line.startswith("## ") and name in anchored:
                 continue
             for match in JARGON_PATTERN.finditer(line):
                 offenders.append("%s: %r" % (name, match.group(0)))
