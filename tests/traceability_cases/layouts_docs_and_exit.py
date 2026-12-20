@@ -55,6 +55,9 @@ def case_legacy_steering_documents_are_detected():
     assert has_finding(
         findings, check="legacy-layout", message="steering docs"
     ), "legacy steering documents were not reported"
+    assert has_severity(
+        findings, "WARNING", check="legacy-layout"
+    ), "a legacy layout must be a WARNING, not a collapsed INFO line"
 
 
 def case_declared_docs_root_is_the_canonical_target():

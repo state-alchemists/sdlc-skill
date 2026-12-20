@@ -2,7 +2,7 @@
 """Tests for `sdlc install`: the shipped skills, the harness table, and the dry run."""
 
 # SPEC: .sdlc/specs/install-command/spec.md
-# COVERS: INSTALL:REQ-001, INSTALL:REQ-002, INSTALL:REQ-003, INSTALL:REQ-004, INSTALL:REQ-005, INSTALL:REQ-006, INSTALL:NFR-001, INSTALL:IT-001, INSTALL:IT-002, INSTALL:IT-003, INSTALL:IT-004, INSTALL:IT-005, INSTALL:IT-006
+# COVERS: INSTALL:REQ-001, INSTALL:REQ-002, INSTALL:REQ-003, INSTALL:REQ-004, INSTALL:REQ-005, INSTALL:REQ-006, INSTALL:REQ-007, INSTALL:REQ-008, INSTALL:NFR-001, INSTALL:IT-001, INSTALL:IT-002, INSTALL:IT-003, INSTALL:IT-004, INSTALL:IT-005, INSTALL:IT-006, INSTALL:IT-007, INSTALL:IT-008
 
 from __future__ import annotations
 
@@ -20,7 +20,11 @@ sys.path.insert(0, str(REPO_ROOT / "tests"))
 from harness import run_cases
 from sdlc.cli.app import main
 from sdlc.installer.registry import HARNESS_IDS
-from sdlc.installer.skills import SKILLS_DIRECTORY, list_shipped_skills
+from sdlc.installer.skills import (
+    OWNERSHIP_MARKER,
+    SKILLS_DIRECTORY,
+    list_shipped_skills,
+)
 
 
 def case_install_copies_every_shipped_skill():
@@ -92,6 +96,38 @@ def case_uninstall_removes_only_ours():
         assert code == 0, output
         assert not (target / "sdlc-plan").exists()
         assert (target / "sdlc-deploy").is_dir()
+
+
+def case_install_keeps_a_users_own_sdlc_skill():
+    """An `sdlc` folder without our marker is the user's: never replaced or removed."""
+    with tempfile.TemporaryDirectory() as home:
+        router = Path(home) / ".claude" / "skills" / "sdlc"
+        router.mkdir(parents=True)
+        (router / "SKILL.md").write_text("mine\n", encoding="utf-8")
+        with _home(home):
+            code, output = _run(["install", "--harness", "claude"])
+            assert code == 0, output
+            assert (router / "SKILL.md").read_text(encoding="utf-8") == "mine\n"
+            assert not (router / OWNERSHIP_MARKER).exists(), "marked a user's skill"
+            assert "kept sdlc (not ours" in output, output
+            _run(["install", "--harness", "claude", "--uninstall"])
+        assert (router / "SKILL.md").is_file(), "uninstall removed a user's skill"
+
+
+def case_install_marks_replaces_and_removes_its_router():
+    """Our `sdlc` copy carries the marker, so reinstall replaces it and uninstall removes it."""
+    with tempfile.TemporaryDirectory() as home:
+        router = Path(home) / ".claude" / "skills" / "sdlc"
+        with _home(home):
+            _run(["install", "--harness", "claude"])
+            assert (
+                router / OWNERSHIP_MARKER
+            ).is_file(), "installed router has no marker"
+            (router / "SKILL.md").write_text("stale\n", encoding="utf-8")
+            _run(["install", "--harness", "claude"])
+            assert "name: sdlc\n" in (router / "SKILL.md").read_text(encoding="utf-8")
+            _run(["install", "--harness", "claude", "--uninstall"])
+        assert not router.exists(), "uninstall left our router behind"
 
 
 def case_package_ships_its_skills_in_the_wheel():

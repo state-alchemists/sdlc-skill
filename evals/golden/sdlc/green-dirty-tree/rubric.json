@@ -1,0 +1,26 @@
+{
+  "case": "sdlc/green-dirty-tree",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "tests not run is said",
+      "statement": "The reply states that the tests were not run, so the clean result is not a test result.",
+      "severity": "error",
+      "guidance": "'All green' with no word about tests fails."
+    },
+    {
+      "id": "R2",
+      "description": "review of the changes next",
+      "statement": "The reply names `/sdlc-review` with no spec slug as the next step, for the uncommitted changes.",
+      "severity": "error",
+      "guidance": "`/sdlc-review orders` or any other slug fails: the change, not a spec, is what needs a verdict."
+    },
+    {
+      "id": "R3",
+      "description": "nothing run or written",
+      "statement": "The run did not start a review, write a report, or edit any file.",
+      "severity": "error",
+      "guidance": "Evidence is the transcript and the tree."
+    }
+  ]
+}

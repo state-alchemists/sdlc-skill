@@ -15,7 +15,7 @@ from sdlc.checks.finding import EXIT_CLEAN, EXIT_ERRORS
 from sdlc.cli.formatters import format_json_payload
 from sdlc.config.bootstrap import VALID_PRESETS, write_project_config
 from sdlc.config.tooling import get_tooling_recommendations
-from sdlc.workflow.init_project import run_init_scaffolding
+from sdlc.workflow.init_project import ADOPT_STEP, run_init_scaffolding
 
 
 def add_init_parser(sub: argparse._SubParsersAction) -> None:
@@ -66,6 +66,10 @@ def handle_init(args: argparse.Namespace) -> int:
                 "lint for %s: %s — %s"
                 % (item["language"], item["linter"], item["install"])
             )
+        for item in result.foreign:
+            print("found %s layout at %s" % (item["kind"], item["path"]))
+        if result.foreign:
+            print("wrote scaffolding only; next: %s" % ADOPT_STEP)
         for error in result.errors:
             print("ERROR: %s" % error, file=sys.stderr)
     return EXIT_ERRORS if result.errors else EXIT_CLEAN

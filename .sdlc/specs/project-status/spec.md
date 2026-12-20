@@ -14,6 +14,7 @@
 - `REQ-007` (AC-018): WHEN `sdlc status --feature <slug>` runs, the engine SHALL report whether a new spec or a delta applies, the next free `REQ-*` ID across `spec.md` and its unpromoted quickfix deltas, and the feature's key.
 - `REQ-008` (AC-018): The `sdlc status` command SHALL leave the working tree byte-identical.
 - `REQ-009` (AC-018): The `sdlc status` command SHALL exit 0 in every state, so that `sdlc check` stays the only gate.
+- `REQ-010` (AC-018): WHEN `sdlc init` finds a foreign layout, the CLI SHALL name each one and `/sdlc-adopt` as the next step in its output.
 
 ## Design & Contracts
 
@@ -80,6 +81,7 @@ Without `.specify/`, a plain `specs/<name>/spec.md` stays `sdlc-legacy`, as it i
 | `src/sdlc/status/foreign.py` | The Foreign layouts table | `traceability/` |
 | `src/sdlc/status/route.py` | The State table: classification, precedence, `next`/`then`/`read` | `config/`, `checks/`, `status/facts.py`, `status/foreign.py` |
 | `src/sdlc/cli/commands/status.py` | Parser, text and JSON output, `--next`, `--feature` | `status/route.py`, `status/feature.py`, `checks/`, `cli/formatters.py` |
+| `src/sdlc/workflow/init_project.py` | The `foreign` list `sdlc init` reports (the scaffolding itself is CLI's) | `config/`, `status/foreign.py`, `traceability/` |
 
 ## Test Plan
 
@@ -97,6 +99,7 @@ Without `.specify/`, a plain `specs/<name>/spec.md` stays `sdlc-legacy`, as it i
 | UT-006 | REQ-007 | `case_status_feature_next_free_id` | spec with REQ-001..003 plus a delta adding REQ-004 → next free is REQ-005 |
 | IT-003 | REQ-008 | `case_status_is_read_only` | tree fingerprint (as `workflow/isolation.py`) identical before and after |
 | IT-004 | REQ-009 | `case_status_exit_zero_everywhere`, `case_status_survives_a_failing_check_engine` | every state fixture; a check engine that raises | exit 0; a raising engine routes to `/sdlc-implement` |
+| IT-005 | REQ-010 | `case_init_names_foreign_layouts_and_adopt` | Kiro fixture plus `docs/product.md`; `init` text and `--json --dry-run` | each layout and `/sdlc-adopt` named; JSON `foreign` lists `kiro` and `sdlc-legacy`, and `next` is `/sdlc-adopt` |
 | UT-007 | REQ-002 | `case_status_read_anchors_name_real_headings` | every `read` entry names a heading of the shipped `CONVENTIONS.md` |
 
 ## Not in this spec

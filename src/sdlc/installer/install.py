@@ -1,6 +1,6 @@
 """Install, upgrade and remove this package's skills in a harness's skills directory.
 
-Every operation works on the `sdlc-*` namespace of a target rather than on the
+Every operation works on the `sdlc` / `sdlc-*` namespace of a target rather than on the
 names this version ships: a skill merged away between releases has to leave on
 upgrade, or it lingers and answers an old slash command against paths that no
 longer exist. Names that are neither shipped nor retired belong to the user and
@@ -8,7 +8,7 @@ are never touched.
 """
 
 # SPEC: .sdlc/specs/installer/spec.md
-# IMPLEMENTS: INST:REQ-003, INST:REQ-004, INST:REQ-005, INST:REQ-006, INST:REQ-007, INST:REQ-009, INST:REQ-010
+# IMPLEMENTS: INST:REQ-003, INST:REQ-004, INST:REQ-005, INST:REQ-006, INST:REQ-007, INST:REQ-009, INST:REQ-010, INSTALL:REQ-007
 
 from __future__ import annotations
 
@@ -25,7 +25,11 @@ from sdlc.installer.registry import (
     resolve_home_path,
 )
 from sdlc.installer.skills import (
+    OWNERSHIP_MARKER,
+    ROUTER_SKILL_NAME,
     SKILLS_DIRECTORY,
+    is_in_skill_namespace,
+    mark_router_copy,
     list_shipped_skill_names,
     list_shipped_skills,
 )
@@ -49,15 +53,26 @@ def is_ours(name: str, shipped_names: Sequence[str]) -> bool:
     return name in shipped_names or name in RETIRED_SKILLS
 
 
+def is_our_copy(path: Path, shipped_names: Sequence[str]) -> bool:
+    """Whether the installed directory *path* is this package's to replace or remove.
+
+    An `sdlc-*` name is ours when we ship or shipped it. The bare `sdlc` name is
+    ours only when the copy carries the marker this installer writes into it.
+    """
+    if path.name == ROUTER_SKILL_NAME:
+        return (path / OWNERSHIP_MARKER).is_file()
+    return is_ours(path.name, shipped_names)
+
+
 def list_installed_skills(target: Path) -> List[Path]:
-    """Every `sdlc-*` skill directory currently in *target*, by name."""
+    """Every `sdlc` or `sdlc-*` skill directory currently in *target*, by name."""
     if not target.is_dir():
         return []
     return sorted(
         (
             entry
             for entry in target.iterdir()
-            if entry.is_dir() and entry.name.startswith("sdlc-")
+            if entry.is_dir() and is_in_skill_namespace(entry.name)
         ),
         key=lambda entry: entry.name,
     )
@@ -68,16 +83,23 @@ def install_into(target: Path, skills: Sequence[Path], dry_run: bool, log: Log) 
     log(f"Target: {target}")
     create_directory(target, dry_run, log)
     shipped = tuple(skill.name for skill in skills)
+    blocked = set()
     for existing in list_installed_skills(target):
-        if existing.name in shipped:
+        if existing.name in shipped and is_our_copy(existing, shipped):
             continue
-        if is_ours(existing.name, shipped):
+        if existing.name in shipped:
+            blocked.add(existing.name)
+            log(f"  kept {existing.name} (not ours — left untouched; not installed)")
+        elif is_ours(existing.name, shipped):
             remove_tree(existing, dry_run, log)
             log(f"  removed {existing.name} (no longer shipped)")
         else:
             log(f"  kept {existing.name} (not ours — left untouched)")
     for skill in skills:
+        if skill.name in blocked:
+            continue
         copy_tree(skill, target / skill.name, dry_run, log)
+        mark_router_copy(target / skill.name, dry_run)
         log(f"  installed {skill.name}")
 
 
@@ -91,7 +113,7 @@ def uninstall_from(
         return
     removed = False
     for existing in list_installed_skills(target):
-        if not is_ours(existing.name, shipped_names):
+        if not is_our_copy(existing, shipped_names):
             log(f"  kept {existing.name} (not ours — left untouched)")
             continue
         remove_tree(existing, dry_run, log)
@@ -111,7 +133,7 @@ def remove_superseded_copies(
             continue
         announced = False
         for existing in list_installed_skills(path):
-            if not is_ours(existing.name, shipped_names):
+            if not is_our_copy(existing, shipped_names):
                 continue
             if not announced:
                 log(f"Superseded: {path} (an earlier version installed here)")

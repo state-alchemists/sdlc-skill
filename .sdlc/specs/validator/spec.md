@@ -23,7 +23,7 @@
 - `REQ-015` (AC-007): The validator SHALL classify a file as a test by path component, path fragment or filename stem, and never by substring.
 - `REQ-016` (AC-007): WHERE `.sdlc/config.json` declares layout, heading, comment or scan settings, the validator SHALL extend its defaults with them.
 - `REQ-017` (AC-007): IF `.sdlc/config.json` is malformed, THEN the validator SHALL report a `config` ERROR naming the key.
-- `REQ-018` (AC-008): WHEN an SDLC artifact sits at a legacy path, detected by exact file name or by content, the validator SHALL report `legacy-layout` INFO.
+- `REQ-018` (AC-008): WHEN an SDLC artifact sits at a legacy path, detected by exact file name or by content, the validator SHALL report `legacy-layout` WARNING.
 - `REQ-019` (AC-009): IF a requirement is not canonical uppercase EARS or contains an unverifiable term, THEN the validator SHALL report an `ears` WARNING.
 - `REQ-020` (AC-001): IF a spec has no test plan, a plan row cites a removed or undefined ID, a planned test id of a non-draft spec is covered by no test file, or two plan rows carry the same ID, THEN the validator SHALL report the matching `missing-test-plan`, `plan-stale-row`, `plan-unknown-row`, `plan-test-uncovered` or `duplicate-id` finding, the last as an ERROR at the spec file and the line of the second row.
 - `REQ-021` (AC-001): IF a scanned file is skipped, or a spec or brief has an unclosed code fence, THEN the validator SHALL report `skipped-file` or `unclosed-fence`.
@@ -90,7 +90,7 @@ See `.sdlc/requirements/entity-dictionary.md` — Feature (slug, feature_key), R
 | UT-015 | REQ-015 | `case_colocated_go_test_is_classified_as_a_test`, `case_maven_layout_is_classified_correctly`, `case_browser_suite_is_classified_as_a_test`, `case_terraform_native_test_is_classified_as_a_test` | common layouts | classified as test |
 | UT-016 | REQ-016 | `case_config_source_override_reclassifies_a_path`, `case_localised_heading_declared_in_config_resolves`, `case_generated_and_vendored_globs_are_accepted_and_skipped` | config overrides | defaults extended |
 | UT-017 | REQ-017 | `case_malformed_config_is_reported_not_ignored` | invalid JSON | `config` ERROR |
-| UT-018 | REQ-018 | `case_legacy_steering_documents_are_detected`, `case_ordinary_docs_architecture_is_not_legacy` | legacy files; plain `docs/architecture.md` | `legacy-layout` only for the former |
+| UT-018 | REQ-018 | `case_legacy_steering_documents_are_detected`, `case_ordinary_docs_architecture_is_not_legacy` | legacy files; plain `docs/architecture.md` | `legacy-layout` WARNING only for the former |
 | UT-019 | REQ-019 | `case_lowercase_shall_is_flagged`, `case_vague_requirement_term_is_flagged`, `case_compound_requirement_is_flagged`, `case_canonical_ears_is_not_flagged_as_deprecated` | EARS variants | `ears` WARNING only for non-canonical |
 | UT-020 | REQ-020 | `case_missing_test_plan_warns`, `case_planned_test_that_nothing_covers_warns`, `case_test_plan_row_for_a_removed_requirement_errors`, `case_duplicate_test_plan_id_errors` | plan gaps | matching `plan-*` finding |
 | UT-021 | REQ-021 | `case_oversized_file_skip_is_reported`, `case_unclosed_fence_in_a_spec_is_reported` | oversized file; unclosed fence | `skipped-file`; `unclosed-fence` |

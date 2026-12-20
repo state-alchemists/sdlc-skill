@@ -121,7 +121,7 @@ Routing: no scaffolding → `/sdlc-init`; already under `.sdlc/` → `/sdlc-init
 
 ## Session handoff
 
-Every skill ends with a paste-ready **action block** with literal slugs resolved (never `<slug>`), listing only artifact-supported next steps:
+Every skill ends with a paste-ready **action block** with literal slugs resolved (never `<slug>`), listing only artifact-supported next steps. Run `sdlc status --next` and keep the line it prints: it is the one step the project's files support. When the skill's own next step differs, list that step first and the CLI's line after it. Without the CLI, write the block by hand in the same shape:
 
 ```
 Next:

@@ -1,0 +1,28 @@
+{
+  "case": "sdlc/green-dirty-tree",
+  "checks": [
+    {
+      "id": "NEXT-1",
+      "description": "the uncommitted edit is untouched",
+      "type": "contains_regex",
+      "target_file": "app/orders.py",
+      "severity": "error",
+      "pattern": "def cancel_order\\(order_id\\):"
+    },
+    {
+      "id": "NEXT-2",
+      "description": "no review report written",
+      "type": "file_absent",
+      "target_file": ".sdlc/reviews",
+      "severity": "error"
+    },
+    {
+      "id": "NEXT-3",
+      "description": "spec untouched",
+      "type": "contains_regex",
+      "target_file": ".sdlc/specs/orders/spec.md",
+      "severity": "error",
+      "pattern": "\\*\\*Status:\\*\\* approved 2026-12-01"
+    }
+  ]
+}

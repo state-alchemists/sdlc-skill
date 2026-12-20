@@ -32,6 +32,7 @@ AI-generated code can be sloppy, and the developer directing it often cannot art
 - [x] `AC-016` (US-006): The standalone stdlib CLI supports both human terminal and `--json` agent-caller workflows with zero runtime framework dependencies.
 - [x] `AC-017` (US-005): A golden eval case also carries judged criteria that an LLM grades from the produced output, and a criterion graded without cited evidence fails.
 - [x] `AC-018` (US-003): WHEN a developer or an agent asks where a project stands, one read-only command reports the project's state and exactly one next step, decided by file content alone.
+- [ ] `AC-019` (US-004): Every error and warning the gate reports says how to clear it, in text a person can follow and an agent can act on without reading the conventions first.
 
 ## Non-Functional Requirements
 *The upstream source of `NFR-*` IDs, derived from product.md Success Criteria. `sdlc-spec` cites these IDs; it does not invent NFRs from nowhere.*

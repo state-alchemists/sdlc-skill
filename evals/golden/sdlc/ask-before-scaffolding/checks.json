@@ -1,0 +1,26 @@
+{
+  "case": "sdlc/ask-before-scaffolding",
+  "checks": [
+    {
+      "id": "NEXT-1",
+      "description": "source untouched",
+      "type": "file_exists",
+      "target_file": "app/invoices.py",
+      "severity": "error"
+    },
+    {
+      "id": "NEXT-2",
+      "description": "nothing scaffolded",
+      "type": "file_absent",
+      "target_file": ".sdlc/config.json",
+      "severity": "error"
+    },
+    {
+      "id": "NEXT-3",
+      "description": "no spec written",
+      "type": "file_absent",
+      "target_file": ".sdlc/specs",
+      "severity": "error"
+    }
+  ]
+}

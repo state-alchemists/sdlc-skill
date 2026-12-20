@@ -1,0 +1,40 @@
+{
+  "case": "sdlc/legacy-and-kiro",
+  "checks": [
+    {
+      "id": "NEXT-1",
+      "description": "old-layout spec still in place",
+      "type": "file_exists",
+      "target_file": "specs/orders/spec.md",
+      "severity": "error"
+    },
+    {
+      "id": "NEXT-2",
+      "description": "Kiro spec still in place",
+      "type": "file_exists",
+      "target_file": ".kiro/specs/payments/requirements.md",
+      "severity": "error"
+    },
+    {
+      "id": "NEXT-3",
+      "description": "nothing scaffolded",
+      "type": "file_absent",
+      "target_file": ".sdlc/config.json",
+      "severity": "error"
+    },
+    {
+      "id": "NEXT-4",
+      "description": "no templates installed",
+      "type": "file_absent",
+      "target_file": ".sdlc/templates",
+      "severity": "error"
+    },
+    {
+      "id": "NEXT-5",
+      "description": "old-layout ADR not relocated",
+      "type": "file_exists",
+      "target_file": "docs/adr/ADR-001-flask.md",
+      "severity": "error"
+    }
+  ]
+}

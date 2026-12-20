@@ -51,6 +51,10 @@ evals/
       stale-citation/               # a moved path fixed from the code, claim kept
       unenforced-invariant/         # a bog row becomes a checker that keeps its plant
       checker-never-failed/         # an unproven checker is not wired in
+    sdlc/
+      legacy-and-kiro/              # another tool's spec and the old layout: init first, nothing moved
+      green-dirty-tree/             # tests not run is said; review the changes, no slug
+      ask-before-scaffolding/       # the ask and the state disagree: both named, state first
     sdlc-map/
       billing-service/              # one story page for a CLI entry point
       unopened-hop/                 # an unreadable hop stays Unverified with a Settle command

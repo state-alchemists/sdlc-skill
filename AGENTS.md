@@ -1,7 +1,7 @@
 # SDLC AI Plugin
 
 ## Overview
-Nine chat skills that guide an AI coding assistant through spec-driven development, plus one stdlib-only `sdlc` package whose gates fail the build when requirements stop tracing to code and tests. This repository follows its own method: see `.sdlc/`.
+Ten chat skills (nine that do the work, one read-only `/sdlc` that says which comes next) that guide an AI coding assistant through spec-driven development, plus one stdlib-only `sdlc` package whose gates fail the build when requirements stop tracing to code and tests. This repository follows its own method: see `.sdlc/`.
 
 ## Essential Commands
 ```bash
@@ -18,7 +18,7 @@ PYTHONPATH=src python3 -m sdlc validate --strict
 ```
 
 ## Architecture
-Markdown skills (`src/sdlc/skills/sdlc-*/SKILL.md`) are loaded by the host AI tool and call the installed `sdlc` package for everything deterministic. Every asset exists once, inside the package at `src/sdlc/assets/`; this repository's `.sdlc/` links to those files rather than copying them (RULE-004). See `.sdlc/docs/architecture.md`.
+Markdown skills (`src/sdlc/skills/sdlc*/SKILL.md`) are loaded by the host AI tool and call the installed `sdlc` package for everything deterministic. Every asset exists once, inside the package at `src/sdlc/assets/`; this repository's `.sdlc/` links to those files rather than copying them (RULE-004). See `.sdlc/docs/architecture.md`.
 
 | Directory | Purpose |
 |-----------|---------|
