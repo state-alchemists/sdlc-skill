@@ -9,7 +9,8 @@ import os
 
 from sdlc.traceability.base import Report, read_file_text
 from sdlc.traceability.ears import check_ears_syntax
-from sdlc.traceability.patterns import FEATURE_KEY_TOKEN_PATTERN, TEST_ID_PATTERN
+from sdlc.traceability.files import get_plan_ids
+from sdlc.traceability.patterns import FEATURE_KEY_TOKEN_PATTERN
 from sdlc.traceability.spec_parse import find_first_existing_path, parse_spec
 
 
@@ -40,6 +41,7 @@ def check_spec_hygiene(
         # Here, not in the coverage pass: a legacy test plan's UT-/IT- ids are
         # COVERS targets, so they must be known before tags are resolved.
         resolve_test_plan(root, slug, spec, location, spec_report)
+        _check_repeated_plan_ids(spec, spec_report)
         specs_by_slug[slug] = spec
     return specs_by_slug, slug_by_key
 
@@ -113,7 +115,8 @@ def resolve_test_plan(root, slug, spec, spec_location, report):
     )
     spec["test_plan_text"] = read_file_text(legacy_path) or ""
     spec["test_plan_location"] = location
-    spec["test_ids"] = set(TEST_ID_PATTERN.findall(spec["test_plan_text"]))
+    plan_line_by_id, spec["repeated_plan_ids"] = get_plan_ids(spec["test_plan_text"])
+    spec["test_ids"] = set(plan_line_by_id)
 
 
 def _parse_one_spec(slug, spec_path, location, spec_report, config):
@@ -147,6 +150,17 @@ def _register_feature_key(feature_key, slug, location, spec_report, slug_by_key)
         )
     else:
         slug_by_key[feature_key] = slug
+
+
+def _check_repeated_plan_ids(spec, spec_report):
+    """duplicate-id — a test-plan ID names one row, reported at the repeat."""
+    for test_id, line_number, first_line in spec["repeated_plan_ids"]:
+        spec_report.add_error(
+            "duplicate-id",
+            "Test-plan ID %s is used by a second row (first at line %d). "
+            "Give each planned test its own ID." % (test_id, first_line),
+            "%s:%d" % (spec["test_plan_location"], line_number),
+        )
 
 
 def _check_spec_ids(spec, slug, location, spec_report):

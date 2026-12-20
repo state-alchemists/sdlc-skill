@@ -25,12 +25,17 @@
 - `REQ-017` (AC-007): IF `.sdlc/config.json` is malformed, THEN the validator SHALL report a `config` ERROR naming the key.
 - `REQ-018` (AC-008): WHEN an SDLC artifact sits at a legacy path, detected by exact file name or by content, the validator SHALL report `legacy-layout` INFO.
 - `REQ-019` (AC-009): IF a requirement is not canonical uppercase EARS or contains an unverifiable term, THEN the validator SHALL report an `ears` WARNING.
-- `REQ-020` (AC-001): IF a spec has no test plan, a plan row cites a removed or undefined ID, or a planned test id is covered by no test file, THEN the validator SHALL report the matching `missing-test-plan`, `plan-stale-row`, `plan-unknown-row` or `plan-test-uncovered` finding.
+- `REQ-020` (AC-001): IF a spec has no test plan, a plan row cites a removed or undefined ID, a planned test id is covered by no test file, or two plan rows carry the same ID, THEN the validator SHALL report the matching `missing-test-plan`, `plan-stale-row`, `plan-unknown-row`, `plan-test-uncovered` or `duplicate-id` finding, the last as an ERROR at the spec file and the line of the second row.
 - `REQ-021` (AC-001): IF a scanned file is skipped, or a spec or brief has an unclosed code fence, THEN the validator SHALL report `skipped-file` or `unclosed-fence`.
 - `REQ-022` (AC-007): WHERE `.sdlc/config.json` declares `layout.docs_root`, the validator SHALL treat that directory as the canonical home of the steering documents and their ADRs.
 - `REQ-023` (AC-007): IF a declared `layout.docs_root` is absolute, contains `..`, or names no directory, THEN the validator SHALL report a `config` ERROR.
 - `REQ-024` (AC-001): IF a test file carries a `COVERS:` header and switches a test off, THEN the validator SHALL report a `skipped-cover` warning naming the marker without withdrawing the coverage.
 - `REQ-025` (AC-007): The validator SHALL ship `*.egg-info/*` and `*.dist-info/*` as default generated globs, so a package build artifact left in the tree is never scanned as the project's source.
+- `REQ-026` (AC-001): The validator SHALL read planned test IDs only from the first column of the table rows under the test-plan heading.
+- `REQ-027` (AC-002): The validator SHALL read an NFR ID only from the first column of the table rows under `## Non-Functional Requirements` or from a list line under an outside-code heading.
+- `REQ-028` (AC-004): The validator SHALL read every ID of the shape prefix, hyphen, optional capital letter and digits (`REQ-001`, `E2E-A001`) in a tag and in a test-plan row.
+- `REQ-029` (AC-004): WHEN a tag line ends in a comma, the validator SHALL read the IDs on each directly following comment line.
+- `REQ-030` (AC-004): IF a tag line ends in a comma and the next line is not a comment holding only IDs and commas, THEN the validator SHALL report a `tag-continuation` ERROR.
 
 ## Non-Functional Requirements
 
@@ -87,11 +92,16 @@ See `.sdlc/requirements/entity-dictionary.md` — Feature (slug, feature_key), R
 | UT-017 | REQ-017 | `case_malformed_config_is_reported_not_ignored` | invalid JSON | `config` ERROR |
 | UT-018 | REQ-018 | `case_legacy_steering_documents_are_detected`, `case_ordinary_docs_architecture_is_not_legacy` | legacy files; plain `docs/architecture.md` | `legacy-layout` only for the former |
 | UT-019 | REQ-019 | `case_lowercase_shall_is_flagged`, `case_vague_requirement_term_is_flagged`, `case_compound_requirement_is_flagged`, `case_canonical_ears_is_not_flagged_as_deprecated` | EARS variants | `ears` WARNING only for non-canonical |
-| UT-020 | REQ-020 | `case_missing_test_plan_warns`, `case_planned_test_that_nothing_covers_warns`, `case_test_plan_row_for_a_removed_requirement_errors` | plan gaps | matching `plan-*` finding |
+| UT-020 | REQ-020 | `case_missing_test_plan_warns`, `case_planned_test_that_nothing_covers_warns`, `case_test_plan_row_for_a_removed_requirement_errors`, `case_duplicate_test_plan_id_errors` | plan gaps | matching `plan-*` finding |
 | UT-021 | REQ-021 | `case_oversized_file_skip_is_reported`, `case_unclosed_fence_in_a_spec_is_reported` | oversized file; unclosed fence | `skipped-file`; `unclosed-fence` |
 | UT-022 | REQ-022, REQ-023 | `case_declared_docs_root_is_the_canonical_target`, `case_docs_root_outside_the_project_is_rejected` | `layout.docs_root` set to `_docs`, then to `../outside`, `/abs/docs`, `docs/../elsewhere` and blanks | no `legacy-layout` for documents already at `_docs`; `config` ERROR for each refused root |
 | UT-023 | REQ-024 | `case_a_skipped_test_still_carries_its_covers_and_says_so`, `case_a_deliberate_skip_can_say_so_on_its_own_line` | a test file with a module-level `pytestmark` skip; the same line carrying the escape | `skipped-cover` naming line 3 and REQ-001, coverage still counted; no finding with the escape |
 | UT-024 | REQ-025 | `case_a_package_build_artifact_is_not_scanned_as_source`, `case_vendored_and_third_party_directories_are_skipped_by_default` | `src/demo.egg-info/PKG-INFO` and `vendor/` / `third_party/` / `.terraform/` / `.vscode/` carrying tags and oversized files | no finding whose location is the artifact or skipped directory; gate clean |
+| UT-025 | REQ-026 | `case_prose_under_the_test_plan_is_not_read_as_ids` | a retirement note naming `UT-048`–`UT-052` above the plan table | no `plan-test-uncovered` for either ID |
+| UT-026 | REQ-027 | `case_prose_under_the_nfr_heading_is_not_an_nfr_definition` | prose mentioning an NFR ID under the NFR heading | no NFR definition, no trace finding for it |
+| UT-027 | REQ-028 | `case_letter_and_number_tag_id_is_read`, `case_letter_and_number_test_plan_id_is_checked` | `E2E-A001` in a tag and in a plan row | the tag counts; an uncovered row warns |
+| UT-028 | REQ-029 | `case_wrapped_tag_counts_every_id` | `# COVERS: X:REQ-001,` then `#   X:UT-001` | both IDs covered |
+| UT-029 | REQ-030 | `case_unreadable_continuation_is_an_error` | a comma-ended tag followed by prose | `tag-continuation` ERROR at the second line |
 
 ### Integration Tests
 N/A — the validator is a single file; every case above runs it end to end over a temporary project tree.

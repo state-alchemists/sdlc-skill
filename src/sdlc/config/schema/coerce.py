@@ -9,11 +9,11 @@ from typing import Any, Dict, List, Optional, Tuple
 
 
 def parse_severity(section: Dict[str, Any], prefix: str, errors: List[str]) -> str:
-    """Return 'warning' or 'error', recording an error for anything else."""
+    """Return 'info', 'warning' or 'error', recording an error for anything else."""
     value = section.get("severity", "warning")
-    if isinstance(value, str) and value.lower() in ("warning", "error"):
+    if isinstance(value, str) and value.lower() in ("info", "warning", "error"):
         return value.lower()
-    errors.append("%s.severity must be 'warning' or 'error'." % prefix)
+    errors.append("%s.severity must be 'info', 'warning' or 'error'." % prefix)
     return "warning"
 
 

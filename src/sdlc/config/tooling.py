@@ -12,6 +12,8 @@ import shutil
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from sdlc.scan_scope import remove_nested_checkouts
+
 SKIP_DIRECTORIES = frozenset(
     {
         ".git",
@@ -219,7 +221,9 @@ def _has_matching_pattern(root: Path, pattern: str) -> bool:
 
 def _find_named_file(root: Path, name_pattern: str) -> Optional[str]:
     for current, dirnames, filenames in os.walk(root):
-        dirnames[:] = [name for name in dirnames if name not in SKIP_DIRECTORIES]
+        dirnames[:] = remove_nested_checkouts(
+            current, [name for name in dirnames if name not in SKIP_DIRECTORIES]
+        )
         for filename in filenames:
             if fnmatch.fnmatchcase(filename, name_pattern):
                 return os.path.join(current, filename)

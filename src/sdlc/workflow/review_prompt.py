@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-import datetime
 import json
 import re
 from pathlib import Path
@@ -40,24 +39,6 @@ def build_review_prompt(
     )
 
 
-def render_review_report_markdown(
-    target_label: str,
-    provenance: str,
-    verdict: str,
-    report: CheckReport,
-    judgement_checks: List[Dict[str, str]],
-    judgement_findings: List[Dict[str, str]],
-    mode: str = "spec",
-) -> str:
-    """Render a structured Markdown review report carrying verification evidence."""
-    lines = ["# Review Report: %s" % target_label, ""]
-    lines.extend(_render_evidence(target_label, provenance, report, mode))
-    lines.extend(_render_compliance(judgement_checks, mode))
-    lines.extend(_render_findings(judgement_findings))
-    lines.extend(["", "## Verdict", "- **%s**" % verdict, ""])
-    return "\n".join(lines)
-
-
 def parse_reviewer_json(output: str) -> Dict[str, List[Dict[str, str]]]:
     """Extract structured checks and findings JSON from reviewer output."""
     text = output.strip()
@@ -80,17 +61,6 @@ def parse_reviewer_json(output: str) -> Dict[str, List[Dict[str, str]]]:
                 "findings": [f for f in findings if isinstance(f, dict)],
             }
     return {"checks": [], "findings": []}
-
-
-def write_review_report_file(root: Path, slug: str, markdown: str) -> str:
-    """Write `.sdlc/reviews/<slug>/report-<ts>.md` and return its repo-relative path."""
-    timestamp = datetime.datetime.now(datetime.timezone.utc).strftime(
-        "%Y-%m-%dT%H-%M-%SZ"
-    )
-    report_dir = root / ".sdlc" / "reviews" / slug
-    report_dir.mkdir(parents=True, exist_ok=True)
-    (report_dir / ("report-%s.md" % timestamp)).write_text(markdown, encoding="utf-8")
-    return ".sdlc/reviews/%s/report-%s.md" % (slug, timestamp)
 
 
 def _build_spec_review_prompt(
@@ -205,66 +175,3 @@ def _describe_scope(
     if only_paths:
         parts.append("paths=%s" % ", ".join(only_paths))
     return ", ".join(parts) or "working tree"
-
-
-def _render_evidence(
-    target_label: str, provenance: str, report: CheckReport, mode: str
-) -> List[str]:
-    counts = report.get_counts()
-    cmd = (
-        "sdlc check --feature %s --strict" % target_label
-        if mode == "spec"
-        else "sdlc check --strict"
-    )
-    lines = [
-        "## Review Context",
-        "Mode: `%s`. Provenance: `%s`. Verdict computed deterministically in Python."
-        % (mode, provenance),
-        "",
-        "## Verification Evidence",
-        "| Gate | Command | Result |",
-        "|------|---------|--------|",
-        "| Deterministic checks | `%s` | %d errors, %d warnings, %d info |"
-        % (cmd, counts["errors"], counts["warnings"], counts["info"]),
-    ]
-    for gate in report.command_gates:
-        status = "PASS" if gate.is_passing() else "FAIL (exit %d)" % gate.exit_code
-        lines.append("| %s | `%s` | %s |" % (gate.name, gate.command, status))
-    return lines
-
-
-def _render_compliance(judgement_checks: List[Dict[str, str]], mode: str) -> List[str]:
-    heading = "## Spec Compliance" if mode == "spec" else "## Review Checks"
-    lines = ["", heading, "| Check | Status | Notes |", "|-------|--------|-------|"]
-    for item in judgement_checks:
-        lines.append(
-            "| %s | %s | %s |"
-            % (
-                item.get("name", "Check"),
-                item.get("status", "PARTIAL"),
-                item.get("notes", ""),
-            )
-        )
-    return lines
-
-
-def _render_findings(judgement_findings: List[Dict[str, str]]) -> List[str]:
-    lines = [
-        "",
-        "## Findings",
-        "| Severity | File | Issue | If you merge this | How you would find out | Gate candidate |",
-        "|----------|------|-------|-------------------|------------------------|----------------|",
-    ]
-    for item in judgement_findings:
-        lines.append(
-            "| %s | %s | %s | %s | %s | %s |"
-            % (
-                item.get("severity", "MEDIUM"),
-                item.get("file", ""),
-                item.get("issue", ""),
-                item.get("consequence", ""),
-                item.get("how_to_detect", ""),
-                item.get("gate_candidate", "none"),
-            )
-        )
-    return lines

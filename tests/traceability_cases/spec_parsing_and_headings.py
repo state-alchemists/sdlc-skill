@@ -5,6 +5,7 @@
 
 from traceability_cases.helpers import (
     get_findings,
+    get_matching_findings,
     get_spec_text_findings,
     has_finding,
 )
@@ -167,3 +168,81 @@ def case_localised_heading_declared_in_config_resolves():
     assert not has_finding(
         findings, check="missing-test-plan"
     ), "a test-plan heading declared in config.json was not recognised"
+
+
+PLAN_SPEC_HEAD = (
+    "# Feature Spec: Demo\n\n**Feature Key:** USERMGMT\n\n"
+    "## Requirements\n\n- `REQ-001` (AC-001): The system SHALL sign up users.\n\n"
+)
+
+
+def case_letter_and_number_test_plan_id_is_checked():
+    """`E2E-A001` matched no ID pattern, so a planned test nothing covered passed."""
+    spec_text = PLAN_SPEC_HEAD + (
+        "## Test Plan\n\n| ID | Req |\n|----|-----|\n"
+        "| UT-001 | REQ-001 |\n| E2E-A001 | REQ-001 |\n"
+    )
+    untagged = get_spec_text_findings(spec_text)
+    assert has_finding(
+        untagged, check="plan-test-uncovered", message="E2E-A001"
+    ), "a planned E2E-A001 that no test covers was never checked"
+    tagged = get_spec_text_findings(
+        spec_text,
+        test="# COVERS: USERMGMT:REQ-001, USERMGMT:UT-001, USERMGMT:E2E-A001\n",
+    )
+    assert not has_finding(
+        tagged, check="plan-test-uncovered"
+    ), "a COVERS tag for E2E-A001 did not satisfy the planned row"
+    assert not has_finding(
+        tagged, check="dangling-tag"
+    ), "a COVERS tag for E2E-A001 was reported as pointing at nothing"
+
+
+def case_duplicate_test_plan_id_errors():
+    """Two `UT-001` rows used to pass; the error sits at the second row's line."""
+    spec_text = PLAN_SPEC_HEAD + (
+        "## Test Plan\n\n| ID | Req |\n|----|-----|\n"
+        "| UT-001 | REQ-001 |\n| UT-001 | REQ-001 |\n"
+    )
+    findings = get_spec_text_findings(spec_text)
+    duplicates = get_matching_findings(findings, severity="ERROR", check="duplicate-id")
+    assert len(duplicates) == 1, "a repeated test-plan ID was not reported once"
+    row_lines = [
+        number
+        for number, line in enumerate(spec_text.splitlines(), 1)
+        if line == "| UT-001 | REQ-001 |"
+    ]
+    second_row_line = row_lines[1]
+    assert duplicates[0][3].endswith(
+        "spec.md:%d" % second_row_line
+    ), "duplicate-id is not anchored at the second row: %s" % (duplicates[0][3],)
+
+
+def case_prose_under_the_test_plan_is_not_read_as_ids():
+    """'Retired: `UT-048`–`UT-052`' made two phantom planned tests."""
+    findings = get_spec_text_findings(
+        PLAN_SPEC_HEAD
+        + "## Test Plan\n\nRetired: `UT-048`–`UT-052`; see UT-099 in the notes.\n\n"
+        "| ID | Req |\n|----|-----|\n| UT-001 | REQ-001 |\n"
+    )
+    assert not has_finding(
+        findings, check="plan-test-uncovered"
+    ), "prose under the Test Plan was read as planned test IDs"
+
+
+def case_prose_under_the_nfr_heading_is_not_an_nfr_definition():
+    """Only a table row's first cell defines an NFR in that section."""
+    findings = get_spec_text_findings(
+        PLAN_SPEC_HEAD + "## Non-Functional Requirements\n\n"
+        "| ID | Requirement | Target | Validated By |\n|----|----|----|----|\n"
+        "| NFR-001 | Stays fast | 1s | review |\n\n"
+        "- `NFR-009`: retired last quarter\n\n"
+        "## Test Plan\n\n| ID | Req |\n|----|-----|\n| UT-001 | REQ-001 |\n",
+        source="# IMPLEMENTS: USERMGMT:REQ-001, USERMGMT:NFR-001\n",
+    )
+    assert not has_finding(
+        findings, check="trace-code", message="NFR-009"
+    ), "a bullet under the NFR heading was read as an NFR definition"
+    assert has_finding(
+        findings, check="trace-test", message="NFR-001"
+    ), "the NFR table row stopped being a definition"

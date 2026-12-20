@@ -17,6 +17,15 @@ EXIT_WARNINGS = 1
 EXIT_ERRORS = 2
 
 
+def get_finding_severity(configured: str) -> str:
+    """Map a configured severity (`error`, `warning`, `info`) to a finding severity.
+
+    `info` is reported but never fails `--strict`; anything unrecognised is a
+    warning, the safe default for a value the config parser already rejected.
+    """
+    return {"error": ERROR, "info": INFO}.get(configured, WARNING)
+
+
 @dataclass(frozen=True)
 class Finding:
     severity: str

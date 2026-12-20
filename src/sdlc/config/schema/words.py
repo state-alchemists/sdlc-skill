@@ -145,6 +145,13 @@ DEFAULT_ALLOWED_ACTIONS = (
     "raise",
     "warn",
     "fail",
+    "generate",
+    "persist",
+    "flush",
+    "setup",
+    "coerce",
+    "wait",
+    "import",
 )
 DEFAULT_DENIED_FILE_STEMS = (
     "utils",

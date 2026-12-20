@@ -194,3 +194,81 @@ def case_bad_gate_value_is_reported():
     assert not has_finding(
         findings, check="gate-relaxed"
     ), "a malformed gate value silently relaxed the gate"
+
+
+REQUIREMENT = "- `REQ-001` (AC-001): The system SHALL sign up users."
+
+
+def case_wrapped_tag_counts_every_id():
+    """`# COVERS: X:REQ-001,` then `#   X:UT-001` dropped UT-001 without a word."""
+    cases = {
+        "python line comments": (
+            os.path.join("tests", "test_users.py"),
+            "# COVERS: USERMGMT:REQ-001,\n#   USERMGMT:UT-001\n",
+        ),
+        "javadoc block comment": (
+            os.path.join("src", "test", "java", "UsersTest.java"),
+            "/* COVERS: USERMGMT:REQ-001,\n *   USERMGMT:UT-001 */\n",
+        ),
+        "three-line wrap": (
+            os.path.join("tests", "test_users.py"),
+            "# COVERS: USERMGMT:REQ-001,\n#   USERMGMT:UT-001,\n#   USERMGMT:UT-001\n",
+        ),
+    }
+    for name, (test_path, header) in cases.items():
+        findings = get_findings(
+            requirements=[REQUIREMENT],
+            source="# IMPLEMENTS: USERMGMT:REQ-001\n",
+            test=header,
+            test_path=test_path,
+        )
+        assert not has_finding(
+            findings, check="plan-test-uncovered"
+        ), "%s: an ID after the wrap was dropped" % (name,)
+        assert not has_finding(
+            findings, check="tag-continuation"
+        ), "%s: a readable continuation was reported as an error" % (name,)
+
+
+def case_unreadable_continuation_is_an_error():
+    """A trailing comma promises IDs; a line that cannot supply them is an ERROR."""
+    cases = {
+        "prose": "# COVERS: USERMGMT:REQ-001, USERMGMT:UT-001,\n# see the notes\n",
+        "blank line between": "# COVERS: USERMGMT:REQ-001, USERMGMT:UT-001,\n\n#   X\n",
+        "no comment follows": "# COVERS: USERMGMT:REQ-001, USERMGMT:UT-001,\n",
+        "a new tag instead": "# COVERS: USERMGMT:REQ-001,\n# COVERS: USERMGMT:UT-001\n",
+    }
+    for name, header in cases.items():
+        findings = get_findings(
+            requirements=[REQUIREMENT],
+            source="# IMPLEMENTS: USERMGMT:REQ-001\n",
+            test=header,
+        )
+        assert has_severity(
+            findings, "ERROR", check="tag-continuation"
+        ), "%s: a comma with nothing readable after it was dropped silently" % (name,)
+
+
+def case_letter_and_number_tag_id_is_read():
+    """A tag for `E2E-A001` must count, not vanish into an unmatched pattern."""
+    findings = get_findings(
+        requirements=[REQUIREMENT],
+        source="# IMPLEMENTS: USERMGMT:REQ-001\n",
+        test="# COVERS: USERMGMT:REQ-001, USERMGMT:UT-001, USERMGMT:E2E-A001\n",
+        test_plan_rows=("| UT-001 | REQ-001 |", "| E2E-A001 | REQ-001 |"),
+    )
+    assert not has_finding(
+        findings, check="plan-test-uncovered"
+    ), "a COVERS tag for E2E-A001 was not read"
+    assert not has_finding(
+        findings, check="dangling-tag"
+    ), "an E2E-A001 tag was reported as pointing at nothing"
+    stray = get_findings(
+        requirements=[REQUIREMENT],
+        source="# IMPLEMENTS: USERMGMT:REQ-001, USERMGMT:REQ-A002\n",
+        test="# COVERS: USERMGMT:REQ-001, USERMGMT:UT-001, USERMGMT:E2E-A999\n",
+    )
+    for undefined_id in ("REQ-A002", "E2E-A999"):
+        assert has_finding(
+            stray, check="dangling-tag", message=undefined_id
+        ), "a tag for the undefined %s was silently ignored" % (undefined_id,)

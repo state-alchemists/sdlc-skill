@@ -22,6 +22,7 @@ from sdlc.traceability.patterns import (
     CODE_FENCE_PATTERN,
     SKIP_MARKERS_BY_EXTENSION,
     SKIP_MARKER_ESCAPE,
+    TEST_PLAN_ROW_ID_PATTERN,
 )
 
 
@@ -111,20 +112,26 @@ def get_declared_heading_match(text, extra_headings):
 
 
 def get_comment_texts(file_text, extension, config):
-    """Return the comment text of every line, one entry per line that has one.
+    """Return the comment text of every line, one entry per line that has one."""
+    return [text for _, text in get_comment_lines(file_text, extension, config)]
+
+
+def get_comment_lines(file_text, extension, config):
+    """Return `(line_number, comment_text)` for every line that holds a comment.
 
     Not a lexer: one left-to-right pass that skips string literals. Block state
     carries across lines. A Python docstring is a string, so a header inside one
-    does not count (ANNOTATION.md puts it after the docstring).
+    does not count (ANNOTATION.md puts it after the docstring). The line number
+    lets a caller tell a continuation (the next line) from a distant comment.
     """
     line_leaders, block_pairs = get_comment_syntax(extension, config)
-    comment_texts = []
+    comment_lines = []
     close_marker = None
-    for line in file_text.splitlines():
+    for line_number, line in enumerate(file_text.splitlines(), 1):
         while line:
             if close_marker:
                 body, found, remainder = line.partition(close_marker)
-                comment_texts.append(body)
+                comment_lines.append((line_number, body))
                 if not found:
                     break
                 close_marker, line = None, remainder
@@ -135,11 +142,41 @@ def get_comment_texts(file_text, extension, config):
             if opener is None:
                 break
             if opener == "line":
-                comment_texts.append(line[offset + marker_length :])
+                comment_lines.append((line_number, line[offset + marker_length :]))
                 break
             close_marker = opener
             line = line[offset + marker_length :]
-    return comment_texts
+    return comment_lines
+
+
+def get_table_row_ids(text, row_pattern, first_line=1):
+    """Return `(id, line_number)` for every table row whose FIRST cell is an ID.
+
+    `first_line` is the file line of the first line of `text`. Prose, a later
+    column and a header row never match, so a mention is not a definition.
+    """
+    found = []
+    for offset, line in enumerate(text.splitlines()):
+        match = row_pattern.match(line)
+        if match:
+            found.append((match.group(1), first_line + offset))
+    return found
+
+
+def get_plan_ids(plan_text, first_line=1):
+    """Return `(first_line_by_id, repeats)` for a test plan's table rows.
+
+    `repeats` lists `(id, line, first_line)` for each row that reuses an ID.
+    """
+    first_line_by_id, repeats = {}, []
+    for test_id, line_number in get_table_row_ids(
+        plan_text, TEST_PLAN_ROW_ID_PATTERN, first_line
+    ):
+        if test_id in first_line_by_id:
+            repeats.append((test_id, line_number, first_line_by_id[test_id]))
+        else:
+            first_line_by_id[test_id] = line_number
+    return first_line_by_id, repeats
 
 
 def get_first_comment_opener(line, line_leaders, block_pairs):

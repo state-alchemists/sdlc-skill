@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Dict, List
 
 from sdlc.artifacts.symbols import FunctionSymbol, ParsedFileSymbols
-from sdlc.checks.finding import CheckReport, ERROR, WARNING
+from sdlc.checks.finding import CheckReport, get_finding_severity
 from sdlc.checks.shape.exempt import find_shape_exemption
 from sdlc.checks.shape.report import emit
 from sdlc.config.schema import ComplexityOpinionConfig, EngineConfig
@@ -24,7 +24,7 @@ def check_complexity_limits(
     cfg = engine_config.opinions.complexity
     if not cfg.enabled:
         return
-    severity = ERROR if cfg.severity == "error" else WARNING
+    severity = get_finding_severity(cfg.severity)
     for relative in source_files:
         parsed = symbols_by_path.get(relative)
         if parsed is None or not parsed.functions:

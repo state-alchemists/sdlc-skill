@@ -56,6 +56,7 @@ def case_shape_checks_flag_length_fanout_requirements_and_honor_allow():
                 "max_requirements_per_file": 1,
                 "max_requirements_per_spec": 1,
                 "max_document_lines": 10,
+                "max_spec_lines": 10,
                 "public_above_private": True,
                 "allow": {"app/exempt.py": "grandfathered fixture"},
             },

@@ -38,6 +38,7 @@
       "max_test_file_lines": 500,
       "max_function_lines": 50,
       "max_document_lines": 250,
+      "max_spec_lines": 450,
       "max_line_length": null,
       "exclude_module_docstring": false,
       "forbid_line_citations_in_docs": false,
@@ -79,7 +80,7 @@
     },
     "naming": {
       "enabled": true,
-      "severity": "warning",
+      "severity": "info",
       "enforce_bool_prefix": true,
       "enforce_action_prefix": true,
       "forbid_context_duplication": true,

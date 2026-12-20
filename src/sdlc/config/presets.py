@@ -31,6 +31,7 @@ def _build_size_and_complexity(
             "max_test_file_lines": 500,
             "max_function_lines": 50,
             "max_document_lines": 250,
+            "max_spec_lines": 450,
             "max_line_length": None,
             "exclude_module_docstring": False,
             "forbid_line_citations_in_docs": False,
@@ -73,7 +74,7 @@ def _build_org_and_naming(
         },
         "naming": {
             "enabled": is_standard,
-            "severity": severity,
+            "severity": "info" if is_standard and not is_strict else severity,
             "enforce_bool_prefix": True,
             "enforce_action_prefix": True,
             "forbid_context_duplication": True,

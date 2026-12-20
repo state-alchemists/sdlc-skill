@@ -12,9 +12,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Tuple
 
-REQ_BULLET_PATTERN = re.compile(r"^-\s+`(REQ-\d+)`(?:\s*\((AC-\d+)\))?:\s*(.+?)\s*$")
+REQ_BULLET_PATTERN = re.compile(
+    r"^-\s+`(REQ-[A-Z]?\d+)`(?:\s*\((AC-\d+)\))?:\s*(.+?)\s*$"
+)
 REMOVED_LINE_PATTERN = re.compile(
-    r"^-\s+`(REQ-\d+)`(?:\s*\((AC-\d+)\))?:\s*(?:REMOVED\s*(?:\([^)]*\))?\s*[—-]?\s*)?(.*)$"
+    r"^-\s+`(REQ-[A-Z]?\d+)`(?:\s*\((AC-\d+)\))?:\s*(?:REMOVED\s*(?:\([^)]*\))?\s*[—-]?\s*)?(.*)$"
 )
 PROMOTED_HEADER_PATTERN = re.compile(r"^(\*\*Promoted\*\*:\s*)(.+)$", re.MULTILINE)
 

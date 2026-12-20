@@ -1,7 +1,7 @@
 """Parsing a `spec.md` into IDs, texts, citations, and its test plan."""
 
 # SPEC: .sdlc/specs/validator/spec.md
-# IMPLEMENTS: VAL:REQ-010, VAL:REQ-011, VAL:REQ-020
+# IMPLEMENTS: VAL:REQ-010, VAL:REQ-011, VAL:REQ-020, VAL:REQ-026, VAL:REQ-027
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from sdlc.traceability.config import get_default_config
 from sdlc.traceability.files import (
     get_declared_heading_match,
     get_heading_title,
+    get_plan_ids,
     scan_code_fences,
 )
 from sdlc.traceability.patterns import (
@@ -22,10 +23,10 @@ from sdlc.traceability.patterns import (
     FEATURE_KEY_LINE_PATTERN,
     FEATURE_KEY_PATTERN,
     FUNCTIONAL_OUTSIDE_CODE_HEADING_PATTERN,
+    NFR_SECTION_HEADING_PATTERN,
     OUTSIDE_CODE_HEADING_PATTERN,
     REMOVED_MARKER_PATTERN,
     REQUIREMENT_LINE_PATTERN,
-    TEST_ID_PATTERN,
     TEST_PLAN_HEADING_PATTERN,
 )
 
@@ -49,7 +50,8 @@ def parse_spec(text, config=None):
     collected = _collect_spec_definitions(text, headings)
     feature_key_match = FEATURE_KEY_PATTERN.search(text)
     declared_key_match = FEATURE_KEY_LINE_PATTERN.search(text)
-    test_plan_text = get_test_plan_section(text, headings["test_plan"])
+    test_plan_text, plan_first_line = get_test_plan_section(text, headings["test_plan"])
+    plan_line_by_id, repeated_plan_ids = get_plan_ids(test_plan_text, plan_first_line)
     return {
         "feature_key": feature_key_match.group(1) if feature_key_match else None,
         "declared_feature_key_token": (
@@ -65,7 +67,8 @@ def parse_spec(text, config=None):
         "misplaced_exemptions": collected["misplaced_exemptions"],
         "relisted_nfrs": collected["relisted_nfrs"] - collected["outside_code_nfrs"],
         "test_plan_text": test_plan_text,
-        "test_ids": set(TEST_ID_PATTERN.findall(test_plan_text)),
+        "test_ids": set(plan_line_by_id),
+        "repeated_plan_ids": repeated_plan_ids,
         "unclosed_fence_line": unclosed_fence_line,
     }
 
@@ -88,19 +91,24 @@ def get_requirement_citation(remainder):
 
 
 def get_test_plan_section(text, extra_headings=()):
-    """Return the text under the spec's test-plan heading, or '' if absent."""
+    """Return `(text, first_line)` for the spec's test-plan section.
+
+    The text is empty when the spec has no such heading. `first_line` is the
+    file line the text starts on (the heading's own line), so a row found in
+    the section can be reported where it sits.
+    """
     heading_match = TEST_PLAN_HEADING_PATTERN.search(text)
     if not heading_match:
         heading_match = get_declared_heading_match(text, extra_headings)
     if not heading_match:
-        return ""
+        return "", 1
     section_start = heading_match.end()
+    first_line = text.count("\n", 0, section_start) + 1
     heading_level = len(heading_match.group(0).split()[0])
     next_heading = re.compile(r"^#{1,%d}\s+" % heading_level, re.M)
     next_match = next_heading.search(text, section_start)
-    return (
-        text[section_start : next_match.start()] if next_match else text[section_start:]
-    )
+    section_end = next_match.start() if next_match else len(text)
+    return text[section_start:section_end], first_line
 
 
 def get_spec_paths_by_slug(root):
@@ -162,6 +170,7 @@ def _collect_spec_definitions(text, headings):
         "current_heading": "",
         "is_outside_code_section": False,
         "is_functional_exemption_section": False,
+        "nfr_section_level": 0,
     }
     for line_number, line in enumerate(text.splitlines(), 1):
         _read_spec_line(line, line_number, headings, state)
@@ -172,19 +181,14 @@ def _read_spec_line(line, line_number, headings, state):
     """Update `state` from one spec line: a heading or a requirement definition."""
     stripped_line = line.strip()
     if stripped_line.startswith("#"):
-        state["current_heading"] = stripped_line
-        state["is_outside_code_section"] = is_matching_heading(
-            stripped_line, OUTSIDE_CODE_HEADING_PATTERN, headings["outside_code"]
-        )
-        state["is_functional_exemption_section"] = is_matching_heading(
-            stripped_line,
-            FUNCTIONAL_OUTSIDE_CODE_HEADING_PATTERN,
-            headings["outside_code_functional"],
-        )
+        _read_heading(stripped_line, headings, state)
     definition_match = REQUIREMENT_LINE_PATTERN.match(line)
     if not definition_match:
         return
     requirement_id, remainder = definition_match.group(1), definition_match.group(2)
+    is_nfr_prose = state["nfr_section_level"] and not stripped_line.startswith("|")
+    if is_nfr_prose and requirement_id.startswith("NFR-"):
+        return
     if REMOVED_MARKER_PATTERN.match(get_requirement_text(remainder)):
         state["removed_ids"].add(requirement_id)
         return
@@ -205,6 +209,24 @@ def _read_spec_line(line, line_number, headings, state):
         state["ac_citations"][requirement_id] = set(
             AC_CITATION_PATTERN.findall(get_requirement_citation(remainder))
         )
+
+
+def _read_heading(heading, headings, state):
+    """Record which section a heading opens: exemption lists and the NFR table."""
+    state["current_heading"] = heading
+    state["is_outside_code_section"] = is_matching_heading(
+        heading, OUTSIDE_CODE_HEADING_PATTERN, headings["outside_code"]
+    )
+    state["is_functional_exemption_section"] = is_matching_heading(
+        heading,
+        FUNCTIONAL_OUTSIDE_CODE_HEADING_PATTERN,
+        headings["outside_code_functional"],
+    )
+    nfr_heading = NFR_SECTION_HEADING_PATTERN.match(heading)
+    if nfr_heading:
+        state["nfr_section_level"] = len(nfr_heading.group(1))
+    elif len(heading) - len(heading.lstrip("#")) <= state["nfr_section_level"]:
+        state["nfr_section_level"] = 0
 
 
 def _mark_repeated_id(requirement_id, state):

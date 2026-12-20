@@ -97,6 +97,29 @@ def case_key_claim_and_quickfix_promotion_are_deterministic():
         assert (spec_dir / "archive" / delta_file.name).is_file()
 
 
+def case_promote_reads_letter_and_number_requirement_ids():
+    """A `REQ-A001` bullet in a delta used to be skipped without a word."""
+    with tempfile.TemporaryDirectory() as tmp:
+        spec_dir = Path(tmp) / ".sdlc" / "specs" / "demo"
+        spec_dir.mkdir(parents=True)
+        spec_file = spec_dir / "spec.md"
+        spec_file.write_text(
+            "# Feature Spec: Demo\n\n**Feature Key:** DEMO\n\n## Requirements\n"
+            "- `REQ-A001` (AC-001): The system SHALL hash passwords.\n\n"
+            "## Test Plan\n",
+            encoding="utf-8",
+        )
+        delta_file = spec_dir / "quickfix-2026-12-05T00-00-00Z.md"
+        delta_file.write_text(
+            "**Promoted**: no\n\n## MODIFIED\n"
+            "- `REQ-A001` (AC-001): The system SHALL hash passwords with Argon2id.\n",
+            encoding="utf-8",
+        )
+        promoted, summary = promote_quickfix_delta(delta_file, today="2026-12-05")
+        assert promoted, summary
+        assert "Argon2id" in spec_file.read_text(encoding="utf-8")
+
+
 def case_implement_workflow_reverts_sdlc_edits_retries_and_guards_depth():
     """Implement workflow reverts `.sdlc/` edits, succeeds on retry, and blocks recursion."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -205,6 +228,38 @@ def case_review_workflow_runs_checks_isolates_runner_and_maps_verdict():
         )
         assert rejected.verdict == VERDICT_REQUEST_CHANGES
         assert rejected.exit_code == EXIT_ERRORS
+
+
+def case_deterministic_review_lists_every_gate_finding_and_names_the_verdict_rule():
+    """The report counted '1 warnings' but its Findings table was empty."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _init_git_project(root, with_code=True)
+        warned = run_review_workflow(
+            root, "demo", deterministic_only=True, write_report=False
+        )
+        findings = _get_findings_section(warned.report_markdown)
+        assert "`tests-missing`" in findings, warned.report_markdown
+        assert warned.verdict == VERDICT_COMMENT
+        rules = [rule["rule"] for rule in warned.to_dict()["verdict_rules"]]
+        assert rules == ["gate-warnings", "not-independent-review"], rules
+        assert "Rule `gate-warnings`" in warned.report_markdown
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _init_git_project(root)
+        blocked = run_review_workflow(
+            root, "demo", deterministic_only=True, with_tests=False, write_report=False
+        )
+        findings = _get_findings_section(blocked.report_markdown)
+        assert "`trace-code`" in findings and "`trace-test`" in findings, findings
+        assert blocked.verdict == VERDICT_REQUEST_CHANGES
+        assert blocked.verdict_reasons[0][0] == "gate-errors", blocked.verdict_reasons
+
+
+def _get_findings_section(markdown: str) -> str:
+    """Return the text of the report's `## Findings` section."""
+    return markdown.split("## Findings", 1)[1].split("## Verdict", 1)[0]
 
 
 def case_review_fails_when_the_reviewer_edits_the_worktree():

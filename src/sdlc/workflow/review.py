@@ -17,16 +17,27 @@ from sdlc.checks.runner import run_checks
 from sdlc.config.loader import load_engine_config
 from sdlc.traceability.spec_parse import get_spec_paths_by_slug
 from sdlc.workflow.isolation import check_review_isolation, get_worktree_fingerprint
-from sdlc.workflow.review_prompt import (
-    build_review_prompt,
-    parse_reviewer_json,
+from sdlc.workflow.review_prompt import build_review_prompt, parse_reviewer_json
+from sdlc.workflow.review_report import (
     render_review_report_markdown,
     write_review_report_file,
 )
+from sdlc.workflow.review_verdict import (
+    VERDICT_APPROVE,
+    VERDICT_COMMENT,
+    VERDICT_REQUEST_CHANGES,
+    compute_review_verdict,
+    get_review_verdict,
+)
 
-VERDICT_APPROVE = "APPROVE"
-VERDICT_COMMENT = "COMMENT"
-VERDICT_REQUEST_CHANGES = "REQUEST CHANGES"
+__all__ = [
+    "VERDICT_APPROVE",
+    "VERDICT_COMMENT",
+    "VERDICT_REQUEST_CHANGES",
+    "ReviewResult",
+    "compute_review_verdict",
+    "run_review_workflow",
+]
 
 
 @dataclass
@@ -41,12 +52,16 @@ class ReviewResult:
     report_markdown: str = ""
     judgement_checks: List[Dict[str, str]] = field(default_factory=list)
     judgement_findings: List[Dict[str, str]] = field(default_factory=list)
+    verdict_reasons: List[Tuple[str, str]] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
             "slug": self.slug,
             "mode": self.mode,
             "verdict": self.verdict,
+            "verdict_rules": [
+                {"rule": rule, "why": why} for rule, why in self.verdict_reasons
+            ],
             "provenance": self.provenance,
             "report_path": self.report_path,
             "exit_code": self.exit_code,
@@ -123,33 +138,6 @@ def run_review_workflow(
     )
 
 
-def compute_review_verdict(
-    report: CheckReport,
-    judgement_checks: List[Dict[str, str]],
-    provenance: str,
-) -> str:
-    """Deterministically map deterministic + judgement outcomes to a review verdict."""
-    counts = report.get_counts()
-    failed_gate = any(not gate.is_passing() for gate in report.command_gates)
-    has_fail = any(
-        str(item.get("status", "")).upper() == "FAIL" for item in judgement_checks
-    )
-    if counts["errors"] > 0 or failed_gate or has_fail:
-        return VERDICT_REQUEST_CHANGES
-    has_partial = any(
-        str(item.get("status", "")).upper() != "PASS" for item in judgement_checks
-    )
-    is_independent = provenance.startswith("fresh-isolated")
-    if (
-        counts["warnings"] > 0
-        or has_partial
-        or not judgement_checks
-        or not is_independent
-    ):
-        return VERDICT_COMMENT
-    return VERDICT_APPROVE
-
-
 def _build_review_result(
     root: Path,
     mode: str,
@@ -161,7 +149,7 @@ def _build_review_result(
     judgement_findings: List[Dict[str, str]],
     write_report: Optional[bool],
 ) -> ReviewResult:
-    verdict = compute_review_verdict(report, judgement_checks, provenance)
+    verdict, verdict_reasons = get_review_verdict(report, judgement_checks, provenance)
     target_label = slug or (effective_diff or "changes")
     markdown = render_review_report_markdown(
         target_label,
@@ -171,6 +159,7 @@ def _build_review_result(
         judgement_checks,
         judgement_findings,
         mode=mode,
+        verdict_reasons=verdict_reasons,
     )
     should_write = _should_write_report(root, mode, write_report)
     report_rel = (
@@ -180,6 +169,7 @@ def _build_review_result(
         slug=target_label,
         mode=mode,
         verdict=verdict,
+        verdict_reasons=verdict_reasons,
         provenance=provenance,
         report_path=report_rel,
         report_markdown=markdown,
@@ -193,13 +183,22 @@ def _build_review_result(
 def _build_unknown_feature_result(slug: str, error_message: str) -> ReviewResult:
     report = CheckReport()
     report.add_error("unknown-feature", error_message, ".sdlc/specs/")
+    verdict, verdict_reasons = get_review_verdict(report, [], "invalid-feature")
     markdown = render_review_report_markdown(
-        slug, "invalid-feature", VERDICT_REQUEST_CHANGES, report, [], [], mode="spec"
+        slug,
+        "invalid-feature",
+        verdict,
+        report,
+        [],
+        [],
+        mode="spec",
+        verdict_reasons=verdict_reasons,
     )
     return ReviewResult(
         slug=slug,
         mode="spec",
-        verdict=VERDICT_REQUEST_CHANGES,
+        verdict=verdict,
+        verdict_reasons=verdict_reasons,
         provenance="invalid-feature",
         report_path="",
         report_markdown=markdown,

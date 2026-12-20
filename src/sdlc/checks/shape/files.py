@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import List, Optional, Sequence, Set, Tuple
 
 from sdlc.checks.traceability import TraceabilityContext
+from sdlc.scan_scope import remove_nested_checkouts
 
 
 def collect_project_files(
@@ -28,8 +29,9 @@ def collect_project_files(
     unowned = config["layout"]["generated_globs"] + config["layout"]["vendored_globs"]
     results: List[Tuple[str, str]] = []
     for directory, subdirectories, filenames in os.walk(str(root)):
-        subdirectories[:] = sorted(
-            name for name in subdirectories if name not in skip_directories
+        subdirectories[:] = remove_nested_checkouts(
+            directory,
+            sorted(name for name in subdirectories if name not in skip_directories),
         )
         for filename in sorted(filenames):
             if os.path.splitext(filename)[1].lower() in validator.SKIPPED_EXTENSIONS:

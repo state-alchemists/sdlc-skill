@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 from typing import Any, List, Set
@@ -13,6 +14,7 @@ from sdlc.checks.finding import CheckReport
 from sdlc.checks.shape.exempt import find_shape_exemption
 from sdlc.checks.shape.files import count_lines, to_relative
 from sdlc.checks.shape.report import emit
+from sdlc.scan_scope import remove_nested_checkouts
 
 ROOT_DOCS = ("README.md", "AGENTS.md")
 EXCLUDED_DOC_FILENAMES = frozenset({"CONVENTIONS.md", "ANNOTATION.md"})
@@ -23,18 +25,32 @@ FENCE_RE = re.compile(r"^\s*```")
 def check_document_sizes(
     root: Path, docs_root: str, lines_cfg: Any, severity: str, report: CheckReport
 ) -> None:
-    """Report SDLC documents over `max_document_lines` and optional line citations."""
-    limit = getattr(lines_cfg, "max_document_lines", None)
+    """Report documents over their length limit, and optional line citations.
+
+    A spec carries its own test plan, so it answers to `max_spec_lines`; every
+    other document answers to `max_document_lines`.
+    """
+    document_limit = getattr(lines_cfg, "max_document_lines", None)
+    spec_limit = getattr(lines_cfg, "max_spec_lines", document_limit)
     forbid_citations = getattr(lines_cfg, "forbid_line_citations_in_docs", False)
     allow = getattr(lines_cfg, "allow", {})
-    if limit is None and not forbid_citations:
+    if document_limit is None and spec_limit is None and not forbid_citations:
         return
     for relative in _collect_document_paths(root, docs_root):
         reason = find_shape_exemption(relative, allow)
+        is_spec = _is_spec_document(relative)
+        limit = spec_limit if is_spec else document_limit
         if limit is not None:
-            _check_one_document_length(root, relative, limit, reason, severity, report)
+            _check_one_document_length(
+                root, relative, limit, reason, severity, report, is_spec
+            )
         if forbid_citations and reason is None:
             _check_doc_line_citations(root, relative, severity, report)
+
+
+def _is_spec_document(relative: str) -> bool:
+    """True for `.sdlc/specs/<slug>/spec.md`; deltas and reports are documents."""
+    return relative.startswith(".sdlc/specs/") and relative.endswith("/spec.md")
 
 
 def _check_one_document_length(
@@ -44,6 +60,7 @@ def _check_one_document_length(
     reason: Any,
     severity: str,
     report: CheckReport,
+    is_spec: bool = False,
 ) -> None:
     line_count = count_lines(root / relative)
     if line_count is None or line_count <= limit:
@@ -59,7 +76,8 @@ def _check_one_document_length(
         report,
         severity,
         "doc-length",
-        "Document has %d lines (limit %d)." % (line_count, limit),
+        "%s has %d lines (limit %d)."
+        % ("Spec" if is_spec else "Document", line_count, limit),
         relative,
     )
 
@@ -102,7 +120,7 @@ def _collect_document_paths(root: Path, docs_root: str) -> List[str]:
         root / docs_root,
     ):
         if folder.is_dir():
-            candidates.extend(sorted(folder.rglob("*.md")))
+            candidates.extend(_find_markdown_files(folder))
     seen: Set[str] = set()
     paths: List[str] = []
     for path in candidates:
@@ -113,3 +131,12 @@ def _collect_document_paths(root: Path, docs_root: str) -> List[str]:
             seen.add(relative)
             paths.append(relative)
     return paths
+
+
+def _find_markdown_files(folder: Path) -> List[Path]:
+    """Return every `.md` file below `folder`, skipping nested checkouts."""
+    found: List[Path] = []
+    for current, dirnames, filenames in os.walk(str(folder)):
+        dirnames[:] = remove_nested_checkouts(current, dirnames)
+        found.extend(Path(current) / name for name in filenames if name.endswith(".md"))
+    return sorted(found)

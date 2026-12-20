@@ -13,6 +13,7 @@ LINES_KEYS = (
     "max_test_file_lines",
     "max_function_lines",
     "max_document_lines",
+    "max_spec_lines",
     "max_line_length",
 )
 ORGANIZATION_KEYS = (
