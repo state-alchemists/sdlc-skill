@@ -5,6 +5,7 @@
 
 from traceability_cases.helpers import (
     get_findings,
+    get_matching_findings,
     get_spec_text_findings,
     has_finding,
 )
@@ -195,6 +196,26 @@ def case_letter_and_number_test_plan_id_is_checked():
     assert not has_finding(
         tagged, check="dangling-tag"
     ), "a COVERS tag for E2E-A001 was reported as pointing at nothing"
+
+
+def case_duplicate_test_plan_id_errors():
+    """Two `UT-001` rows used to pass; the error sits at the second row's line."""
+    spec_text = PLAN_SPEC_HEAD + (
+        "## Test Plan\n\n| ID | Req |\n|----|-----|\n"
+        "| UT-001 | REQ-001 |\n| UT-001 | REQ-001 |\n"
+    )
+    findings = get_spec_text_findings(spec_text)
+    duplicates = get_matching_findings(findings, severity="ERROR", check="duplicate-id")
+    assert len(duplicates) == 1, "a repeated test-plan ID was not reported once"
+    row_lines = [
+        number
+        for number, line in enumerate(spec_text.splitlines(), 1)
+        if line == "| UT-001 | REQ-001 |"
+    ]
+    second_row_line = row_lines[1]
+    assert duplicates[0][3].endswith(
+        "spec.md:%d" % second_row_line
+    ), "duplicate-id is not anchored at the second row: %s" % (duplicates[0][3],)
 
 
 def case_prose_under_the_test_plan_is_not_read_as_ids():

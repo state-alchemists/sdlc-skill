@@ -1,7 +1,7 @@
 """Parsing a `spec.md` into IDs, texts, citations, and its test plan."""
 
 # SPEC: .sdlc/specs/validator/spec.md
-# IMPLEMENTS: VAL:REQ-009, VAL:REQ-010, VAL:REQ-011, VAL:REQ-020
+# IMPLEMENTS: VAL:REQ-010, VAL:REQ-011, VAL:REQ-020
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def parse_spec(text, config=None):
     feature_key_match = FEATURE_KEY_PATTERN.search(text)
     declared_key_match = FEATURE_KEY_LINE_PATTERN.search(text)
     test_plan_text, plan_first_line = get_test_plan_section(text, headings["test_plan"])
-    plan_line_by_id, _ = get_plan_ids(test_plan_text, plan_first_line)
+    plan_line_by_id, repeated_plan_ids = get_plan_ids(test_plan_text, plan_first_line)
     return {
         "feature_key": feature_key_match.group(1) if feature_key_match else None,
         "declared_feature_key_token": (
@@ -68,6 +68,7 @@ def parse_spec(text, config=None):
         "relisted_nfrs": collected["relisted_nfrs"] - collected["outside_code_nfrs"],
         "test_plan_text": test_plan_text,
         "test_ids": set(plan_line_by_id),
+        "repeated_plan_ids": repeated_plan_ids,
         "unclosed_fence_line": unclosed_fence_line,
     }
 
