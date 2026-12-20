@@ -209,7 +209,10 @@ DEPRECATED_LEADING_THEN_HINTS = [
 
 # A quoted span is copy the system emits, not requirement vocabulary. Blanked
 # to a space so word boundaries survive.
-QUOTED_SPAN_PATTERN = re.compile("`[^`]*`|\"[^\"]*\"|'[^']*'|“[^”]*”")
+# A single quote opens or closes a span only away from a word: `spec's` does not.
+QUOTED_SPAN_PATTERN = re.compile(
+    "`[^`]*`|\"[^\"]*\"|(?<![\\w'])'[^']*'(?![\\w])|“[^”]*”"
+)
 
 
 EARS_LEADING_KEYWORDS = frozenset(("WHEN", "WHILE", "WHERE", "IF", "THEN"))
