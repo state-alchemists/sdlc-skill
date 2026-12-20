@@ -1,5 +1,56 @@
 # Changelog
 
+## 2.0.0 — 2026-12-20
+
+A redesign for people and agents who don't already know the method. `/sdlc` says what to do next, the CLI does the bookkeeping the skills used to do by hand, and specs from other tools can be imported. Major version, because two slash commands are retired.
+
+### Upgrading
+
+Run `pip install -U zrb-sdlc-skill`, then `sdlc install`. Tested from 1.0.3:
+
+- **Removed:** `sdlc-quickfix` and `sdlc-tend`, from every harness home they were installed in.
+- **Installed:** the new `/sdlc` router, and fresh copies of the other seven skills.
+- **Left untouched:** any skill you wrote yourself, including one named `sdlc` or `sdlc-*`.
+
+| Retired | Use instead |
+|---------|-------------|
+| `/sdlc-quickfix` | `/sdlc-spec`: a change to an existing spec becomes a delta (ADR-015) |
+| `/sdlc-tend` | `/sdlc-map`, whose maintain mode keeps the map in repair |
+
+Existing specs keep working. A spec with no `**Status:**` line counts as approved.
+
+### Added
+
+- **`/sdlc` and `sdlc status`.** `sdlc status` reports the project's state and the one next step, and `--next` prints it as an action block. The new `/sdlc` skill reports the same, and every skill ends its handoff with that block.
+- **Draft and approved specs.** A `**Status:** draft` spec reports its missing tags as information instead of failing the gate. Code tagged against a draft spec raises a warning.
+- **The CLI does the bookkeeping.**
+  - `sdlc spec new | delta | approve` writes and approves specs.
+  - `sdlc tag <file> <ID>...` writes or merges a file's trace header in the right comment syntax and place, `.vue`, `.svelte` and `.astro` included.
+  - ID ranges (`KEY:REQ-001..005`) are accepted, and the `SPEC:` line is optional.
+- **A fix under every finding.** Each `sdlc check` finding says how to clear it, and any `sdlc` command a fix names is checked against the real argument parser.
+- **Imports from other spec tools.**
+  - `sdlc adopt import kiro | speckit | openspec` writes one draft spec per source spec, which can be approved once its Notes are resolved.
+  - `sdlc adopt import legacy` moves the old in-repo layout under `.sdlc/` with `git mv`.
+  - `sdlc adopt survey` lists the subsystems to adopt, in order.
+- **Smaller surfaces.** `sdlc rules <topic>` prints one section of the conventions. `sdlc check --only trace` and `sdlc init --minimal` are new. Skills follow one five-part shape, at most 60 lines each.
+
+### Changed
+
+- **`sdlc promote` applies a delta whole, or writes nothing.**
+  - It reads the shipped quickfix template, adds Test Delta rows to the Test Plan, and places requirements under the exemption heading.
+  - It refuses, changing nothing, on a change it cannot place, an ID already in the spec, an already-promoted delta, or a line it cannot read.
+- **Brownfield routing.** An approved spec whose code exists but is untagged now leads to `/sdlc-adopt` to tag it, not to `/sdlc-implement`.
+- **Legacy layouts** are a warning, not an error. `sdlc init` names any foreign layout it finds next to the project.
+
+### Fixed
+
+- **Reviewer isolation:** a reviewer that edited an untracked file, or rewrote a large file with its size and modification time restored, was not caught.
+- **No commits yet:** `sdlc review` and `sdlc check --diff` refused a repository with no commits; HEAD now means the empty tree there.
+- **Spec Kit:** `adopt import legacy` no longer moves Spec Kit's `specs/` folder. Only its own folders are skipped, so an old SDLC folder beside them is still found.
+- **EARS check:** an apostrophe (`spec's`) could hide a SHALL from the requirement-wording check.
+- **Agent-runner tests:** two timing tests failed under load.
+- **Gate trust:** several silent traceability misses from #51 are now reported.
+
 ## 1.0.3 — 2026-12-07
 
 ### Added — an eval case can be judged on its prose, not only measured on its tree
