@@ -3,9 +3,9 @@
 
 # SPEC: .sdlc/specs/fix-hints/spec.md
 # COVERS: FIX:REQ-001, FIX:REQ-002, FIX:REQ-003, FIX:REQ-004, FIX:REQ-005,
-#   FIX:REQ-006, FIX:REQ-007, FIX:REQ-008, FIX:REQ-009,
+#   FIX:REQ-006, FIX:REQ-007, FIX:REQ-008, FIX:REQ-009, FIX:REQ-010,
 #   FIX:UT-001, FIX:UT-002, FIX:UT-003, FIX:UT-004, FIX:UT-005, FIX:UT-006,
-#   FIX:UT-007, FIX:IT-001, FIX:IT-002
+#   FIX:UT-007, FIX:UT-008, FIX:UT-009, FIX:IT-001, FIX:IT-002
 
 from __future__ import annotations
 
@@ -188,6 +188,35 @@ def case_trace_fix_names_tag_and_layout():
     assert "Code Layout" not in bare["fix"], bare
     covers = get_fix(get_findings(make_project()), "trace-test", "REQ-001")
     assert "`sdlc tag <file> DEMO:REQ-001 DEMO:UT-001`" in covers["fix"], covers
+
+
+def case_draft_fix_names_spec_approve():
+    """UT-008: the `draft-with-code` fix is the approve command, with the spec's slug."""
+    root = make_project()
+    spec = Path(root) / ".sdlc/specs/demo/spec.md"
+    spec.write_text(
+        spec.read_text(encoding="utf-8").replace("approved 2026-12-20", "draft"),
+        encoding="utf-8",
+    )
+    write(root, "app/a.py", "# IMPLEMENTS: DEMO:REQ-001\nx = 1\n")
+    found = get_fix(get_findings(root), "draft-with-code", "DEMO")
+    assert "`sdlc spec approve demo`" in found["fix"], found
+    assert "**Status:**" not in found["fix"], found
+    assert "app/a.py" in found["fix"], "the other way out names the tagged file"
+
+
+def case_uncovered_test_fix_names_the_one_covering_file():
+    """UT-009: one test file covers the REQ → `sdlc tag <that file>`; else the old text."""
+    root = make_project()
+    write(root, "tests/test_one.py", "# COVERS: DEMO:REQ-001\nx = 1\n")
+    found = get_fix(get_findings(root), "plan-test-uncovered", "UT-001")
+    assert "`sdlc tag tests/test_one.py DEMO:UT-001`" in found["fix"], found
+    write(root, "tests/test_two.py", "# COVERS: DEMO:REQ-001\nx = 1\n")
+    found = get_fix(get_findings(root), "plan-test-uncovered", "UT-001")
+    assert "sdlc tag" not in found["fix"], found
+    assert "`DEMO:UT-001` to the `COVERS:` header" in found["fix"], found
+    found = get_fix(get_findings(make_project()), "plan-test-uncovered", "UT-001")
+    assert "`DEMO:UT-001` to the `COVERS:` header" in found["fix"], found
 
 
 def case_fix_building_is_offline():
