@@ -161,11 +161,13 @@ def handle_spec_approve(args: argparse.Namespace) -> int:
     """Approve a spec unless a placeholder or a non-trace ERROR is still in it."""
     root = Path(args.root).resolve()
     slug = create_feature_slug(args.slug)
-    spec_path, _ = _find_spec(root, slug)
+    spec_path, specs = _find_spec(root, slug)
     if spec_path is None:
         message = "No spec for '%s'; use `sdlc spec new %s`." % (slug, slug)
         return _print_outcome((False, message, {}), args.as_json)
     relative = os.path.relpath(str(spec_path), str(root)).replace(os.sep, "/")
+    key = (specs.get(slug) or {}).get("feature_key")
+    identity = {"path": relative, "slug": slug, "key": key}
     report = CheckReport()
     run_traceability_check(root, report, slug, load_engine_config(root)[0].raw)
     problems = [
@@ -175,7 +177,7 @@ def handle_spec_approve(args: argparse.Namespace) -> int:
         and item.location.startswith(relative)
         and item.check not in TRACE_CHECKS
     ]
-    return _print_outcome(approve_spec(spec_path, problems), args.as_json)
+    return _print_outcome(approve_spec(spec_path, problems, identity), args.as_json)
 
 
 def add_promote_parser(sub: argparse._SubParsersAction) -> None:

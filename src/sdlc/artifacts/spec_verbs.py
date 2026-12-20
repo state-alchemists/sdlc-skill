@@ -18,9 +18,10 @@ from sdlc.artifacts.keys import (
     is_valid_feature_key,
 )
 from sdlc.config.loader import get_bundled_assets_root
+from sdlc.spec_status import STATUS_LINE_PATTERN, read_spec_status
 
 Outcome = Tuple[bool, str, Dict[str, Any]]
-STATUS_LINE_PATTERN = re.compile(r"^\*\*Status:\*\*.*$", re.M)
+
 KEY_LINE_PATTERN = re.compile(r"^\*\*Feature Key:\*\*.*$", re.M)
 PROMOTED_PLACEHOLDER = "{{yes — folded into spec.md / no — kept standalone}}"
 PLACEHOLDER_PATTERN = re.compile(r"\{\{[^{}\n]*\}\}")
@@ -107,11 +108,22 @@ def create_delta(
     return True, message, payload
 
 
-def approve_spec(spec_path: Path, problems: List[str]) -> Outcome:
-    """Set `**Status:** approved <today>`, or refuse naming every problem."""
+def approve_spec(
+    spec_path: Path, problems: List[str], identity: Dict[str, Any]
+) -> Outcome:
+    """Set `**Status:** approved <today>`, or refuse naming every problem.
+
+    `identity` holds the project-relative `path`, the `slug` and the `key`,
+    which every verb's JSON carries.
+    """
     text = spec_path.read_text(encoding="utf-8")
-    payload = {"path": spec_path.name, "problems": problems}
-    if re.search(r"^\*\*Status:\*\* approved\b", text, re.M):
+    payload = dict(identity, problems=problems)
+    status = read_spec_status(text)
+    if (
+        status["status_line"]
+        and status["status"] == "approved"
+        and not status["status_error"]
+    ):
         return True, "already approved", payload
     problems = problems + find_placeholders(text)
     payload["problems"] = problems

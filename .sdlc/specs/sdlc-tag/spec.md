@@ -56,7 +56,7 @@ A traceability header is the one thing the gate reads in every source and test f
 
 | ID | Req | Test Name | Scenario / Assertion |
 |----|-----|-----------|----------------------|
-| UT-001 | REQ-001 | `case_a_test_file_gets_covers_and_a_source_file_implements` | the same IDs on `tests/test_a.py` and `src/a.py`; `--role` overrides; `.ts`, `.css`, `.html`, `.sql` get their own comment syntax |
+| UT-001 | REQ-001 | `case_a_test_file_gets_covers_and_a_source_file_implements`, `case_a_relative_path_is_read_against_root` | the same IDs on `tests/test_a.py` and `src/a.py`; `--role` overrides; `.ts`, `.css`, `.html`, `.sql` get their own comment syntax |
 | UT-002 | REQ-002 | `case_the_header_goes_after_the_preamble` | shebang, encoding line, licence block, Python docstring, `<?php`, XML prolog, SQL directive → the header follows each, with a blank line after |
 | UT-003 | REQ-003 | `case_merging_keeps_every_id_sorted_with_ranges` | a copy of `src/sdlc/traceability/engine.py` with one ID added → the header line becomes sorted with ranges for runs, every other line and the `SPEC:` line untouched |
 | UT-004 | REQ-004 | `case_a_long_header_wraps_after_a_comma` | a copy of a wrapped test header plus many IDs, width 88 → continuation lines, no ID split, every line within the limit; the validator reads every ID |

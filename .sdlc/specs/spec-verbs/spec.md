@@ -41,7 +41,7 @@ A new spec today is a skeleton a model writes by hand: it claims a key with one 
 
 | Path | Owns | Depends on |
 |------|------|------------|
-| `src/sdlc/artifacts/spec_verbs.py` | The three verbs: render, write, approve; the placeholder scan | stdlib, `keys.py`, `config/` |
+| `src/sdlc/artifacts/spec_verbs.py` | The three verbs: render, write, approve; the placeholder scan | stdlib, `keys.py`, `config/`, `spec_status.py` |
 | `src/sdlc/cli/commands/artifacts.py` | The `sdlc spec` parsers and handlers | `artifacts/`, `spec_verbs.py`, `checks/`, `config/`, `status/`, `traceability/` |
 
 ## Test Plan
@@ -58,9 +58,9 @@ A new spec today is a skeleton a model writes by hand: it claims a key with one 
 | UT-006 | REQ-005 | `case_delta_without_a_spec_names_spec_new` | exit 2, nothing written, message names `sdlc spec new` |
 | UT-007 | REQ-006 | `case_approve_sets_the_status_adding_the_line` | draft → `approved <today>`; a spec with no status line gets one under the key line |
 | UT-008 | REQ-007 | `case_approve_refuses_placeholders_and_non_trace_errors` | a `{{x}}` in prose → exit 2 naming its line; a duplicate ID → exit 2 naming `dup-id`; a `{{path}}` in a Code Layout path cell → exit 2; trace errors alone, and `{{` in a code span in prose, do not block |
-| UT-009 | REQ-008 | `case_approving_an_approved_spec_changes_nothing` | file bytes identical, exit 0 |
+| UT-009 | REQ-008 | `case_approving_an_approved_spec_changes_nothing`, `case_an_indented_approved_line_is_left_alone` | file bytes identical, exit 0, also for an indented status line |
 | UT-010 | REQ-009 | `case_dry_run_writes_and_claims_nothing` | `new` and `delta` with `--dry-run` → output lists the paths, the tree and `.sdlc/keys/` unchanged |
-| UT-011 | REQ-010 | `case_json_output_carries_ok_and_the_path` | each verb with `--json` → `ok`, `message`, and `path`, `slug`, `key` |
+| UT-011 | REQ-010 | `case_json_output_carries_ok_and_the_path`, `case_approve_json_names_the_spec` | each verb with `--json` → `ok`, `message`, and `path`, `slug`, `key` |
 
 ## Rules compliance
 

@@ -53,7 +53,7 @@ def write_file_header(
     context = run_traceability_check(root, CheckReport(), raw_config=engine_config.raw)
     config = context.validator_config
     path = Path(file_argument)
-    path = (path if path.is_absolute() else Path.cwd() / path).resolve()
+    path = (path if path.is_absolute() else root / path).resolve()
     try:
         relative = path.relative_to(root.resolve()).as_posix()
     except ValueError:
