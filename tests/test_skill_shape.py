@@ -113,7 +113,8 @@ def get_all_parsers(parser, prefix=""):
     yield prefix.strip(), parser
     for action in parser._actions:
         choices = getattr(action, "choices", None)
-        for name, sub in (choices.items() if isinstance(choices, dict) else ()):
+        sub_parsers = choices.items() if isinstance(choices, dict) else ()
+        for name, sub in sub_parsers:
             if hasattr(sub, "format_help"):
                 yield from get_all_parsers(sub, "%s %s" % (prefix, name))
 
