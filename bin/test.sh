@@ -27,6 +27,7 @@ step "SDLC CLI checks, workflow, and installed-layout tests"
 "${PYTHON}" tests/test_sdlc_tooling.py
 "${PYTHON}" tests/test_sdlc_scan_scope.py
 "${PYTHON}" tests/test_sdlc_spec_status.py
+"${PYTHON}" tests/test_sdlc_spec_verbs.py
 "${PYTHON}" tests/test_sdlc_status.py
 "${PYTHON}" tests/test_sdlc_fix_hints.py
 "${PYTHON}" tests/test_sdlc_workflow.py

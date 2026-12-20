@@ -38,12 +38,12 @@ machine with no `sdlc` yet can install the skills that will call it.
 /sdlc-plan                 # problem brief + entity dictionary + ADRs + architecture
 
 # Per feature
-/sdlc-spec <feature>       # EARS spec + Code Layout + test plan (`sdlc key claim`)
+/sdlc-spec <feature>       # EARS spec + Code Layout + test plan (`sdlc spec new`)
 sdlc implement <slug>      # bounded coding loop + `.sdlc/` guard + `sdlc check --strict`
 sdlc review <slug>         # deterministic gates + fresh isolated review + Python verdict
 
 # Maintenance & brownfield
-/sdlc-quickfix <slug>      # 1–3 REQ delta + `sdlc promote <delta> --yes`
+/sdlc-quickfix <slug>      # 1–3 REQ delta (`sdlc spec delta`) + `sdlc promote <delta> --yes`
 /sdlc-adopt                # relocate legacy `.sdlc/`, reverse-engineer specs, annotate
 /sdlc-map                  # map unfamiliar code + install drift checkers
 /sdlc-tend                 # re-run checkers, triage drift, write at most 1 PLANT checker
@@ -67,6 +67,7 @@ Every command supports `--json` for outer AI agents (`zrb chat`, `agy`, `claude`
 | `sdlc show <asset> [--json]` | Prints a shipped asset (`CONVENTIONS.md`, `ANNOTATION.md`, `templates/spec.md`, `map/MAP.md`) before the project has a copy. |
 | `sdlc status [--next] [--feature <slug>] [--json]` | Read-only. Names the project's state (`foreign`, `empty`, `untraced`, `scaffolded`, `drafted`, `approved`, `partial`, `green`), the one skill to run next, and the facts behind it. Never runs your tests, always exits 0. |
 | `sdlc ratchet update [--json]` | Pins brownfield shape warning counts in `.sdlc/ratchet.json` so violations may only decrease; refuses while errors remain. |
+| `sdlc spec new <slug> --key KEY` / `delta <slug>` / `approve <slug>` | Claims the key and writes a draft spec; writes a stamped quickfix delta and prints the next free `REQ-*`; sets `**Status:** approved <today>` unless a placeholder or a non-trace error is left. `--dry-run` previews. |
 | `sdlc promote <delta> --yes` | Rewrites `ADDED`/`MODIFIED`/`REMOVED` requirements into `spec.md` without renumbering IDs and archives the delta. |
 | `sdlc implement <slug> [--runner auto\|zrb\|claude\|codex\|agy] [--plan-only]` | Runs headless coder with `.sdlc/` auto-revert guard, `sdlc check --strict` retry loop (cap 2), and `SDLC_DEPTH` recursion limit. |
 | `sdlc review <slug> [--runner auto\|...] [--deterministic-only]` | Runs `sdlc check --strict` + tests/lint first, invokes an isolated fresh-context reviewer, maps `APPROVE`/`COMMENT`/`REQUEST CHANGES` in Python, and writes `report-<ts>.md` with `## Verification Evidence` and `Gate candidate`. |

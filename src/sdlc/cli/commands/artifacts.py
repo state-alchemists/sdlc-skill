@@ -1,21 +1,31 @@
-"""`sdlc init`, `sdlc key`, and `sdlc promote`: scaffold and maintain spec artifacts."""
+"""`sdlc init`, `key`, `spec` and `promote`: scaffold and maintain spec artifacts."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-007
+# IMPLEMENTS: CLI:REQ-007, SPECV:REQ-007, SPECV:REQ-010
 
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
+from typing import Any, Dict, Tuple
 
-from sdlc.artifacts.keys import claim_feature_key
+from sdlc.artifacts.keys import claim_feature_key, create_feature_slug
 from sdlc.artifacts.promote import promote_quickfix_delta
-from sdlc.checks.finding import EXIT_CLEAN, EXIT_ERRORS
+from sdlc.artifacts.spec_verbs import approve_spec, create_delta, create_spec
+from sdlc.checks.finding import ERROR, EXIT_CLEAN, EXIT_ERRORS, CheckReport
+from sdlc.checks.traceability import run_traceability_check
 from sdlc.cli.formatters import format_json_payload
 from sdlc.config.bootstrap import VALID_PRESETS, write_project_config
+from sdlc.config.loader import load_engine_config
 from sdlc.config.tooling import get_tooling_recommendations
+from sdlc.status.feature import get_feature_status
+from sdlc.traceability.spec_key import get_spec_paths_by_slug
 from sdlc.workflow.init_project import run_init_scaffolding
+
+# Findings that approving a spec must not wait on: code and tests come after it.
+TRACE_CHECKS = ("trace-code", "trace-test")
 
 
 def add_init_parser(sub: argparse._SubParsersAction) -> None:
@@ -101,6 +111,77 @@ def handle_key_claim(args: argparse.Namespace) -> int:
     return EXIT_CLEAN if ok else EXIT_ERRORS
 
 
+def add_spec_parser(sub: argparse._SubParsersAction) -> None:
+    """Register `sdlc spec new | delta | approve`."""
+    p = sub.add_parser("spec", help="Write a new spec, a quickfix delta, or approve.")
+    verbs = p.add_subparsers(dest="spec_command", required=True)
+    for verb, handler, help_text in (
+        ("new", handle_spec_new, "Claim a key and write a draft spec."),
+        ("delta", handle_spec_delta, "Write a quickfix delta beside the spec."),
+        ("approve", handle_spec_approve, "Set the status line to approved today."),
+    ):
+        command = verbs.add_parser(verb, help=help_text)
+        command.add_argument("slug", help="Feature slug or name.")
+        command.add_argument("--root", default=".", help="Project root directory.")
+        command.add_argument(
+            "--json", action="store_true", dest="as_json", help="Emit JSON output."
+        )
+        if verb != "approve":
+            command.add_argument(
+                "--dry-run", action="store_true", help="Preview without writing."
+            )
+        if verb == "new":
+            command.add_argument("--key", required=True, help="Feature Key to claim.")
+            command.add_argument("--name", default=None, help="Title of the spec.")
+        command.set_defaults(handler=handler)
+
+
+def handle_spec_new(args: argparse.Namespace) -> int:
+    """Claim the key and write a draft spec for a slug that has none."""
+    root = Path(args.root).resolve()
+    exists = create_feature_slug(args.slug) in get_spec_paths_by_slug(str(root))
+    outcome = create_spec(root, args.slug, args.key, args.name, args.dry_run, exists)
+    return _print_outcome(outcome, args.as_json)
+
+
+def handle_spec_delta(args: argparse.Namespace) -> int:
+    """Write a quickfix delta beside an existing spec and name the next REQ ID."""
+    root = Path(args.root).resolve()
+    slug = create_feature_slug(args.slug)
+    spec_path, specs = _find_spec(root, slug)
+    status = get_feature_status(root, slug, specs) if spec_path else {}
+    outcome = create_delta(
+        root,
+        spec_path,
+        slug,
+        status.get("key") or "",
+        status.get("next_req") or "",
+        args.dry_run,
+    )
+    return _print_outcome(outcome, args.as_json)
+
+
+def handle_spec_approve(args: argparse.Namespace) -> int:
+    """Approve a spec unless a placeholder or a non-trace ERROR is still in it."""
+    root = Path(args.root).resolve()
+    slug = create_feature_slug(args.slug)
+    spec_path, _ = _find_spec(root, slug)
+    if spec_path is None:
+        message = "No spec for '%s'; use `sdlc spec new %s`." % (slug, slug)
+        return _print_outcome((False, message, {}), args.as_json)
+    relative = os.path.relpath(str(spec_path), str(root)).replace(os.sep, "/")
+    report = CheckReport()
+    run_traceability_check(root, report, slug, load_engine_config(root)[0].raw)
+    problems = [
+        "%s: %s (%s)" % (item.check, item.message, item.location)
+        for item in report.findings
+        if item.severity == ERROR
+        and item.location.startswith(relative)
+        and item.check not in TRACE_CHECKS
+    ]
+    return _print_outcome(approve_spec(spec_path, problems), args.as_json)
+
+
 def add_promote_parser(sub: argparse._SubParsersAction) -> None:
     """Register `sdlc promote`."""
     p = sub.add_parser("promote", help="Promote a quickfix delta into spec.md.")
@@ -133,4 +214,24 @@ def handle_promote(args: argparse.Namespace) -> int:
         print(format_json_payload({"ok": ok, "message": message}))
     else:
         print(message)
+    return EXIT_CLEAN if ok else EXIT_ERRORS
+
+
+def _find_spec(root: Path, slug: str) -> Tuple[Any, Dict[str, Dict[str, Any]]]:
+    """Return the spec's path (or None) and every parsed spec, by slug."""
+    path = get_spec_paths_by_slug(str(root)).get(slug)
+    if path is None:
+        return None, {}
+    context = run_traceability_check(
+        root, CheckReport(), None, load_engine_config(root)[0].raw
+    )
+    return Path(path), context.specs_by_slug
+
+
+def _print_outcome(outcome: Tuple[bool, str, Dict[str, Any]], as_json: bool) -> int:
+    ok, message, payload = outcome
+    if as_json:
+        print(format_json_payload(dict(payload, ok=ok, message=message)))
+    else:
+        print(message, file=sys.stdout if ok else sys.stderr)
     return EXIT_CLEAN if ok else EXIT_ERRORS

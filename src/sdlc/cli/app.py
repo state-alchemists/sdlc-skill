@@ -14,6 +14,7 @@ from sdlc.cli.commands.artifacts import (
     add_init_parser,
     add_key_parser,
     add_promote_parser,
+    add_spec_parser,
 )
 from sdlc.cli.commands.checks import (
     add_check_parser,
@@ -54,6 +55,7 @@ def create_argument_parser() -> argparse.ArgumentParser:
     add_init_parser(sub)
     add_key_parser(sub)
     add_promote_parser(sub)
+    add_spec_parser(sub)
     add_ratchet_parser(sub)
     add_implement_parser(sub)
     add_review_parser(sub)
