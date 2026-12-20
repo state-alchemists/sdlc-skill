@@ -28,6 +28,8 @@ REMOVED_LINE_PATTERN = re.compile(
     r"^-\s+`(REQ-[A-Z]?\d+)`(?:\s*\((AC-\d+)\))?:\s*(?:REMOVED\s*(?:\([^)]*\))?\s*[—-]?\s*)?(.*)$"
 )
 PROMOTED_HEADER_PATTERN = re.compile(r"^(\*\*Promoted\*\*:\s*)(.+)$", re.MULTILINE)
+LIST_ITEM_PATTERN = re.compile(r"^[-*+]\s+\S")
+NONE_ITEM_PATTERN = re.compile(r"^[-*+]\s+none\.?$", re.IGNORECASE)
 COVERS_PATTERN = re.compile(r"\s+[—–-]+\s+covers\s+(.*)$")
 EXEMPT_HEADING = "## Requirements With No In-Code Verification"
 REQUIREMENT_HEADINGS = ("## requirements", EXEMPT_HEADING.lower())
@@ -61,8 +63,12 @@ def parse_quickfix_delta(delta_text: str) -> DeltaChanges:
         if stripped.startswith("#"):
             part, action, exempt = _read_heading(stripped, part, action, exempt)
             continue
-        if action and stripped.startswith("- `"):
+        if not action or not LIST_ITEM_PATTERN.match(stripped):
+            continue
+        if stripped.startswith("- `"):
             _read_item(changes, part, action, exempt, stripped)
+        elif not NONE_ITEM_PATTERN.match(stripped):
+            changes.unreadable.append(stripped)  # an item in no form promote reads
     return changes
 
 
