@@ -17,6 +17,7 @@ class LinesOpinionConfig:
     max_test_file_lines: Optional[int] = 500
     max_function_lines: Optional[int] = 50
     max_document_lines: Optional[int] = 250
+    max_spec_lines: Optional[int] = 450
     max_line_length: Optional[int] = None
     exclude_module_docstring: bool = False
     forbid_line_citations_in_docs: bool = False

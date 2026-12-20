@@ -158,6 +158,7 @@ def _build_legacy_shape_view(opinions: OpinionsConfig) -> ShapeConfig:
         max_file_lines=lines.max_file_lines if lines.enabled else None,
         max_function_lines=lines.max_function_lines if lines.enabled else None,
         max_document_lines=lines.max_document_lines if lines.enabled else None,
+        max_spec_lines=lines.max_spec_lines if lines.enabled else None,
         max_files_per_directory=org.max_files_per_directory if org.enabled else None,
         max_requirements_per_file=(
             org.max_requirements_per_file if org.enabled else None

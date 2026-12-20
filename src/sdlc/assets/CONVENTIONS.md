@@ -53,7 +53,7 @@ A weed is one correction recorded as state: the symptom, the `file:line` that sh
 
 What writers follow and reviewers check (numeric caps in `.sdlc/config.json` → `shape`; brownfield baselines in `.sdlc/ratchet.json`):
 
-- **Size:** keep files readable in one sitting (`shape.max_file_lines`, `shape.max_requirements_per_file`, `shape.max_document_lines`); split by responsibility.
+- **Size:** keep files readable in one sitting (`shape.max_file_lines`, `shape.max_requirements_per_file`, `shape.max_document_lines`, `shape.max_spec_lines`); split by responsibility.
 - **Hierarchy & layout:** directories name responsibilities top-down. Declare the feature tree in `spec.md` → `## Code Layout`; stay within `shape.max_files_per_directory` source files; never invent a new top-level root.
 - **Public above private:** define public entry points, classes, and exported functions above `_private` helpers, and a caller above the callee it calls.
 - **Names:** follow [S-I-D](https://github.com/kettanaito/naming-cheatsheet) (Short, Intuitive, Descriptive) and A/HC/LC (`prefix? + action + high context + low context?`). Avoid contractions and duplicated context; keep language idioms (`i`, `err`, `ctx`). Use the entity dictionary's `## Vocabulary` table: a function, method, class, parameter or variable name that contains a word listed under `Not` is a `naming-glossary` finding.
@@ -66,6 +66,7 @@ Each limit has a reason, so a writer can tell a real violation from a number the
 | `max_file_lines` | 300 | A screen shows ~60 lines; 300 is five screens, the point where "scroll to find it" beats "split it". |
 | `max_function_lines` | 50 | A function you cannot read in one screen is one you reason about in pieces, and the pieces are where the bug hides. |
 | `max_document_lines` | 250 | Past 250 lines a document needs its own table of contents to be navigable, and the writer did not give it one. |
+| `max_spec_lines` | 450 | A spec holds its requirements and its whole test plan, so it runs longer than a steering document: this repository's specs take 73–114 lines for up to ten requirements, and a full plan with a row per case adds a few hundred. Past 450 lines a spec stops being read in one sitting and its slug usually names two features. |
 | `max_requirements_per_spec` | 10 | Ten requirements is about one capability; more means the slug names two things. |
 | `max_files_per_directory` | 10 | A directory you cannot scan by name needs subdirectories that say what is inside. |
 | `max_comment_ratio` | 0.25 | Above one comment per four code lines, the comments are usually narrating the code. |

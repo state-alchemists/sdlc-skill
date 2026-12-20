@@ -40,6 +40,7 @@ class ShapeConfig:
     max_files_per_directory: Optional[int] = 10
     max_requirements_per_spec: Optional[int] = 10
     max_document_lines: Optional[int] = 250
+    max_spec_lines: Optional[int] = 450
     public_above_private: bool = False
     caller_above_callee: bool = False
     enforce_layout_dependencies: bool = False

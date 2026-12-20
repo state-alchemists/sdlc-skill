@@ -19,6 +19,7 @@ from harness import run_cases
 from sdlc.checks.finding import EXIT_CLEAN, EXIT_WARNINGS
 from sdlc.checks.runner import run_checks
 from sdlc.config.loader import CONFIG_RELATIVE_PATH, load_engine_config
+from sdlc.config.presets import VALID_PRESETS, build_preset_opinions
 from sdlc.config.schema import migrate_legacy_config_dict
 
 ASSET_CONFIG = json.loads(
@@ -219,6 +220,76 @@ def case_naming_still_flags_a_noun_prefix():
             f for f in _check(root).findings if f.check == "naming-action-prefix"
         ]
         assert flagged, "a noun-first function name was not flagged"
+
+
+def _write_lines(root: Path, relative: str, count: int) -> None:
+    """Write a markdown file of exactly `count` lines."""
+    _seed(root, {relative: "".join("line %d\n" % n for n in range(count))})
+
+
+def _get_doc_length_findings(root: Path) -> dict:
+    """Return {location: finding} for every `doc-length` finding of a check run."""
+    report = _check(root)
+    return {f.location: f for f in report.findings if f.check == "doc-length"}
+
+
+def case_a_450_line_spec_passes_and_a_longer_one_warns():
+    """A spec carries its test plan, so it gets 450 lines; a steering document keeps 250."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _write_lines(root, ".sdlc/specs/long/spec.md", 300)
+        _write_lines(root, ".sdlc/specs/huge/spec.md", 460)
+        _write_lines(root, ".sdlc/docs/product.md", 260)
+        found = _get_doc_length_findings(root)
+        assert ".sdlc/specs/long/spec.md" not in found, "a 300-line spec was flagged"
+        assert "limit 450" in found[".sdlc/specs/huge/spec.md"].message, found
+        assert "limit 250" in found[".sdlc/docs/product.md"].message, found
+
+
+def case_max_spec_lines_is_configurable_migrated_and_validated():
+    """`max_spec_lines` is a real option: tunable, migrated from legacy `shape`, checked."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _seed(
+            root,
+            {
+                ".sdlc/config.json": json.dumps(
+                    {"opinions": {"lines": {"max_spec_lines": 100}}}
+                )
+            },
+        )
+        _write_lines(root, ".sdlc/specs/mid/spec.md", 120)
+        found = _get_doc_length_findings(root)
+        assert "limit 100" in found[".sdlc/specs/mid/spec.md"].message, found
+
+    config, errors = load_engine_config(Path(tempfile.mkdtemp()))
+    assert not errors, errors
+    assert config.opinions.lines.max_spec_lines == 450
+    assert config.opinions.lines.max_document_lines == 250
+    assert ASSET_CONFIG["opinions"]["lines"]["max_spec_lines"] == 450
+    migrated = migrate_legacy_config_dict({"shape": {"max_spec_lines": 600}})
+    assert migrated["opinions"]["lines"]["max_spec_lines"] == 600, migrated
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _seed(
+            root,
+            {
+                ".sdlc/config.json": json.dumps(
+                    {"opinions": {"lines": {"max_spec_lines": "many"}}}
+                )
+            },
+        )
+        _, errors = load_engine_config(root)
+        assert any("max_spec_lines" in message for message in errors), errors
+
+
+def case_every_preset_writes_the_spec_limit():
+    """`sdlc config init` writes the limit, so a fresh project is told about it."""
+    for preset in VALID_PRESETS:
+        lines = build_preset_opinions(preset)["lines"]
+        assert lines["max_spec_lines"] == 450, (preset, lines)
+        assert lines["max_document_lines"] == 250, (preset, lines)
 
 
 if __name__ == "__main__":

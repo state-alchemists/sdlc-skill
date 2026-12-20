@@ -31,6 +31,7 @@ def _build_size_and_complexity(
             "max_test_file_lines": 500,
             "max_function_lines": 50,
             "max_document_lines": 250,
+            "max_spec_lines": 450,
             "max_line_length": None,
             "exclude_module_docstring": False,
             "forbid_line_citations_in_docs": False,

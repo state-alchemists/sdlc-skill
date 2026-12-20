@@ -51,6 +51,9 @@ def parse_lines_opinion(section: Any, errors: List[str]) -> LinesOpinionConfig:
         max_document_lines=parse_optional_int(
             section, p, "max_document_lines", errors, d.max_document_lines
         ),
+        max_spec_lines=parse_optional_int(
+            section, p, "max_spec_lines", errors, d.max_spec_lines
+        ),
         max_line_length=parse_optional_int(
             section, p, "max_line_length", errors, d.max_line_length
         ),
