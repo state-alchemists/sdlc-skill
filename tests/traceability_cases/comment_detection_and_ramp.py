@@ -247,3 +247,28 @@ def case_unreadable_continuation_is_an_error():
         assert has_severity(
             findings, "ERROR", check="tag-continuation"
         ), "%s: a comma with nothing readable after it was dropped silently" % (name,)
+
+
+def case_letter_and_number_tag_id_is_read():
+    """A tag for `E2E-A001` must count, not vanish into an unmatched pattern."""
+    findings = get_findings(
+        requirements=[REQUIREMENT],
+        source="# IMPLEMENTS: USERMGMT:REQ-001\n",
+        test="# COVERS: USERMGMT:REQ-001, USERMGMT:UT-001, USERMGMT:E2E-A001\n",
+        test_plan_rows=("| UT-001 | REQ-001 |", "| E2E-A001 | REQ-001 |"),
+    )
+    assert not has_finding(
+        findings, check="plan-test-uncovered"
+    ), "a COVERS tag for E2E-A001 was not read"
+    assert not has_finding(
+        findings, check="dangling-tag"
+    ), "an E2E-A001 tag was reported as pointing at nothing"
+    stray = get_findings(
+        requirements=[REQUIREMENT],
+        source="# IMPLEMENTS: USERMGMT:REQ-001, USERMGMT:REQ-A002\n",
+        test="# COVERS: USERMGMT:REQ-001, USERMGMT:UT-001, USERMGMT:E2E-A999\n",
+    )
+    for undefined_id in ("REQ-A002", "E2E-A999"):
+        assert has_finding(
+            stray, check="dangling-tag", message=undefined_id
+        ), "a tag for the undefined %s was silently ignored" % (undefined_id,)

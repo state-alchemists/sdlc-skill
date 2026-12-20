@@ -97,6 +97,29 @@ def case_key_claim_and_quickfix_promotion_are_deterministic():
         assert (spec_dir / "archive" / delta_file.name).is_file()
 
 
+def case_promote_reads_letter_and_number_requirement_ids():
+    """A `REQ-A001` bullet in a delta used to be skipped without a word."""
+    with tempfile.TemporaryDirectory() as tmp:
+        spec_dir = Path(tmp) / ".sdlc" / "specs" / "demo"
+        spec_dir.mkdir(parents=True)
+        spec_file = spec_dir / "spec.md"
+        spec_file.write_text(
+            "# Feature Spec: Demo\n\n**Feature Key:** DEMO\n\n## Requirements\n"
+            "- `REQ-A001` (AC-001): The system SHALL hash passwords.\n\n"
+            "## Test Plan\n",
+            encoding="utf-8",
+        )
+        delta_file = spec_dir / "quickfix-2026-12-05T00-00-00Z.md"
+        delta_file.write_text(
+            "**Promoted**: no\n\n## MODIFIED\n"
+            "- `REQ-A001` (AC-001): The system SHALL hash passwords with Argon2id.\n",
+            encoding="utf-8",
+        )
+        promoted, summary = promote_quickfix_delta(delta_file, today="2026-12-05")
+        assert promoted, summary
+        assert "Argon2id" in spec_file.read_text(encoding="utf-8")
+
+
 def case_implement_workflow_reverts_sdlc_edits_retries_and_guards_depth():
     """Implement workflow reverts `.sdlc/` edits, succeeds on retry, and blocks recursion."""
     with tempfile.TemporaryDirectory() as tmp:

@@ -1,6 +1,7 @@
 """Every regular expression and fixed vocabulary list the engine matches with."""
 
 # SPEC: .sdlc/specs/validator/spec.md
+# IMPLEMENTS: VAL:REQ-009, VAL:REQ-012, VAL:REQ-020
 
 from __future__ import annotations
 
@@ -22,22 +23,33 @@ FEATURE_KEY_LINE_PATTERN = re.compile(_FEATURE_KEY_PREFIX + r"(\S+)", re.M)
 FEATURE_KEY_TOKEN_PATTERN = re.compile(r"^[A-Z][A-Z0-9_-]*$")
 
 
+# One ID shape for every parser: a prefix, a hyphen, an optional capital letter
+# and digits (REQ-001, E2E-A001). Written once so no copy can drift.
+_ID_SUFFIX = r"-[A-Z]?\d+"
+_REQUIREMENT_PREFIXES = "REQ|NFR"
+_TEST_PREFIXES = "UT|IT|E2E|PBT"
+
+
 # An ID token, optionally key-prefixed: KEY:REQ-001 or REQ-001.
 TAG_TOKEN_PATTERN = re.compile(
-    r"\b(?:([A-Z][A-Z0-9_-]*):)?((?:REQ|NFR|UT|IT|E2E|PBT)-\d+)\b"
+    r"\b(?:([A-Z][A-Z0-9_-]*):)?((?:%s|%s)%s)\b"
+    % (_REQUIREMENT_PREFIXES, _TEST_PREFIXES, _ID_SUFFIX)
 )
 
 
 # A definition needs a list/table marker before the ID and a boundary after it.
 REQUIREMENT_LINE_PATTERN = re.compile(
-    r"^\s*(?:[-*+]|\|)\s*`?((?:REQ|NFR)-\d+)`?\s*(?=[:(|]|$)(.*)$"
+    r"^\s*(?:[-*+]|\|)\s*`?((?:%s)%s)`?\s*(?=[:(|]|$)(.*)$"
+    % (_REQUIREMENT_PREFIXES, _ID_SUFFIX)
 )
 
 
-TEST_ID_PATTERN = re.compile(r"\b((?:UT|IT|E2E|PBT)-\d+)\b")
+TEST_ID_PATTERN = re.compile(r"\b((?:%s)%s)\b" % (_TEST_PREFIXES, _ID_SUFFIX))
 
 
-REQUIREMENT_ID_PATTERN = re.compile(r"\b((?:REQ|NFR)-\d+)\b")
+REQUIREMENT_ID_PATTERN = re.compile(
+    r"\b((?:%s)%s)\b" % (_REQUIREMENT_PREFIXES, _ID_SUFFIX)
+)
 
 
 AC_CITATION_PATTERN = re.compile(r"\b(AC-\d+)\b")

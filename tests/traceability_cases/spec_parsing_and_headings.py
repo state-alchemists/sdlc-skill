@@ -167,3 +167,31 @@ def case_localised_heading_declared_in_config_resolves():
     assert not has_finding(
         findings, check="missing-test-plan"
     ), "a test-plan heading declared in config.json was not recognised"
+
+
+PLAN_SPEC_HEAD = (
+    "# Feature Spec: Demo\n\n**Feature Key:** USERMGMT\n\n"
+    "## Requirements\n\n- `REQ-001` (AC-001): The system SHALL sign up users.\n\n"
+)
+
+
+def case_letter_and_number_test_plan_id_is_checked():
+    """`E2E-A001` matched no ID pattern, so a planned test nothing covered passed."""
+    spec_text = PLAN_SPEC_HEAD + (
+        "## Test Plan\n\n| ID | Req |\n|----|-----|\n"
+        "| UT-001 | REQ-001 |\n| E2E-A001 | REQ-001 |\n"
+    )
+    untagged = get_spec_text_findings(spec_text)
+    assert has_finding(
+        untagged, check="plan-test-uncovered", message="E2E-A001"
+    ), "a planned E2E-A001 that no test covers was never checked"
+    tagged = get_spec_text_findings(
+        spec_text,
+        test="# COVERS: USERMGMT:REQ-001, USERMGMT:UT-001, USERMGMT:E2E-A001\n",
+    )
+    assert not has_finding(
+        tagged, check="plan-test-uncovered"
+    ), "a COVERS tag for E2E-A001 did not satisfy the planned row"
+    assert not has_finding(
+        tagged, check="dangling-tag"
+    ), "a COVERS tag for E2E-A001 was reported as pointing at nothing"
