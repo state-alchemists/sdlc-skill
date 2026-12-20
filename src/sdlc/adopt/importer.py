@@ -56,7 +56,8 @@ def import_project(
     payload = {"kind": kind, "imported": done, "skipped": skipped, "dry_run": dry_run}
     if not done and not skipped:
         return False, "No %s spec found to import." % kind, payload
-    return True, _build_message(payload), payload
+    # A skipped source fails the run; the drafts written beside it are kept.
+    return not skipped, _build_message(payload), payload
 
 
 def _is_selected(layout_path: str, path: Optional[str]) -> bool:

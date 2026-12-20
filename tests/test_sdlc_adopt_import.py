@@ -2,7 +2,7 @@
 """Tests for `sdlc adopt survey` and `sdlc adopt import`, on real foreign specs."""
 
 # SPEC: .sdlc/specs/adopt-import/spec.md
-# COVERS: IMPORT:REQ-001..010, IMPORT:NFR-001, IMPORT:UT-001..012, IMPORT:UT-015
+# COVERS: IMPORT:REQ-001..010, IMPORT:NFR-001, IMPORT:UT-001..012, IMPORT:UT-015..016
 
 from __future__ import annotations
 
@@ -244,6 +244,22 @@ def case_documents_already_at_docs_root_are_not_legacy():
     assert "already exist" not in out + err, (out, err)
     payload = json.loads(run("status", "--root", root, "--json")[1])
     assert "/sdlc-adopt" not in json.dumps(payload), payload
+
+
+def case_a_source_that_cannot_be_imported_fails_the_run():
+    """UT-016: a taken slug → exit 2 naming that source; the other draft is written."""
+    root = make_project("openspec")
+    shutil.copytree(
+        root / "openspec/specs/change-creation", root / "openspec/specs/sign-in"
+    )
+    write(root, ".sdlc/specs/change-creation/spec.md", "# Feature Spec: taken\n")
+    code, out, err = run("adopt", "import", "openspec", "--root", root)
+    assert code == 2, (code, out, err)
+    assert "skipped openspec/specs/change-creation/spec.md" in out + err, (out, err)
+    assert (root / ".sdlc/specs/sign-in/spec.md").is_file(), "the other was not written"
+    assert (root / ".sdlc/specs/change-creation/spec.md").read_text() == (
+        "# Feature Spec: taken\n"
+    ), "the taken spec was overwritten"
 
 
 def case_dry_run_and_json_report_without_writing():
