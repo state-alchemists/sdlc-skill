@@ -17,6 +17,7 @@
 
 ### ADDED
 - `REQ-{{next-N}}`: {{EARS statement}}
+*A requirement no code can verify goes under a `#### Requirements With No In-Code Verification` line here; `sdlc promote` puts it in that section.*
 
 ### MODIFIED
 - `REQ-{{existing-N}}` — was: "{{old text}}"
