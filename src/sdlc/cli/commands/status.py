@@ -12,7 +12,7 @@ from typing import Any, Dict, List
 from sdlc.checks.finding import EXIT_CLEAN
 from sdlc.cli.formatters import format_json_payload
 from sdlc.status.feature import get_feature_status
-from sdlc.status.route import format_step, get_project_status
+from sdlc.status.route import format_count, format_step, get_project_status
 
 NEXT_BLOCK_COLUMN = 32
 
@@ -67,11 +67,10 @@ def format_status_text(payload: Dict[str, Any]) -> str:
     facts = payload["facts"]
     lines = [
         "State: %s" % (", ".join(payload["state"]) or "none"),
-        "Facts: %d source files, %d test files, %d traced; specs: %d draft, "
-        "%d approved; tests not run"
+        "Facts: %s, %s, %d traced; specs: %d draft, %d approved; tests not run"
         % (
-            facts["source"],
-            facts["tests"],
+            format_count(facts["source"], "source file"),
+            format_count(facts["tests"], "test file"),
             facts["traced"],
             facts["specs"]["draft"],
             facts["specs"]["approved"],

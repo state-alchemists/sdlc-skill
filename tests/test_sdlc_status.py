@@ -134,9 +134,7 @@ def case_status_classifies_each_state():
     for kind, states in expected.items():
         root = make_project(kind)
         try:
-            found = get_status(root)["state"]
-            # `green` rides along on states with no errors; compare the rest.
-            assert [s for s in found if s != "green"] == states, (kind, found)
+            assert get_status(root)["state"] == states, kind
         finally:
             shutil.rmtree(root)
     root = make_project("green")
@@ -148,13 +146,42 @@ def case_status_classifies_each_state():
         write(root, "src/new.py", "y = 1\n")
         payload = get_status(root)
         assert payload["next"]["skill"] == "sdlc-review", payload
-        assert payload["next"]["args"] == ["demo"], payload
+        assert payload["next"]["args"] == [], payload
+        assert "uncommitted" in payload["next"]["why"], payload
     finally:
         shutil.rmtree(root)
     root = tempfile.mkdtemp()
     try:
         copy_fixture(root, "kiro")
         assert get_status(root)["state"][0] == "foreign"
+    finally:
+        shutil.rmtree(root)
+    root = tempfile.mkdtemp()
+    try:
+        init_git(root)
+        assert get_status(root)["state"] == ["empty"], "green is exclusive"
+        write(root, ".sdlc/specs/demo/spec.md", SPEC % "")
+        assert "empty" not in get_status(root)["state"], "a tree with a spec"
+    finally:
+        shutil.rmtree(root)
+
+
+def case_status_names_foreign_specs_by_kind():
+    """UT-003: the foreign `why` counts each kind, with plurals that agree."""
+    root = tempfile.mkdtemp()
+    try:
+        copy_fixture(root, "kiro")
+        write(root, "docs/adr/ADR-001-x.md", "# ADR\n")
+        copy_fixture(root, "speckit", only="specs")
+        why = get_status(root)["next"]["why"]
+        assert why == (
+            "1 Kiro spec and 2 legacy SDLC paths live outside .sdlc/ "
+            "and nothing is scaffolded."
+        ), why
+        shutil.rmtree(Path(root, "docs"))
+        shutil.rmtree(Path(root, "specs"))
+        why = get_status(root)["next"]["why"]
+        assert why == "1 Kiro spec lives outside .sdlc/ and nothing is scaffolded.", why
     finally:
         shutil.rmtree(root)
 
@@ -261,6 +288,7 @@ def case_status_counts_facts():
         }, facts
         code, text = run_status(root)
         assert code == 0 and "tests not run" in text, text
+        assert "1 test file," in text and "2 source files," in text, text
     finally:
         shutil.rmtree(root)
 

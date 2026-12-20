@@ -57,7 +57,7 @@ Today a freshly approved spec fails the gate (exit 2, one `trace-code` and one `
 | UT-002 | REQ-001 | `case_status_line_inside_fence_ignored` | a `**Status:** draft` example in a fenced block → spec stays approved; only the first line counts |
 | UT-003 | REQ-002 | `case_missing_status_means_approved` | spec without the line → `trace-code` ERROR as today |
 | UT-004 | REQ-003 | `case_bad_status_value_is_error` | `done`, `approved 20-12-2026`, `approved 2026-13-45`, `draft 2026-12-20`, `Draft` → `spec-status` ERROR naming the allowed values, exit 2 |
-| UT-005 | REQ-004 | `case_draft_reports_trace_pending` | draft spec, 3 reqs, no code → one `trace-pending` INFO with counts, exit 0 under `--strict` |
+| UT-005 | REQ-004 | `case_draft_reports_trace_pending`, `case_trace_pending_agrees_in_number` | draft spec, 3 reqs, no code → one `trace-pending` INFO with counts, exit 0 under `--strict` |
 | UT-006 | REQ-004 | `case_draft_suppresses_plan_test_uncovered` | draft with a planned UT-001 and no test → no `plan-test-uncovered`; an approved spec still warns |
 | UT-007 | REQ-005 | `case_draft_keeps_structural_findings` | draft with a non-EARS requirement and an undefined AC → `ears` and `ac-citation` as for an approved spec |
 | UT-008 | REQ-006 | `case_draft_with_code_warns` | draft whose key appears in one `IMPLEMENTS:` → `draft-with-code` WARNING naming the file, exit 1 under `--strict` |

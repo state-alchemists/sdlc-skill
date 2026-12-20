@@ -40,6 +40,12 @@ READ_BY_STATE = {
     "partial": ["code-shape"],
     "green": ["review-independence"],
 }
+FOREIGN_NOUNS = {
+    "kiro": "Kiro spec",
+    "speckit": "Spec Kit spec",
+    "openspec": "OpenSpec spec",
+    "sdlc-legacy": "legacy SDLC path",
+}
 # A step is (skill, args, why).
 Step = Tuple[str, List[str], str]
 
@@ -53,6 +59,11 @@ def get_project_status(root: Path) -> Tuple[Dict[str, Any], Dict[str, Dict[str, 
     facts = collect_facts(root, context, specs, foreign)
     steps_by_state = _find_states(root, context, specs, facts)
     return _build_payload(steps_by_state, facts), specs
+
+
+def format_count(count: int, noun: str) -> str:
+    """Render `1 test file` or `2 test files`."""
+    return "%d %s%s" % (count, noun, "" if count == 1 else "s")
 
 
 def format_step(skill: str, args: List[str]) -> str:
@@ -104,9 +115,9 @@ def _find_states(
         why = "Spec '%s' is a draft waiting for approval." % slug
         steps.setdefault("drafted", []).append(("sdlc-spec", [slug], why))
     _find_code_states(root, context, specs, drafts, steps)
-    # approved and partial both mean errors, so the full run is only for the rest.
-    if "approved" not in steps and "partial" not in steps and _is_check_clean(root):
-        steps["green"] = _get_review_steps(root, specs)
+    # green matches alone: any other state already says what is left to do.
+    if not steps and _is_check_clean(root):
+        steps["green"] = _get_review_steps(root)
     return steps
 
 
@@ -119,8 +130,8 @@ def _find_layout_states(
     """Match foreign, empty, untraced and scaffolded: the states before any spec."""
     has_config = (root / ".sdlc" / "config.json").is_file()
     if facts["foreign"]:
-        steps["foreign"] = [_get_foreign_step(root, len(facts["foreign"]))]
-    if facts["source"] == 0 and not has_config:
+        steps["foreign"] = [_get_foreign_step(root, facts["foreign"])]
+    if facts["source"] == 0 and not has_config and not specs and not facts["foreign"]:
         steps["empty"] = [("sdlc-init", [], "No source and no .sdlc/ here yet.")]
     if facts["source"] > 0 and not specs:
         skill = "sdlc-adopt" if has_config else "sdlc-init"
@@ -137,14 +148,28 @@ def _find_layout_states(
         ]
 
 
-def _get_foreign_step(root: Path, count: int) -> Step:
-    """Return init when nothing is scaffolded, else adopt."""
+def _get_foreign_step(root: Path, foreign: List[Dict[str, str]]) -> Step:
+    """Return init when nothing is scaffolded, else adopt; the reason names each kind."""
     is_scaffolded = (root / ".sdlc" / "templates").is_dir()
-    plural = "" if count == 1 else "s"
+    verb = "lives" if len(foreign) == 1 else "live"
+    why = "%s %s outside .sdlc/" % (_describe_foreign(foreign), verb)
     if is_scaffolded:
-        return ("sdlc-adopt", [], "%d spec%s live outside .sdlc/." % (count, plural))
-    why = "%d spec%s live outside .sdlc/ and nothing is scaffolded." % (count, plural)
-    return ("sdlc-init", [], why)
+        return ("sdlc-adopt", [], why + ".")
+    return ("sdlc-init", [], why + " and nothing is scaffolded.")
+
+
+def _describe_foreign(foreign: List[Dict[str, str]]) -> str:
+    """Count the foreign locations by kind: `1 Kiro spec and 2 legacy SDLC paths`."""
+    parts = []
+    for kind, noun in FOREIGN_NOUNS.items():
+        count = sum(1 for item in foreign if item["kind"] == kind)
+        if count:
+            parts.append(format_count(count, noun))
+    return (
+        " and ".join([", ".join(parts[:-1])] + parts[-1:])
+        if len(parts) > 1
+        else parts[0]
+    )
 
 
 def _find_code_states(
@@ -194,12 +219,15 @@ def _is_check_clean(root: Path) -> bool:
     return counts["errors"] == 0 and counts["warnings"] == 0
 
 
-def _get_review_steps(root: Path, specs: Dict[str, Dict[str, Any]]) -> List[Step]:
-    """Return the review step when the tree has uncommitted changes, else none."""
+def _get_review_steps(root: Path) -> List[Step]:
+    """Return the review step when the tree has uncommitted changes, else none.
+
+    No argument: with none, review reads the uncommitted changes themselves.
+    """
     if not _has_uncommitted_changes(root):
         return []
-    why = "All checks are clean and the working tree has uncommitted changes."
-    return [("sdlc-review", sorted(specs)[:1], why)]
+    why = "All checks are clean and the uncommitted changes are not reviewed yet."
+    return [("sdlc-review", [], why)]
 
 
 def _has_uncommitted_changes(root: Path) -> bool:

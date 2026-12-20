@@ -24,13 +24,13 @@ Skill names are today's. The Phase 4 renames update this table only.
 | # | State | Rule | `next` | `read` |
 |---|-------|------|--------|--------|
 | 1 | `foreign` | Any row of the Foreign layouts table matches | `sdlc-init` when `.sdlc/templates/` is absent (scaffolding only), else `sdlc-adopt` | `legacy-layout` |
-| 2 | `empty` | No source file and no `.sdlc/config.json` | `sdlc-init` | `artifact-paths` |
+| 2 | `empty` | No source file, no `.sdlc/config.json`, and no spec anywhere (SDLC or foreign) | `sdlc-init` | `artifact-paths` |
 | 3 | `untraced` | Source files exist and no spec exists | `sdlc-init` when `.sdlc/config.json` is absent, else `sdlc-adopt` | `legacy-layout` |
 | 4 | `scaffolded` | `.sdlc/config.json` exists, no spec exists, no source file | `sdlc-plan` when `problem-brief.md` is absent, else `sdlc-spec` | `dates--approval-tiers`, `feature-slugs-ears--ids` |
 | 5 | `drafted` | A spec has `**Status:** draft` | `sdlc-spec <slug>` | `feature-slugs-ears--ids` |
 | 6 | `approved` | A spec that is not a draft, and has a requirement that is not exempt from `IMPLEMENTS:`, has no `IMPLEMENTS:` tag for its key anywhere | `sdlc-implement <slug>` | `code-shape` |
 | 7 | `partial` | A spec that is not a draft has tags for its key and `sdlc check --feature <slug>` reports errors | `sdlc-implement <slug>` | `code-shape` |
-| 8 | `green` | `sdlc check --strict` (without `--with-tests`) is clean | `sdlc-review <slug>` when `git status --porcelain` is non-empty; otherwise none | `review-independence` |
+| 8 | `green` | No other state matches, and `sdlc check --strict` (without `--with-tests`) is clean | `sdlc-review`, with no argument (it reviews the uncommitted changes), when `git status --porcelain` is non-empty; otherwise none | `review-independence` |
 
 `read` entries are `CONVENTIONS.md` section anchors (GitHub style, `#` omitted in the table); each must name a real heading.
 - Several specs in one state → the alphabetically first slug wins `next`; the others go to `then` (at most 3 entries).
@@ -38,7 +38,8 @@ Skill names are today's. The Phase 4 renames update this table only.
 - A spec under `specs/<name>/` that a `speckit` row claims is foreign, not an SDLC spec: it is not counted in `facts.specs` and does not end the "no spec exists" rules.
 - A `speckit` row exists per `specs/<name>/spec.md` beside `.specify/`; a `.specify/` with no such spec is not a spec location, so it reports nothing.
 - `then` lists, in state order and without repeats, the `next` of every other matching state and the same-state specs after the first, as `<skill> <args>` strings, at most 3.
-- `green` is exactly the rule above, so a project with no spec and no finding is `empty` and `green`; `empty` wins `next`.
+- `green` is exclusive: it never appears beside another state, so `green` reads as "nothing left to do".
+- The `why` of a foreign step counts each kind, as in `1 Kiro spec and 2 legacy SDLC paths live outside .sdlc/`, and text output agrees in number (`1 test file`).
 - `sdlc status --feature <slug>` adds a seventh key, `feature`, to the JSON object: `{"slug", "applies": "spec"|"delta", "key", "next_req"}`. `applies` is `spec` when no spec exists for the slug, else `delta`. `key` is the spec's Feature Key, or null. `next_req` is one above the highest `REQ-N` named in `spec.md` (active or REMOVED) or in an unpromoted delta's ADDED section, as `REQ-NNN`.
 - `--next` with nothing due prints `Next:` and `  nothing due`.
 
@@ -86,9 +87,9 @@ Without `.specify/`, a plain `specs/<name>/spec.md` stays `sdlc-legacy`, as it i
 
 | ID | Req | Test Name | Scenario / Assertion |
 |----|-----|-----------|----------------------|
-| UT-001 | REQ-001 | `case_status_classifies_each_state`, `case_status_skips_a_spec_with_nothing_to_implement` | one fixture per state → exactly the expected state list; a spec whose requirements are all exempt is never `approved` |
+| UT-001 | REQ-001 | `case_status_classifies_each_state`, `case_status_skips_a_spec_with_nothing_to_implement` | one fixture per state → exactly the expected state list (`green` alone, never beside another state; an empty git repo is `empty`, not `green`; a tree with a spec is not `empty`); a spec whose requirements are all exempt is never `approved`; `green` with a dirty tree → `sdlc-review` with no args |
 | UT-002 | REQ-002 | `case_status_next_follows_precedence` | fixture matching `foreign` and `untraced` → `next` from `foreign`, `untraced`'s step in `then` |
-| UT-003 | REQ-003 | `case_status_detects_foreign_kinds` | real Kiro, Spec Kit, OpenSpec and legacy fixtures → kind and path each |
+| UT-003 | REQ-003 | `case_status_detects_foreign_kinds`, `case_status_names_foreign_specs_by_kind` | real Kiro, Spec Kit, OpenSpec and legacy fixtures → kind and path each |
 | UT-004 | REQ-003 | `case_status_speckit_needs_specify_dir` | real `specs/x/spec.md` with `plan.md` → `sdlc-legacy`; add `.specify/` → `speckit` |
 | UT-005 | REQ-004 | `case_status_counts_facts` | known tree → exact counts and `tests_run` false; text output says "tests not run" |
 | IT-001 | REQ-005 | `case_status_json_schema` | `--json` output has exactly the six keys and types |

@@ -146,6 +146,16 @@ def case_draft_reports_trace_pending():
     assert code == 0, findings
 
 
+def case_trace_pending_agrees_in_number():
+    """UT-005: a count of one reads "1 requirement", not "1 requirements"."""
+    spec = get_spec_text("**Status:** draft", EARS_LINES.splitlines(True)[0])
+    findings, _ = get_findings(spec)
+    message = [f for f in findings if f[1] == "trace-pending"][0][2]
+    assert "1 requirement with no IMPLEMENTS" in message, message
+    assert "1 planned test that" in message, message
+    assert "requirements" not in message and "planned tests" not in message, message
+
+
 def case_draft_suppresses_plan_test_uncovered():
     """UT-006: a draft's planned test with no covering file is not a WARNING."""
     findings, _ = get_findings(get_spec_text("**Status:** draft"))

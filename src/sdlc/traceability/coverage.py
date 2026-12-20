@@ -237,14 +237,16 @@ def _report_draft(spec, location, tags, scratch, report):
     if any(pending.values()):
         report.add_info(
             "trace-pending",
-            "%s is a draft with %d requirements with no IMPLEMENTS: header, "
-            "%d with no COVERS: header and %d planned tests no test file "
+            "%s is a draft with %d requirement%s with no IMPLEMENTS: header, "
+            "%d with no COVERS: header and %d planned test%s that no test file "
             "COVERS. Approve it once its code exists."
             % (
                 spec["feature_key"],
                 pending["trace-code"],
+                "" if pending["trace-code"] == 1 else "s",
                 pending["trace-test"],
                 pending["plan-test-uncovered"],
+                "" if pending["plan-test-uncovered"] == 1 else "s",
             ),
             location,
         )
