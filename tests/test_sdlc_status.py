@@ -3,10 +3,10 @@
 
 # SPEC: .sdlc/specs/project-status/spec.md
 # COVERS: STATUS:REQ-001, STATUS:REQ-002, STATUS:REQ-003, STATUS:REQ-004,
-#   STATUS:REQ-005, STATUS:REQ-006, STATUS:REQ-007, STATUS:REQ-008, STATUS:REQ-009,
+#   STATUS:REQ-005, STATUS:REQ-006, STATUS:REQ-007, STATUS:REQ-008, STATUS:REQ-009, STATUS:REQ-010,
 #   STATUS:UT-001, STATUS:UT-002, STATUS:UT-003, STATUS:UT-004, STATUS:UT-005,
 #   STATUS:UT-006, STATUS:UT-007, STATUS:IT-001, STATUS:IT-002, STATUS:IT-003,
-#   STATUS:IT-004
+#   STATUS:IT-004, STATUS:IT-005
 
 from __future__ import annotations
 
@@ -398,6 +398,25 @@ def case_status_read_anchors_name_real_headings():
     for state, wanted in READ_BY_STATE.items():
         for anchor in wanted:
             assert anchor in anchors, (state, anchor)
+
+
+def case_init_names_foreign_layouts_and_adopt():
+    """`sdlc init` beside a foreign layout says what it found and that adopt is next."""
+    with tempfile.TemporaryDirectory() as root:
+        copy_fixture(root, "kiro")
+        write(root, "docs/product.md", "# Product\n")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = main(["init", "--root", root])
+        text = output.getvalue()
+        assert code == 0, text
+        assert ".kiro/specs/" in text and "docs" in text, text
+        assert "/sdlc-adopt" in text, text
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            main(["init", "--root", root, "--json", "--dry-run"])
+        kinds = {item["kind"] for item in json.loads(output.getvalue())["foreign"]}
+        assert {"kiro", "sdlc-legacy"} <= kinds, kinds
 
 
 if __name__ == "__main__":

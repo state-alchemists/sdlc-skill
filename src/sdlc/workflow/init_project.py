@@ -1,7 +1,7 @@
 """Project scaffolding: copy the package's asset bundle into `.sdlc/` once."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-001, CLI:REQ-010, CLI:NFR-001
+# IMPLEMENTS: CLI:REQ-001, CLI:REQ-010, CLI:NFR-001, STATUS:REQ-010
 
 from __future__ import annotations
 
@@ -11,6 +11,9 @@ from pathlib import Path
 from typing import Dict, List
 
 from sdlc.config.loader import detect_project_stack, get_bundled_assets_root
+from sdlc.status.foreign import find_foreign_layouts
+from sdlc.traceability.base import Report
+from sdlc.traceability.config import load_config
 
 
 @dataclass
@@ -19,6 +22,7 @@ class InitResult:
     skipped: List[str] = field(default_factory=list)
     stack: Dict[str, List[str]] = field(default_factory=dict)
     errors: List[str] = field(default_factory=list)
+    foreign: List[Dict[str, str]] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, object]:
         return {
@@ -26,12 +30,14 @@ class InitResult:
             "skipped": self.skipped,
             "stack": self.stack,
             "errors": self.errors,
+            "foreign": self.foreign,
         }
 
 
 def run_init_scaffolding(root: Path, dry_run: bool = False) -> InitResult:
     """Install missing `.sdlc/` files without overwriting any project-owned file."""
     result = InitResult(stack=detect_project_stack(root))
+    result.foreign = find_foreign_layouts(str(root), load_config(str(root), Report()))
     assets_root = get_bundled_assets_root()
     if not assets_root.is_dir():
         result.errors.append(

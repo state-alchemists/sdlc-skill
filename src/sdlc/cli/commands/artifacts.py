@@ -66,6 +66,10 @@ def handle_init(args: argparse.Namespace) -> int:
                 "lint for %s: %s — %s"
                 % (item["language"], item["linter"], item["install"])
             )
+        for item in result.foreign:
+            print("found %s layout at %s" % (item["kind"], item["path"]))
+        if result.foreign:
+            print("wrote scaffolding only; next: /sdlc-adopt")
         for error in result.errors:
             print("ERROR: %s" % error, file=sys.stderr)
     return EXIT_ERRORS if result.errors else EXIT_CLEAN

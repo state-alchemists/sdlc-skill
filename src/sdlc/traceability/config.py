@@ -218,11 +218,11 @@ def is_list_of_pairs(value):
 
 
 def check_legacy_layout(root, report, config):
-    """legacy-layout — report SDLC artifacts still sitting at pre-`.sdlc/` paths."""
+    """legacy-layout WARNING — SDLC artifacts still sitting at pre-`.sdlc/` paths."""
     for label, legacy_path, canonical_path in get_legacy_artifacts(root, config):
         if os.path.exists(os.path.join(root, canonical_path)):
             continue
-        report.add_info(
+        report.add_warning(
             "legacy-layout",
             "Legacy %s at %s — run /sdlc-adopt to consolidate under .sdlc/."
             % (label, legacy_path),
