@@ -236,7 +236,6 @@ def get_legacy_artifacts(root, config):
 
     Matched on the exact file names /sdlc-init writes. A steering document's
     target is `layout.docs_root`: one already at `docs` has no legacy documents.
-    `specs/` beside `.specify/` is Spec Kit's, imported, never moved.
     """
     docs_root = os.path.normpath(config["layout"]["docs_root"])
     if docs_root != "docs" and has_legacy_steering_documents(root):
@@ -251,8 +250,7 @@ def get_legacy_artifacts(root, config):
     if LEGACY_REQUIREMENT_NAMES & set(get_entry_names(root, "requirements")):
         yield "requirements", "requirements", os.path.join(".sdlc", "requirements")
 
-    is_speckit = os.path.isdir(os.path.join(root, ".specify"))
-    if not is_speckit and has_slug_directory_holding(root, "specs", LEGACY_SPEC_NAMES):
+    if has_slug_directory_holding(root, "specs", names=LEGACY_SPEC_NAMES):
         yield "specs", "specs", os.path.join(".sdlc", "specs")
     if has_slug_directory_holding(root, "reviews", prefix="report-"):
         yield "reviews", "reviews", os.path.join(".sdlc", "reviews")

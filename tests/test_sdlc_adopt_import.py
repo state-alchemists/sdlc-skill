@@ -69,6 +69,11 @@ def write(root, relative, text):
     path.write_text(text, encoding="utf-8")
 
 
+def get_status(root):
+    """Return the `sdlc status --json` payload."""
+    return json.loads(run("status", "--root", root, "--json")[1])
+
+
 def import_kind(kind):
     root = make_project(kind)
     code, out, err = run("adopt", "import", kind, "--root", root)
@@ -269,6 +274,20 @@ def case_spec_kit_specs_are_not_moved_as_legacy():
     assert code != 0 and "sdlc adopt import speckit" in out + err, (code, out, err)
     assert (root / "specs/001-google-drive-auth-migration/spec.md").is_file()
     assert not (root / ".sdlc/specs").exists(), "Spec Kit specs were moved"
+    write(root, "specs/old-billing/design.md", "# Design\n")
+    legacy = [
+        i["path"]
+        for i in get_status(root)["facts"]["foreign"]
+        if i["kind"] == "sdlc-legacy"
+    ]
+    assert legacy == ["specs/old-billing"], legacy
+    code, out, err = run("adopt", "import", "legacy", "--root", root)
+    assert code == 0 and "specs/old-billing -> .sdlc/specs/old-billing" in out, (
+        out,
+        err,
+    )
+    assert (root / ".sdlc/specs/old-billing/design.md").is_file()
+    assert (root / "specs/001-google-drive-auth-migration/spec.md").is_file()
 
 
 def case_dry_run_and_json_report_without_writing():
