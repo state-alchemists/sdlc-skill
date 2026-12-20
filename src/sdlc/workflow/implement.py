@@ -1,7 +1,7 @@
 """Deterministic implementation loop: `.sdlc/` guard, check gate, retry cap 2."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-008, CLI:NFR-001, SPECSTATUS:REQ-007
+# IMPLEMENTS: CLI:REQ-008, CLI:NFR-001, SPECSTATUS:REQ-007, TAG:REQ-010
 
 from __future__ import annotations
 
@@ -126,7 +126,7 @@ def build_implement_prompt(root: Path, slug: str, docs_root: str) -> str:
             "CONSTRAINTS:",
             "1. Do NOT modify anything under .sdlc/. Any edit under .sdlc/ is auto-reverted.",
             "2. Follow the spec's Code Layout, Test Plan, and CONVENTIONS § Code shape (public functions above private helpers; S-I-D + A/HC/LC names; no restating comments).",
-            "3. Emit key-namespaced SPEC:/IMPLEMENTS:/COVERS:/@sdlc tags per .sdlc/ANNOTATION.md.",
+            "3. Write each file's traceability header with `sdlc tag <file> <KEY:ID>...` (ranges like KEY:REQ-001..005 are fine), never by hand; .sdlc/ANNOTATION.md says what it refuses.",
             "4. Do NOT stealth-refactor unrelated files; list encountered weeds in your report.",
         ]
     )

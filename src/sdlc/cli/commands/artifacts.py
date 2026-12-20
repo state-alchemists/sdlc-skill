@@ -22,6 +22,7 @@ from sdlc.config.loader import load_engine_config
 from sdlc.config.tooling import get_tooling_recommendations
 from sdlc.status.feature import get_feature_status
 from sdlc.traceability.spec_key import get_spec_paths_by_slug
+from sdlc.workflow.tag_file import write_file_header
 from sdlc.workflow.init_project import run_init_scaffolding
 
 # Findings that approving a spec must not wait on: code and tests come after it.
@@ -215,6 +216,29 @@ def handle_promote(args: argparse.Namespace) -> int:
     else:
         print(message)
     return EXIT_CLEAN if ok else EXIT_ERRORS
+
+
+def add_tag_parser(sub: argparse._SubParsersAction) -> None:
+    """Register `sdlc tag <file> <ID>...`."""
+    p = sub.add_parser(
+        "tag", help="Write or merge a file's IMPLEMENTS:/COVERS: header."
+    )
+    p.add_argument("file", help="Source or test file to tag.")
+    p.add_argument("ids", nargs="+", help="IDs or ranges: KEY:REQ-001 KEY:UT-001..004.")
+    p.add_argument("--role", choices=("implements", "covers"), default=None)
+    p.add_argument("--root", default=".", help="Project root directory.")
+    p.add_argument("--dry-run", action="store_true", help="Preview without writing.")
+    p.add_argument(
+        "--json", action="store_true", dest="as_json", help="Emit JSON output."
+    )
+    p.set_defaults(handler=handle_tag)
+
+
+def handle_tag(args: argparse.Namespace) -> int:
+    """Write or merge the header, or refuse with exit 2 and write nothing."""
+    root = Path(args.root).resolve()
+    outcome = write_file_header(root, args.file, args.ids, args.role, args.dry_run)
+    return _print_outcome(outcome, args.as_json)
 
 
 def _find_spec(root: Path, slug: str) -> Tuple[Any, Dict[str, Dict[str, Any]]]:
