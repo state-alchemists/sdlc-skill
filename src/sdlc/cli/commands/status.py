@@ -1,15 +1,19 @@
-"""`sdlc status`: where the project stands and the one next step."""
+"""`sdlc status` and `sdlc adopt`: where the project stands, and how to adopt it."""
 
 # SPEC: .sdlc/specs/project-status/spec.md
-# IMPLEMENTS: STATUS:REQ-005, STATUS:REQ-006, STATUS:REQ-008, STATUS:REQ-009
+# IMPLEMENTS: IMPORT:REQ-001..003, IMPORT:REQ-009, STATUS:REQ-005, STATUS:REQ-006,
+#   STATUS:REQ-008, STATUS:REQ-009
 
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
-from sdlc.checks.finding import EXIT_CLEAN
+from sdlc.adopt.importer import KINDS, import_project
+from sdlc.adopt.survey import build_survey
+from sdlc.checks.finding import EXIT_CLEAN, EXIT_ERRORS
 from sdlc.cli.formatters import format_json_payload
 from sdlc.status.feature import get_feature_status
 from sdlc.status.route import format_count, format_step, get_project_status
@@ -84,6 +88,70 @@ def format_status_text(payload: Dict[str, Any]) -> str:
     if payload["read"]:
         lines.append("Read: %s" % ", ".join(payload["read"]))
     return "\n".join(lines)
+
+
+def add_adopt_parser(sub: argparse._SubParsersAction) -> None:
+    """Register `sdlc adopt survey` and `sdlc adopt import`."""
+    p = sub.add_parser(
+        "adopt", help="Survey code to adopt, or import specs from other tools."
+    )
+    adopt_sub = p.add_subparsers(dest="adopt_command")
+    survey = adopt_sub.add_parser(
+        "survey", help="Read-only: the subsystems to adopt and the order to do it in."
+    )
+    imported = adopt_sub.add_parser(
+        "import", help="Import specs from another tool, or move the old layout."
+    )
+    imported.add_argument("kind", choices=KINDS, help="Where the specs come from.")
+    imported.add_argument(
+        "path", nargs="?", default=None, help="Only the spec at this path."
+    )
+    imported.add_argument(
+        "--dry-run", action="store_true", help="Preview without writing."
+    )
+    for command, handler in (
+        (survey, handle_adopt_survey),
+        (imported, handle_adopt_import),
+    ):
+        command.add_argument("--root", default=".", help="Project root directory.")
+        command.add_argument(
+            "--json", action="store_true", dest="as_json", help="Emit JSON output."
+        )
+        command.set_defaults(handler=handler)
+
+
+def handle_adopt_survey(args: argparse.Namespace) -> int:
+    """Print the subsystems to adopt, most depended-upon first. Writes nothing."""
+    survey = build_survey(Path(args.root).resolve())
+    if args.as_json:
+        print(format_json_payload(survey))
+        return EXIT_CLEAN
+    for number, item in enumerate(survey["subsystems"], 1):
+        print(
+            "%d. %-24s %4s %6d lines %4d tagged %4d imported from elsewhere"
+            % (
+                number,
+                item["path"],
+                format_count(item["files"], "file"),
+                item["lines"],
+                item["tagged"],
+                item["inbound"],
+            )
+        )
+    print(format_next_block(survey["next"]))
+    return EXIT_CLEAN
+
+
+def handle_adopt_import(args: argparse.Namespace) -> int:
+    """Import one kind of foreign spec, or move the legacy layout."""
+    ok, message, payload = import_project(
+        Path(args.root).resolve(), args.kind, args.path, args.dry_run
+    )
+    if args.as_json:
+        print(format_json_payload(dict(payload, ok=ok, message=message)))
+    else:
+        print(message, file=sys.stdout if ok else sys.stderr)
+    return EXIT_CLEAN if ok else EXIT_ERRORS
 
 
 def _format_feature_lines(feature: Any) -> List[str]:

@@ -26,7 +26,7 @@ from sdlc.cli.commands.config import add_config_parser
 from sdlc.cli.commands.install import add_install_parser
 from sdlc.cli.commands.map import add_map_parser
 from sdlc.cli.commands.show import add_rules_parser, add_show_parser
-from sdlc.cli.commands.status import add_status_parser
+from sdlc.cli.commands.status import add_adopt_parser, add_status_parser
 from sdlc.cli.commands.weed import add_weed_parser
 from sdlc.cli.commands.workflow import add_implement_parser, add_review_parser
 
@@ -66,6 +66,7 @@ def create_argument_parser() -> argparse.ArgumentParser:
     add_show_parser(sub)
     add_rules_parser(sub)
     add_status_parser(sub)
+    add_adopt_parser(sub)
     add_install_parser(sub)
     return parser
 
