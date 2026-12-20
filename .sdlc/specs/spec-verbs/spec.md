@@ -31,7 +31,7 @@ A new spec today is a skeleton a model writes by hand: it claims a key with one 
 | `sdlc spec approve` | `<slug> [--json] [--root DIR]` | the `**Status:**` line of `spec.md` | `0`, or `2` with the problems named |
 
 - **Templates:** a verb renders the project copy under `.sdlc/templates/` and, when the project has none, the copy shipped in the package, so a project that edited its template keeps it.
-- **Placeholders:** the title (`{{FEATURE_NAME}}`), the key (`{{KEY}}`) and `{{TODAY}}` are filled; in a delta, `{{TODAY}}`, `{{slug}}`, `{{KEY}}` and the `Promoted` choice. Every other `{{…}}` is the author's. Inline code spans and fenced blocks are not placeholders, so a spec may quote `{{` when it talks about templates.
+- **Placeholders:** the title (`{{FEATURE_NAME}}`), the key (`{{KEY}}`) and `{{TODAY}}` are filled; in a delta, `{{TODAY}}`, `{{slug}}`, `{{KEY}}` and the `Promoted` choice. Every other `{{…}}` is the author's. Inline code spans and fenced blocks are not placeholders, so a spec may quote `{{` when it talks about templates. The exception is the first cell of a `## Code Layout` row, where the backticked path is the thing to fill in: `` `{{path/to/module/}}` `` blocks approval.
 - **Why approve ignores `trace-code` and `trace-test`:** approving a spec before code exists is the point of the draft-then-approve flow. Every other ERROR located in the spec (a duplicate ID, an unknown AC, a malformed status line) means the spec is not ready to approve.
 - **The next free ID** comes from `status/feature.py:get_feature_status`, which already counts the unpromoted deltas. No second count.
 - **Timestamps:** the delta name uses UTC (`%Y-%m-%dT%H-%M-%SZ`); the date in documents is the local date, the one `date` prints.
@@ -57,7 +57,7 @@ A new spec today is a skeleton a model writes by hand: it claims a key with one 
 | UT-005 | REQ-004 | `case_delta_writes_a_stamped_quickfix_and_prints_the_next_id` | file `quickfix-<UTC>.md` beside the spec, `**Promoted**: no — kept standalone`, key and slug filled, next ID printed and counting an unpromoted delta |
 | UT-006 | REQ-005 | `case_delta_without_a_spec_names_spec_new` | exit 2, nothing written, message names `sdlc spec new` |
 | UT-007 | REQ-006 | `case_approve_sets_the_status_adding_the_line` | draft → `approved <today>`; a spec with no status line gets one under the key line |
-| UT-008 | REQ-007 | `case_approve_refuses_placeholders_and_non_trace_errors` | a `{{x}}` in prose → exit 2 naming its line; a duplicate ID → exit 2 naming `dup-id`; trace errors alone, and `{{` in a code span, do not block |
+| UT-008 | REQ-007 | `case_approve_refuses_placeholders_and_non_trace_errors` | a `{{x}}` in prose → exit 2 naming its line; a duplicate ID → exit 2 naming `dup-id`; a `{{path}}` in a Code Layout path cell → exit 2; trace errors alone, and `{{` in a code span in prose, do not block |
 | UT-009 | REQ-008 | `case_approving_an_approved_spec_changes_nothing` | file bytes identical, exit 0 |
 | UT-010 | REQ-009 | `case_dry_run_writes_and_claims_nothing` | `new` and `delta` with `--dry-run` → output lists the paths, the tree and `.sdlc/keys/` unchanged |
 | UT-011 | REQ-010 | `case_json_output_carries_ok_and_the_path` | each verb with `--json` → `ok`, `message`, and `path`, `slug`, `key` |

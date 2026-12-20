@@ -203,6 +203,26 @@ def case_approve_refuses_placeholders_and_non_trace_errors():
     assert code == 0, (out, errors)
 
 
+def case_approve_refuses_a_placeholder_in_a_code_layout_path():
+    """UT-008: a `{{path}}` cell of the Code Layout table is not a quotation."""
+    root = make_root()
+    layout = (
+        "\n## Code Layout\n\n| Path | Owns | Depends on |\n|------|------|----|\n"
+        "| `%s` | the handlers | stdlib |\n"
+    )
+    path = write_spec(
+        root, READY_SPEC % "**Status:** draft\n" + layout % "{{path/to/x/}}"
+    )
+    before = path.read_bytes()
+    code, _, errors = run_spec(root, "approve", "demo")
+    assert code == 2 and "{{path/to/x/}}" in errors, errors
+    assert path.read_bytes() == before
+    path.write_text(
+        READY_SPEC % "**Status:** draft\n" + layout % "app/orders/", encoding="utf-8"
+    )
+    assert run_spec(root, "approve", "demo")[0] == 0
+
+
 def case_approving_an_approved_spec_changes_nothing():
     """UT-009: same bytes, exit 0."""
     root = make_root()

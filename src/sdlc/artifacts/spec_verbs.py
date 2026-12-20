@@ -123,11 +123,17 @@ def approve_spec(spec_path: Path, problems: List[str]) -> Outcome:
 
 
 def find_placeholders(text: str) -> List[str]:
-    """Name each line that still holds a `{{placeholder}}`, ignoring code spans."""
+    """Name each line that still holds a `{{placeholder}}`.
+
+    Code spans are quotations and do not count, except in the first cell of a
+    `## Code Layout` row, where a path in backticks is the thing to fill in.
+    """
     prose = CODE_SPAN_PATTERN.sub(lambda m: "\n" * m.group().count("\n"), text)
+    layout_lines = _get_layout_path_lines(text)
     found = []
     for number, line in enumerate(prose.splitlines(), 1):
         names = PLACEHOLDER_PATTERN.findall(line)
+        names += PLACEHOLDER_PATTERN.findall(layout_lines.get(number, ""))
         if names:
             found.append("line %d holds %s" % (number, ", ".join(names)))
     return found
@@ -161,3 +167,19 @@ def _read_template(root: Path, name: str) -> str:
     if project_copy.is_file():
         return project_copy.read_text(encoding="utf-8")
     return (get_bundled_assets_root() / "templates" / name).read_text(encoding="utf-8")
+
+
+def _get_layout_path_lines(text: str) -> Dict[int, str]:
+    """Map line number to the first cell of each row of the `## Code Layout` table."""
+    cells: Dict[int, str] = {}
+    in_section = in_fence = False
+    for number, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+        elif in_fence:
+            continue
+        elif line.startswith("#"):
+            in_section = line.lstrip("#").strip().lower() == "code layout"
+        elif in_section and line.lstrip().startswith("|"):
+            cells[number] = line.strip().strip("|").split("|")[0]
+    return cells
