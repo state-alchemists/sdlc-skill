@@ -30,7 +30,7 @@ The ten `skills/sdlc*/SKILL.md` files, and the conventions and templates they sh
 - `REQ-022` (AC-018): The `sdlc` skill SHALL read each rules section that `sdlc status` names in `read` with `sdlc rules <anchor>`.
 - `REQ-023` (AC-010): The `sdlc-spec` skill SHALL write a delta to an existing spec with `sdlc spec delta <slug>`.
 - `REQ-024` (AC-004): The annotation reference SHALL document the `KEY:REQ-001..005` range and say that the `SPEC:` line is optional.
-- `REQ-025` (AC-004): The `sdlc-adopt` skill SHALL write the traceability headers it adds to existing code with `sdlc tag <file> <KEY:ID>...`, not by hand.
+- `REQ-025` (AC-004): The `sdlc-adopt` skill SHALL write the traceability headers it adds to existing code with `sdlc tag <file> <KEY:ID>...`; `sdlc rules header-mechanics` says what to do where it refuses.
 - `REQ-026` (AC-004): The `sdlc-implement` skill SHALL write the traceability headers of the code it writes with `sdlc tag <file> <KEY:ID>...`, not by hand.
 - `REQ-027` (AC-005): WHEN `/sdlc-spec` starts, the skill SHALL run `sdlc status --json --feature <name>` and take the new-spec or the delta path from its `applies` field.
 - `REQ-028` (AC-004): The `sdlc-map` skill SHALL have a maintain mode, named in its description, that runs `sdlc weed list`, `sdlc map check` and `sdlc ratchet update`.
@@ -39,6 +39,8 @@ The ten `skills/sdlc*/SKILL.md` files, and the conventions and templates they sh
 - `REQ-031` (AC-004): No skill SHALL exceed 60 lines.
 - `REQ-032` (AC-004): No skill SHALL open by reading a document or point at a section of one; its rules come from `sdlc rules <topic>` at the step that needs them.
 - `REQ-033` (AC-004): The skills, `README.md`, `CONVENTIONS.md`, `ANNOTATION.md`, the map bundle's `MAP.md` and page templates and every `--help` text SHALL use plain words, keeping jargon only in command, file and finding names.
+- `REQ-034` (AC-004): No skill SHALL name a flag that the `sdlc` command named before it on the same line does not take.
+- `REQ-035` (AC-004): The skills SHALL leave the verdict tiers, the `RULE-NNN` numbering, the legacy-layout detection and the EARS form to `sdlc rules` and the CLI, and say `never by hand` about a header in one skill only.
 
 ## Requirements With No In-Code Verification
 *These requirements are implemented in Markdown, which the validator never scans (ADR-004), so no file can carry their `IMPLEMENTS:` tag — the framework has no way yet to trace a requirement into a prompt. All but REQ-001 are still verified: `tests/test_skill_prompts.py` carries `COVERS:` for them, and the Test Plan below maps each one. REQ-001 depends on the host model following instructions and has no executable check at all.*
@@ -76,6 +78,8 @@ The ten `skills/sdlc*/SKILL.md` files, and the conventions and templates they sh
 - `REQ-031`: skills stay within 60 lines — in Markdown; verified by UT-029.
 - `REQ-032`: no skill pre-loads a document — in Markdown; verified by UT-030.
 - `REQ-033`: plain words — in Markdown, the map bundle and help text; verified by UT-031.
+- `REQ-034`: a skill names only flags the CLI has — in Markdown; verified by UT-032.
+- `REQ-035`: no skill restates a rule the CLI prints — in Markdown; verified by UT-033.
 
 ## API Surface
 
@@ -127,7 +131,7 @@ See `.sdlc/requirements/entity-dictionary.md` — the skills create every entity
 | UT-020 | REQ-021 | `case_handoff_starts_from_the_status_next_step` | `CONVENTIONS.md` | § Session handoff names `sdlc status --next` |
 | UT-021 | REQ-023 | `case_spec_skill_writes_its_delta_with_the_verb` | `sdlc-spec` | runs `sdlc spec delta <slug>`; no hand-made timestamp; promotes with `sdlc promote` |
 | UT-022 | REQ-024 | `case_annotation_documents_ranges_and_an_optional_spec_line` | `ANNOTATION.md` | a `..` range example; `SPEC:` called optional |
-| UT-023 | REQ-025 | `case_adopt_skill_tags_code_with_the_verb` | `sdlc-adopt` | Mode C names `sdlc tag <file> <KEY:ID>...` and `never by hand`; no instruction to emit the header lines |
+| UT-023 | REQ-025 | `case_adopt_skill_tags_code_with_the_verb` | `sdlc-adopt` | step 7 names `sdlc tag <file> <KEY:ID>...`; its Rules name `sdlc rules header-mechanics`; no instruction to emit the header lines |
 | UT-024 | REQ-026 | `case_implement_skill_tags_code_with_the_verb` | `sdlc-implement` | the direct-execution fallback names `sdlc tag <file> <KEY:ID>...` and `never by hand` |
 | UT-025 | REQ-027 | `case_spec_skill_starts_from_the_feature_status` | `sdlc-spec` | the first step runs `sdlc status --json --feature` and reads `applies` |
 | UT-026 | REQ-028 | `case_map_skill_has_a_maintain_mode` | `sdlc-map` | a `## Maintain` section runs `sdlc weed list`, `sdlc map check` and `sdlc ratchet update`; the description names it |
@@ -136,6 +140,8 @@ See `.sdlc/requirements/entity-dictionary.md` — the skills create every entity
 | UT-029 | REQ-031 | `case_skills_stay_concise_and_route_to_cli` | every skill | at most 60 lines; each names its `sdlc` command |
 | UT-030 | REQ-032 | `case_no_skill_pre_loads_a_document` | every skill | no read before step 0, no `§` pointer |
 | UT-031 | REQ-033 | `case_skills_docs_and_help_use_plain_words` | skills, README, CONVENTIONS.md, ANNOTATION.md, the map bundle, every `--help` | no jargon outside backticks; only CONVENTIONS and ANNOTATION headings (anchors) are exempt |
+| UT-032 | REQ-034 | `case_no_skill_names_a_flag_the_cli_lacks` | every skill | each `--flag` is one of the `sdlc` command named before it on the line |
+| UT-033 | REQ-035 | `case_no_skill_restates_a_rule_that_lives_elsewhere` | every skill | no verdict tiers, `RULE-NNN`, `directory name` or `one SHALL`; `never by hand` in one skill |
 
 ### Integration Tests
 N/A — behaviour is graded by the golden evals in `evals/golden/`, not by CI.

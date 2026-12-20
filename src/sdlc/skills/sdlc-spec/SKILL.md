@@ -17,7 +17,7 @@ Use when a feature needs a spec, or an existing spec needs a change of 1–3 req
 **A new spec (`applies: spec`)**
 
 1. Read the problem brief, the entity dictionary and `{docs_root}/{product,tech,architecture,test-strategy}.md` when they exist; never edit the brief or dictionary silently. Slugify the feature name (3–10 requirements is the sweet spot) and propose a unique `<KEY>`; do not claim it yet.
-2. Write the requirements as a flat numbered list in uppercase EARS (one SHALL each, no vague terms), each citing an existing `AC-*` (omit citations only when no brief exists). On a re-run keep IDs and retire dropped ones in place.
+2. Write the requirements as a flat numbered list in uppercase EARS (`sdlc rules feature-slugs-ears--ids`), each citing an existing `AC-*` (omit citations only when no brief exists). On a re-run keep IDs and retire dropped ones in place.
 3. Write the design (only the properties that apply, no `N/A` rows), a `## Code Layout` table (one responsibility per row, no `utils`/`misc`/`common`) and a `## Test Plan` mapping every `REQ-*` and `NFR-*` to `UT-*`/`IT-*`/`E2E-*` rows in the naming of `test-strategy.md`.
 4. Ask once for the draft (the diff when overwriting). On a yes run `sdlc spec new <slug> --key <KEY> --name "<Title>"`: it claims the key and writes the skeleton with `**Status:** draft`. Fill the body, run `sdlc check --feature <slug>` and report what it said.
 5. **Approve the spec:** ask whether it is approved; only on the user's affirmative run `sdlc spec approve <slug>`. It refuses while a `{{` placeholder or a non-trace error is left. `/sdlc-spec <slug>` on an existing draft starts here.
