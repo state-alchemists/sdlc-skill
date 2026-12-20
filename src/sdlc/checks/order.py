@@ -48,7 +48,16 @@ def check_declaration_order(
             )
             continue
         for line_number, message in violations:
-            _emit(report, severity, "decl-order", message, "%s:%d" % (rel, line_number))
+            _emit(
+                report,
+                severity,
+                "decl-order",
+                message,
+                "%s:%d" % (rel, line_number),
+                "move the function so its caller sits above it and public functions "
+                'sit above private ones, or add "%s" to opinions.order.allow in '
+                ".sdlc/config.json with the reason" % rel,
+            )
 
 
 def find_file_order_violations(
@@ -143,11 +152,16 @@ def _is_dunder(name: str) -> bool:
 
 
 def _emit(
-    report: CheckReport, severity: str, check: str, message: str, location: str
+    report: CheckReport,
+    severity: str,
+    check: str,
+    message: str,
+    location: str,
+    fix: str = "",
 ) -> None:
     if severity == ERROR:
-        report.add_error(check, message, location)
+        report.add_error(check, message, location, fix)
     elif severity == INFO:
-        report.add_info(check, message, location)
+        report.add_info(check, message, location, fix)
     else:
-        report.add_warning(check, message, location)
+        report.add_warning(check, message, location, fix)

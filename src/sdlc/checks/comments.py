@@ -15,7 +15,7 @@ from sdlc.checks.opinions.comment_scan import (
     find_block_excuse_comments,
 )
 from sdlc.checks.shape import find_shape_exemption
-from sdlc.checks.shape.report import emit
+from sdlc.checks.shape.report import emit, get_allow_fix
 from sdlc.config.schema import EngineConfig
 
 SINGLE_LINE_COMMENT_RE = re.compile(r"^\s*(?:#|//|--)\s*(.+?)\s*$")
@@ -143,6 +143,8 @@ def check_excuse_comments(
                 "Comment excuses the code ('%s'); fix the root cause or record it "
                 "with `sdlc weed add`." % phrase,
                 "%s:%d" % (relative, line_number),
+                "fix the code the comment apologises for, or record it with "
+                "`sdlc weed add`, then delete the comment",
             )
 
 
@@ -231,6 +233,7 @@ def _report_restating(
             "comment-restating",
             "Comment restates the code ('%s'); explain why or delete it." % text[:60],
             "%s:%d" % (rel, lineno),
+            "delete the comment, or rewrite it to say why the code does it",
         )
 
 
@@ -261,6 +264,7 @@ def _report_density(
         "Non-tag comment ratio is %.0f%% (%d comments / %d code lines, limit %.0f%%)."
         % (ratio * 100, comment_lines, code_lines, limit * 100),
         rel,
+        get_allow_fix("comments", rel, "delete comments that restate the code"),
     )
 
 

@@ -1,7 +1,7 @@
 """Human-readable text and machine-readable JSON formatters."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-010, CLI:NFR-001
+# IMPLEMENTS: CLI:REQ-010, CLI:NFR-001, FIX:REQ-002
 
 from __future__ import annotations
 
@@ -71,9 +71,10 @@ def _format_findings(findings, verbose: bool) -> List[str]:
 def _format_finding(finding) -> str:
     """Render one finding as `<SEVERITY>: <check> — <message> (<location>)`."""
     suffix = " (%s)" % finding.location if finding.location else ""
-    return "%s: %s — %s%s" % (
+    line = "%s: %s — %s%s" % (
         finding.severity,
         finding.check,
         finding.message,
         suffix,
     )
+    return line + ("\n  fix: %s" % finding.fix if finding.fix else "")

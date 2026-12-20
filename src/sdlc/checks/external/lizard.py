@@ -43,6 +43,7 @@ def run_lizard_gate(
             "External gate 'lizard' needs 'lizard', which is not on PATH. "
             "Install it with: %s" % get_install_hint("lizard"),
             CONFIG_RELATIVE_PATH,
+            get_install_hint("lizard"),
         )
         return
     command = build_lizard_command(config, skip_directories, scope_files=scope_files)

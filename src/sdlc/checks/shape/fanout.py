@@ -11,7 +11,7 @@ from typing import List, Tuple
 
 from sdlc.checks.finding import CheckReport
 from sdlc.checks.shape.exempt import find_shape_exemption
-from sdlc.checks.shape.report import emit
+from sdlc.checks.shape.report import emit, get_allow_fix
 from sdlc.config.schema import ShapeConfig
 
 BARREL_FILENAMES = frozenset(
@@ -58,4 +58,5 @@ def check_directory_fanout(
             "Directory holds %d source files (limit %d); group by responsibility."
             % (count, limit),
             directory,
+            get_allow_fix("organization", directory, "move files into subdirectories"),
         )

@@ -1,7 +1,7 @@
 """Ratchet baseline enforcement (`.sdlc/ratchet.json`): counts may only shrink."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-006, CLI:NFR-001, GLOSS:REQ-005, EXTGATE:REQ-006
+# IMPLEMENTS: CLI:REQ-006, CLI:NFR-001, GLOSS:REQ-005, EXTGATE:REQ-006, FIX:REQ-007
 
 from __future__ import annotations
 
@@ -94,7 +94,12 @@ def apply_ratchet(
     """Suppress ratcheted warnings at/below baseline; error on any regression."""
     baseline, errors = load_ratchet_baseline(root)
     for error in errors:
-        report.add_error("ratchet-config", error, RATCHET_RELATIVE_PATH)
+        report.add_error(
+            "ratchet-config",
+            error,
+            RATCHET_RELATIVE_PATH,
+            "repair .sdlc/ratchet.json, or rewrite it with `sdlc ratchet update`",
+        )
     if baseline is None:
         return
     counts = get_ratchetable_counts(report)
@@ -157,6 +162,9 @@ def _should_suppress_check(
             "%s regressed from baseline %d to %d (+%d)."
             % (check_name, allowed, current, current - allowed),
             RATCHET_RELATIVE_PATH,
+            "`sdlc check --verbose` lists the new %s violations; fix them, or add "
+            "each path to the matching opinions.<section>.allow in "
+            ".sdlc/config.json with a reason" % check_name,
         )
         return False
     if current > 0:
@@ -182,6 +190,8 @@ def _report_ratchet_improvement(
         current,
     )
     if tight:
-        report.add_warning("ratchet-loose", msg, RATCHET_RELATIVE_PATH)
+        report.add_warning(
+            "ratchet-loose", msg, RATCHET_RELATIVE_PATH, "run `sdlc ratchet update`"
+        )
     else:
         report.add_info("ratchet-improved", msg, RATCHET_RELATIVE_PATH)

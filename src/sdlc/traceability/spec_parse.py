@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 import re
 
+from sdlc.artifacts.layout import get_code_layout_paths
 from sdlc.spec_status import read_spec_status
 from sdlc.traceability.base import read_file_text
 from sdlc.traceability.config import get_default_config
@@ -69,6 +70,10 @@ def parse_spec(text, config=None):
         "relisted_nfrs": collected["relisted_nfrs"] - collected["outside_code_nfrs"],
         "test_plan_text": test_plan_text,
         "test_ids": set(plan_line_by_id),
+        "plan_lines": plan_line_by_id,
+        "plan_first_line": plan_first_line,
+        "layout_paths": get_code_layout_paths(text),
+        "feature_key_line": _get_key_line(text, declared_key_match),
         "repeated_plan_ids": repeated_plan_ids,
         "unclosed_fence_line": unclosed_fence_line,
         **read_spec_status(text),
@@ -111,19 +116,6 @@ def get_test_plan_section(text, extra_headings=()):
     next_match = next_heading.search(text, section_start)
     section_end = next_match.start() if next_match else len(text)
     return text[section_start:section_end], first_line
-
-
-def get_spec_paths_by_slug(root):
-    """Return {slug: spec_path} across the canonical and legacy spec locations."""
-    spec_paths_by_slug = {}
-    for base in (os.path.join(root, ".sdlc", "specs"), os.path.join(root, "specs")):
-        if not os.path.isdir(base):
-            continue
-        for slug in sorted(os.listdir(base)):
-            spec_path = os.path.join(base, slug, "spec.md")
-            if os.path.exists(spec_path) and slug not in spec_paths_by_slug:
-                spec_paths_by_slug[slug] = spec_path
-    return spec_paths_by_slug
 
 
 def find_first_existing_path(*paths):
@@ -258,7 +250,9 @@ def _load_brief(root, report):
             "Unclosed code fence opened at line %d — every AC defined "
             "below it is invisible, so a requirement citing one reports "
             "as citing an AC the brief does not define." % unclosed_fence_line,
-            brief_location,
+            "%s:%d" % (brief_location, unclosed_fence_line),
+            "close the fence opened on line %d with ``` on its own line"
+            % unclosed_fence_line,
         )
     defined_ac_ids = set(AC_DEFINITION_PATTERN.findall(brief_text))
     if not defined_ac_ids:
@@ -278,7 +272,9 @@ def _report_undefined_ac_citations(
                     "ac-citation",
                     "%s cites %s, which %s does not define."
                     % (requirement_id, ac_id, brief_location),
-                    location,
+                    "%s:%d" % (location, spec["active_ids"][requirement_id]),
+                    "cite an AC that %s defines, or add %s there"
+                    % (brief_location, ac_id),
                 )
 
 
@@ -295,3 +291,9 @@ def _report_uncited_acs(specs_by_slug, defined_ac_ids, brief_location, report):
             "dropped from every spec." % ac_id,
             brief_location,
         )
+
+
+def _get_key_line(text, declared_key_match):
+    """Return the line of the Feature Key declaration, else the title line (or 1)."""
+    anchor = declared_key_match or re.search(r"^# ", text, re.M)
+    return text.count("\n", 0, anchor.start()) + 1 if anchor else 1

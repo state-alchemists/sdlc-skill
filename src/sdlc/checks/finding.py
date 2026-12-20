@@ -1,7 +1,7 @@
 """Structured finding and report models shared across every check module."""
 
 # SPEC: .sdlc/specs/cli-engine/spec.md
-# IMPLEMENTS: CLI:REQ-001, CLI:NFR-001
+# IMPLEMENTS: CLI:REQ-001, CLI:NFR-001, FIX:REQ-001, FIX:REQ-003
 
 from __future__ import annotations
 
@@ -32,6 +32,7 @@ class Finding:
     check: str
     message: str
     location: str = ""
+    fix: str = ""
 
     def to_dict(self) -> Dict[str, str]:
         return {
@@ -39,6 +40,7 @@ class Finding:
             "check": self.check,
             "message": self.message,
             "location": self.location,
+            "fix": self.fix,
         }
 
 
@@ -68,14 +70,20 @@ class CheckReport:
     command_gates: List[CommandGateResult] = field(default_factory=list)
     specs: List[Dict[str, Any]] = field(default_factory=list)
 
-    def add_error(self, check: str, message: str, location: str = "") -> None:
-        self.findings.append(Finding(ERROR, check, message, location))
+    def add_error(
+        self, check: str, message: str, location: str = "", fix: str = ""
+    ) -> None:
+        self.findings.append(Finding(ERROR, check, message, location, fix))
 
-    def add_warning(self, check: str, message: str, location: str = "") -> None:
-        self.findings.append(Finding(WARNING, check, message, location))
+    def add_warning(
+        self, check: str, message: str, location: str = "", fix: str = ""
+    ) -> None:
+        self.findings.append(Finding(WARNING, check, message, location, fix))
 
-    def add_info(self, check: str, message: str, location: str = "") -> None:
-        self.findings.append(Finding(INFO, check, message, location))
+    def add_info(
+        self, check: str, message: str, location: str = "", fix: str = ""
+    ) -> None:
+        self.findings.append(Finding(INFO, check, message, location, fix))
 
     def add_command_gate(self, gate: CommandGateResult) -> None:
         self.command_gates.append(gate)

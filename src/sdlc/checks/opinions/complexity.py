@@ -10,7 +10,7 @@ from typing import Dict, List
 from sdlc.artifacts.symbols import FunctionSymbol, ParsedFileSymbols
 from sdlc.checks.finding import CheckReport, get_finding_severity
 from sdlc.checks.shape.exempt import find_shape_exemption
-from sdlc.checks.shape.report import emit
+from sdlc.checks.shape.report import emit, get_allow_fix
 from sdlc.config.schema import ComplexityOpinionConfig, EngineConfig
 
 
@@ -68,6 +68,7 @@ def _check_branch_complexity(
             "Function '%s' has cyclomatic complexity %d (limit %d); extract focused helpers."
             % (label, symbol.cyclomatic, cfg.max_cyclomatic),
             location,
+            _get_fix(location, "extract a helper for each branch of '%s'" % label),
         )
     if cfg.max_cognitive is not None and symbol.cognitive > cfg.max_cognitive:
         emit(
@@ -77,6 +78,7 @@ def _check_branch_complexity(
             "Function '%s' has cognitive complexity %d (limit %d); flatten branches with guard clauses."
             % (label, symbol.cognitive, cfg.max_cognitive),
             location,
+            _get_fix(location, "return early in '%s' to flatten its branches" % label),
         )
     if cfg.max_nesting_depth is not None and symbol.max_nesting > cfg.max_nesting_depth:
         emit(
@@ -86,6 +88,9 @@ def _check_branch_complexity(
             "Function '%s' nests %d levels deep (limit %d); invert conditions and return early."
             % (label, symbol.max_nesting, cfg.max_nesting_depth),
             location,
+            _get_fix(
+                location, "invert the conditions in '%s' and return early" % label
+            ),
         )
 
 
@@ -105,6 +110,11 @@ def _check_parameter_complexity(
             "Function '%s' takes %d parameters (limit %d); group related fields into a record."
             % (label, symbol.param_count, cfg.max_parameters),
             location,
+            _get_fix(
+                location,
+                "pass '%s' one record instead of %d parameters"
+                % (label, symbol.param_count),
+            ),
         )
     if cfg.forbid_bool_parameters and symbol.bool_param_count > 0:
         emit(
@@ -114,4 +124,12 @@ def _check_parameter_complexity(
             "Function '%s' takes %d boolean flag parameter(s); prefer two focused functions."
             % (label, symbol.bool_param_count),
             location,
+            _get_fix(
+                location, "split '%s' into two functions, one per flag value" % label
+            ),
         )
+
+
+def _get_fix(location: str, remedy: str) -> str:
+    """Build a complexity fix: the remedy, or an allow entry for the file."""
+    return get_allow_fix("complexity", location.rsplit(":", 1)[0], remedy)

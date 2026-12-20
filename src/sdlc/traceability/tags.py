@@ -125,6 +125,7 @@ def check_tag_targets(tags, valid_targets, slug_by_key, report):
                 "Unkeyed tag '%s' in %s — re-key as KEY:%s."
                 % (requirement_id, kind, requirement_id),
                 relative_path,
+                _get_unkeyed_fix(requirement_id, valid_targets),
             )
             continue
         if (feature_key, requirement_id) in valid_targets:
@@ -135,6 +136,8 @@ def check_tag_targets(tags, valid_targets, slug_by_key, report):
                 "Tag %s:%s (%s) references unknown Feature Key '%s'."
                 % (feature_key, requirement_id, kind, feature_key),
                 relative_path,
+                "use a known Feature Key (%s), or run `sdlc status` when none fits"
+                % (", ".join(sorted(slug_by_key)) or "none yet"),
             )
         else:
             report.add_error(
@@ -142,6 +145,8 @@ def check_tag_targets(tags, valid_targets, slug_by_key, report):
                 "Tag %s:%s (%s) references an ID not defined in feature '%s'."
                 % (feature_key, requirement_id, kind, slug_by_key[feature_key]),
                 relative_path,
+                "cite an ID that feature '%s' defines, or add %s to its spec"
+                % (slug_by_key[feature_key], requirement_id),
             )
 
 
@@ -176,6 +181,14 @@ def check_tag_roles(tags, report, is_enforced=True):
                 CONFIG_RELATIVE_PATH,
             ),
             tag.relative_path,
+            "move the %s tag into %s, or list %s under layout.%s in %s"
+            % (
+                tag.kind,
+                "a source file" if tag.kind == "IMPLEMENTS" else "a test file",
+                tag.relative_path,
+                "source_overrides" if tag.kind == "IMPLEMENTS" else "test_overrides",
+                CONFIG_RELATIVE_PATH,
+            ),
         )
 
 
@@ -226,7 +239,16 @@ def _report_unread_continuation(open_tag, report, path, found_line=None):
             ),
         ),
         "%s:%d" % (path, found_line or line_number),
+        "put every ID on line %d, or continue on the next comment line with IDs "
+        "and commas only" % line_number,
     )
+
+
+def _get_unkeyed_fix(requirement_id, valid_targets):
+    """Write `KEY:ID`, naming the key when exactly one spec defines that ID."""
+    keys = sorted(key for key, known_id in valid_targets if known_id == requirement_id)
+    key = keys[0] if len(keys) == 1 else "KEY"
+    return "write the tag as `%s:%s`" % (key, requirement_id)
 
 
 def _get_tag_opening(body):

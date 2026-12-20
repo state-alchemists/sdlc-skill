@@ -117,6 +117,23 @@ def detect_project_stack(root: Path) -> Dict[str, List[str]]:
     }
 
 
+def get_test_command_example(root: Path) -> str:
+    """Return a typical `commands.test` value for the detected stack."""
+    examples = {
+        "python": "python3 -m unittest discover",
+        "javascript/typescript": "npm test",
+        "go": "go test ./...",
+        "rust": "cargo test",
+        "c#": "dotnet test",
+        "kotlin": "gradle test",
+        "java": "mvn test",
+    }
+    for entry in get_tooling_recommendations(root):
+        if entry["language"] in examples:
+            return examples[entry["language"]]
+    return "the command your CI runs"
+
+
 def get_tooling_recommendations(root: Path) -> List[Dict[str, str]]:
     """Return one `{language, linter, program, install}` record per detected stack."""
     return [

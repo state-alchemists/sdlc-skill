@@ -1,6 +1,7 @@
 """Paths, extensions, roles, comment syntax, findings, and file reading."""
 
 # SPEC: .sdlc/specs/validator/spec.md
+# IMPLEMENTS: FIX:REQ-001, FIX:REQ-002, FIX:REQ-003
 
 from __future__ import annotations
 
@@ -11,14 +12,11 @@ import re
 
 ERROR, WARNING, INFO = "ERROR", "WARNING", "INFO"
 
-
 EXIT_CLEAN, EXIT_WARNINGS, EXIT_ERRORS = 0, 1, 2
-
 
 TraceabilityTag = collections.namedtuple(
     "TraceabilityTag", "feature_key requirement_id kind relative_path role"
 )
-
 
 SKIPPED_DIRECTORIES = set(
     ".git .sdlc node_modules vendor third_party dist build __pycache__ .venv venv"
@@ -27,41 +25,32 @@ SKIPPED_DIRECTORIES = set(
     " DerivedData .zrb .worktrees".split()
 )
 
-
 SKIPPED_EXTENSIONS = set(
     ".png .jpg .jpeg .gif .pdf .zip .gz .tar .lock .ico .woff .woff2 .ttf .eot"
     " .mp4 .mp3 .bin .so .dll .dylib .class .jar .wasm .pyc"
     " .vrma .glb .gltf .webm .wav".split()
 )
 
-
 # `pip install .` leaves these in the tree; a build artifact is never the project's source.
 DEFAULT_GENERATED_GLOBS = ["*.egg-info/*", "*.dist-info/*"]
 
-
 MAX_SCANNED_BYTES = 2 * 1024 * 1024
-
 
 # Never scanned. Documentation shows the tag format rather than claiming it;
 # prose and data implement nothing. `.jsonc`/`.json5` carry real comments, so
 # they stay scannable.
 DOCUMENTATION_EXTENSIONS = set(".md .markdown .rst .adoc .asciidoc .org".split())
 
-
 UNTAGGABLE_EXTENSIONS = set(
     ".txt .text .log .csv .tsv .json .jsonl .ndjson .geojson".split()
 )
 
-
 UNSCANNED_EXTENSIONS = DOCUMENTATION_EXTENSIONS | UNTAGGABLE_EXTENSIONS
-
 
 # Every scanned file is SOURCE or TEST; DOC files are skipped before reading.
 ROLE_SOURCE, ROLE_TEST, ROLE_DOC = "source", "test", "doc"
 
-
 EXPECTED_ROLE_BY_KIND = {"IMPLEMENTS": ROLE_SOURCE, "COVERS": ROLE_TEST}
-
 
 # Matched on path COMPONENTS and filename STEMS, never substrings, so
 # `src/contest/` stays source. `features` is deliberately absent: `src/features/`
@@ -71,18 +60,15 @@ DEFAULT_TEST_DIRECTORY_NAMES = (
     " integration-tests integration_tests".split()
 )
 
-
 DEFAULT_TEST_STEM_PATTERNS = (
     "test_* *_test *_tests *_spec *.test *.spec *Test *Tests *Spec *Specs"
     " conftest *.cy *.e2e *_e2e *IT *ITCase *TestCase *.tftest".split()
 )
 
-
 DEFAULT_TEST_PATH_FRAGMENTS = (
     "src/test/ src/it/ src/androidTest/ src/integrationTest/"
     " src/functionalTest/".split()
 )
-
 
 # A tag counts only inside a real comment. An extension may carry several
 # leaders (`.m` is Objective-C and MATLAB): accepting both loses fewer tags.
@@ -102,7 +88,6 @@ LINE_COMMENT_EXTENSIONS_BY_LEADER = {
     "REM ": ".bat .cmd",
 }
 
-
 BLOCK_COMMENT_EXTENSIONS_BY_PAIR = {
     ("/*", "*/"): ".js .jsx .mjs .cjs .ts .tsx .go .rs .java .c .h .cpp .hpp .cc"
     " .hh .cs .swift .kt .kts .scala .dart .php .css .scss .less .proto .sol"
@@ -114,11 +99,9 @@ BLOCK_COMMENT_EXTENSIONS_BY_PAIR = {
     ("--[[", "]]"): ".lua",
 }
 
-
 # For an extension in neither table: broad, so an unlisted language keeps its
 # tags. Prose still fails, carrying no leader.
 FALLBACK_LINE_COMMENT_LEADERS = ("#", "//", "--", ";", "%", "!")
-
 
 # Continuation markers a comment body may open with (javadoc `*`, doubled
 # leaders, box-drawing dashes), stripped before the tag is matched.
@@ -193,6 +176,8 @@ def read_file_text(path, maximum_bytes=None, relative_path=None, report=None):
                         CONFIG_RELATIVE_PATH,
                     ),
                     relative_path,
+                    "raise scan.max_file_bytes in %s, or exclude the path with "
+                    "`sdlc validate --exclude <glob>`" % CONFIG_RELATIVE_PATH,
                 )
             return None
         with open(path, "rb") as file_handle:
@@ -209,26 +194,42 @@ def read_file_text(path, maximum_bytes=None, relative_path=None, report=None):
     except (OSError, ValueError):
         if report is not None:
             report.add_warning(
-                "skipped-file", "%s could not be read." % relative_path, relative_path
+                "skipped-file",
+                "%s could not be read." % relative_path,
+                relative_path,
+                "check the file's permissions and encoding, or exclude it with "
+                "`sdlc validate --exclude <glob>`",
             )
         return None
 
 
+FINDING_FIELDS = ("severity", "check", "message", "location")
+
+
+class Finding(tuple):
+    """`(severity, check, message, location)` that also carries its `fix` text."""
+
+    def __new__(cls, severity, check, message, location="", fix=""):
+        finding = super().__new__(cls, (severity, check, message, location))
+        finding.fix = fix
+        return finding
+
+
 class Report:
-    """Collects findings, each one a (severity, check, message, location) tuple."""
+    """Collects findings, each a `Finding`: a 4-tuple that also holds its `fix`."""
 
     def __init__(self):
         self.findings = []
         self.specs = []
 
-    def add_error(self, check, message, location=""):
-        self.findings.append((ERROR, check, message, location))
+    def add_error(self, check, message, location="", fix=""):
+        self.findings.append(Finding(ERROR, check, message, location, fix))
 
-    def add_warning(self, check, message, location=""):
-        self.findings.append((WARNING, check, message, location))
+    def add_warning(self, check, message, location="", fix=""):
+        self.findings.append(Finding(WARNING, check, message, location, fix))
 
-    def add_info(self, check, message, location=""):
-        self.findings.append((INFO, check, message, location))
+    def add_info(self, check, message, location="", fix=""):
+        self.findings.append(Finding(INFO, check, message, location, fix))
 
     def count_by_severity(self):
         """Return (error_count, warning_count, info_count)."""
@@ -276,13 +277,8 @@ def emit_json_report(report):
                 },
                 "specs": report.specs,
                 "findings": [
-                    {
-                        "severity": severity,
-                        "check": check,
-                        "message": message,
-                        "location": location,
-                    }
-                    for severity, check, message, location in report.findings
+                    dict(zip(FINDING_FIELDS, finding), fix=finding.fix)
+                    for finding in report.findings
                 ],
             },
             indent=2,
@@ -291,7 +287,9 @@ def emit_json_report(report):
 
 
 def _print_finding(finding):
-    """Print one `(severity, check, message, location)` tuple."""
+    """Print one finding, then its fix on the next line when it has one."""
     severity, check, message, location = finding
     suffix = " (%s)" % location if location else ""
     print("%s: %s — %s%s" % (severity, check, message, suffix))
+    if finding.fix:
+        print("  fix: %s" % finding.fix)

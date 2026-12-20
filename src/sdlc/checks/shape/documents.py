@@ -13,7 +13,7 @@ from typing import Any, List, Set
 from sdlc.checks.finding import CheckReport
 from sdlc.checks.shape.exempt import find_shape_exemption
 from sdlc.checks.shape.files import count_lines, to_relative
-from sdlc.checks.shape.report import emit
+from sdlc.checks.shape.report import emit, get_allow_fix
 from sdlc.scan_scope import remove_nested_checkouts
 
 ROOT_DOCS = ("README.md", "AGENTS.md")
@@ -79,6 +79,7 @@ def _check_one_document_length(
         "%s has %d lines (limit %d)."
         % ("Spec" if is_spec else "Document", line_count, limit),
         relative,
+        get_allow_fix("lines", relative, "split the document by topic"),
     )
 
 
@@ -106,6 +107,8 @@ def _check_doc_line_citations(
                 "Document cites a line number ('%s'); cite a symbol name instead so it does not drift."
                 % match.group(1),
                 "%s:%d" % (relative, number),
+                "replace '%s' on line %d with the name of the symbol it points to"
+                % (match.group(1), number),
             )
 
 

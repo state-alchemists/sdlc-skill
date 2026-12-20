@@ -13,7 +13,7 @@ from typing import Dict, List, Optional, Set, Tuple
 from sdlc.checks.finding import CheckReport, get_finding_severity
 from sdlc.checks.shape.exempt import find_shape_exemption
 from sdlc.checks.shape.fanout import BARREL_FILENAMES
-from sdlc.checks.shape.report import emit
+from sdlc.checks.shape.report import emit, get_allow_fix
 from sdlc.config.schema import EngineConfig, OrganizationOpinionConfig
 
 GENERIC_PREFIXES = frozenset(
@@ -85,6 +85,11 @@ def _check_flat_prefix_clusters(
                     prefix,
                 ),
                 directory,
+                get_allow_fix(
+                    "organization",
+                    directory,
+                    "move the '%s_*' files into %s/" % (prefix, prefix),
+                ),
             )
 
 
@@ -138,6 +143,9 @@ def _check_import_proximity(
                 "'%s' connects only to '%s/' (%d links, 0 in '%s/'); consider moving it closer to related code."
                 % (rel, best_dir, best_count, own_dir),
                 rel,
+                get_allow_fix(
+                    "organization", rel, "move %s into %s/" % (rel, best_dir)
+                ),
             )
 
 
@@ -167,6 +175,11 @@ def _check_path_stutter(
                 "Path '%s' repeats '%s' in both directory and filename; flatten to '%s/%s'."
                 % (rel, parent, "/".join(parts[:-2]), parts[-1]),
                 rel,
+                get_allow_fix(
+                    "organization",
+                    rel,
+                    "move %s up to %s/%s" % (rel, "/".join(parts[:-2]), parts[-1]),
+                ),
             )
 
 
@@ -195,6 +208,11 @@ def _check_mirrored_tests(
             "Source package '%s' has no mirrored test directory; place its tests beside it."
             % pkg_dir,
             sample_path,
+            get_allow_fix(
+                "organization",
+                sample_path,
+                "create a test directory for '%s'" % pkg_dir,
+            ),
         )
 
 

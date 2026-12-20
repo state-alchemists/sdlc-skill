@@ -40,10 +40,11 @@ def run_semgrep_gate(
             "External gate 'semgrep' needs 'semgrep', which is not on PATH. "
             "Install it with: %s" % get_install_hint("semgrep")
         )
+        fix = get_install_hint("semgrep")
         if config.enabled is True:
-            report.add_error("tool-missing", message, CONFIG_RELATIVE_PATH)
+            report.add_error("tool-missing", message, CONFIG_RELATIVE_PATH, fix)
         else:
-            report.add_warning("tool-missing", message, CONFIG_RELATIVE_PATH)
+            report.add_warning("tool-missing", message, CONFIG_RELATIVE_PATH, fix)
         return
     runner = command_runner or _run_subprocess
     _run_semgrep_scan(root, config, runner, report, scope_files=scope_files)
@@ -203,14 +204,19 @@ def _resolve_finding_severity(configured: str, raw_severity: str) -> str:
 
 
 def _emit_finding(
-    report: CheckReport, severity: str, check: str, message: str, location: str
+    report: CheckReport,
+    severity: str,
+    check: str,
+    message: str,
+    location: str,
+    fix: str = "",
 ) -> None:
     if severity == ERROR:
-        report.add_error(check, message, location)
+        report.add_error(check, message, location, fix)
     elif severity == INFO:
-        report.add_info(check, message, location)
+        report.add_info(check, message, location, fix)
     else:
-        report.add_warning(check, message, location)
+        report.add_warning(check, message, location, fix)
 
 
 def _run_subprocess(command: List[str], root: Path) -> Tuple[int, str, str]:

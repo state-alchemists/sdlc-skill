@@ -179,6 +179,16 @@ def get_plan_ids(plan_text, first_line=1):
     return first_line_by_id, repeats
 
 
+def get_next_id(used_ids, prefix):
+    """Return the ID one above the highest `<prefix>-N` in `used_ids`, as `REQ-006`."""
+    numbers = [
+        int(match.group(1))
+        for match in (re.match(r"%s-(\d+)$" % re.escape(prefix), i) for i in used_ids)
+        if match
+    ]
+    return "%s-%03d" % (prefix, max(numbers, default=0) + 1)
+
+
 def get_first_comment_opener(line, line_leaders, block_pairs):
     """Return (opener, offset, marker_length) for the first comment on a line.
 

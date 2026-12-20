@@ -18,10 +18,9 @@ from sdlc.traceability.patterns import (
     FUNCTIONAL_OUTSIDE_CODE_HEADING_PATTERN,
     OUTSIDE_CODE_HEADING_PATTERN,
 )
-from sdlc.traceability.spec_key import resolve_feature_key
+from sdlc.traceability.spec_key import get_spec_paths_by_slug, resolve_feature_key
 from sdlc.traceability.spec_parse import (
     check_ac_citations,
-    get_spec_paths_by_slug,
     is_matching_heading,
     parse_spec,
 )

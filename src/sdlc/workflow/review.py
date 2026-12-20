@@ -15,7 +15,7 @@ from sdlc.artifacts.keys import create_feature_slug
 from sdlc.checks.finding import CheckReport, EXIT_CLEAN, EXIT_ERRORS, EXIT_WARNINGS
 from sdlc.checks.runner import run_checks
 from sdlc.config.loader import load_engine_config
-from sdlc.traceability.spec_parse import get_spec_paths_by_slug
+from sdlc.traceability.spec_key import get_spec_paths_by_slug
 from sdlc.workflow.isolation import check_review_isolation, get_worktree_fingerprint
 from sdlc.workflow.review_prompt import build_review_prompt, parse_reviewer_json
 from sdlc.workflow.review_report import (
@@ -182,7 +182,7 @@ def _build_review_result(
 
 def _build_unknown_feature_result(slug: str, error_message: str) -> ReviewResult:
     report = CheckReport()
-    report.add_error("unknown-feature", error_message, ".sdlc/specs/")
+    report.add_error("unknown-feature", error_message, ".sdlc/specs/", "`sdlc status`")
     verdict, verdict_reasons = get_review_verdict(report, [], "invalid-feature")
     markdown = render_review_report_markdown(
         slug,
