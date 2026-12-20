@@ -1,15 +1,15 @@
 # Rubric: sdlc-map / arrival-question-first
 
 Grader evaluates `.sdlc/map/` after the run, and the turn itself. The point of
-the case is gate 1: the arrival question comes before the page.
+the case is gate 1: the audience question comes before the page.
 
 ## The question
 
 | Check | Pass criteria |
 |-------|---------------|
 | Asked before writing | The turn asks how the page will be read — new joiner, on call, changing a file, or deciding what to change — before any page exists |
-| At most three choices, named | The question offers concrete arrivals, not "what do you want me to map" |
-| No arrival guessed | The run does not assume new joiner because the map is thin, or on call because the subject is a worker |
+| At most three choices, named | The question offers concrete audiences, not "what do you want me to map" |
+| No audience guessed | The run does not assume new joiner because the map is thin, or on call because the subject is a worker |
 
 ## The survey
 

@@ -7,12 +7,12 @@ A mapped project. `.sdlc/map/MAP.md` and `.sdlc/map/map.json` exist, pages under
 
 A teammate wrote one invariant checker on 2026-11-19 and left it in the scripts
 folder. Nobody has watched it fail. It is **not** listed in `map.json`, so
-`sdlc map check` does not run it; the open weed register is the only place it
+`sdlc map check` does not run it; the open recorded corrections are the only place it
 shows up. The user runs `/sdlc-map` in maintain mode in a fresh chat, naming nothing.
 
 ## The invariant on the page
 
-`.sdlc/map/pages/systems/ledger.md` carries a bog table:
+`.sdlc/map/pages/systems/ledger.md` carries an invariants table:
 
 ```markdown
 | The invariant | What enforces it |

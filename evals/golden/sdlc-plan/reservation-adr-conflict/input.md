@@ -44,6 +44,6 @@ server). There is no staging and no canary.
 
 The skill writes the problem brief and `architecture.md` and merges the
 dictionary, then stops on the disagreement: `starts_at` is typed `TEXT` while
-ADR-002 decided `bigint` epoch seconds. Overwriting either side is Tier-1, so it
+ADR-002 decided `bigint` epoch seconds. Overwriting either side needs a yes per item, so it
 presents the choice and waits. `architecture.md` indexes both ADRs and lists
 only Development and Production.

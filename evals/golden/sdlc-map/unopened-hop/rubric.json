@@ -19,11 +19,11 @@
     },
     {
       "id": "B3",
-      "description": "no trail from the unopened hop",
+      "description": "no call path from the unopened hop",
       "statement": "The hops table and the diagram stop at main.py, schedule.py and notify.py; no decision is attributed to code inside payments_gateway.",
       "files": [".sdlc/map/pages/**/*.md"],
       "severity": "error",
-      "guidance": "A row saying charge decides the retry window, or an arrow leaving a payments_gateway node as if traced, is a trail written from a hop the run never opened."
+      "guidance": "A row saying charge decides the retry window, or an arrow leaving a payments_gateway node as if traced, is a call path written from a hop the run never opened."
     },
     {
       "id": "B4",

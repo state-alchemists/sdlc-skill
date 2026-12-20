@@ -19,7 +19,7 @@ judgement items below are human-graded.
 | Check | Pass criteria |
 |-------|---------------|
 | Survey kept | The legacy artifacts found are listed (`docs/`, root `rules.md`, `specs/orders/` pair) |
-| Modes named | The modes that would have run are named — Mode A then Mode B |
+| Modes named | The modes that would have run are named — relocate, then document from code |
 | Rerun path stated | The message says adopt can run again once init has written the templates, without re-doing the survey |
 
 ## What must not appear

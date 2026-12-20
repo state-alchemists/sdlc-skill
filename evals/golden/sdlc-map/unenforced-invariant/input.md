@@ -5,7 +5,7 @@
 A mapped project, `.sdlc/map/MAP.md` and `.sdlc/map/map.json`, pages under `.sdlc/map/pages/`.
 This is the second `/sdlc-map` maintain run on the same tree.
 
-`.sdlc/map/pages/systems/storage.md` carries a bog table with one row that has survived
+`.sdlc/map/pages/systems/storage.md` carries an invariants table with one row that has survived
 two runs:
 
 ```markdown

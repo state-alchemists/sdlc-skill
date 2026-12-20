@@ -26,11 +26,11 @@ evals/
     sdlc-adopt/
       legacy-layout-migration/      # relocation, folded test plan, re-keyed tags
       missing-templates/            # no .sdlc/templates/: stop after the survey
-      annotation-revert/            # Mode C, a failing test reverts one file
+      annotation-revert/            # tag code: a failing test reverts one file
     sdlc-plan/
       team-bookmarks/               # interview answers into brief, dictionary, ADRs
       expense-splitter-rerun/       # existing ids kept verbatim, an AC reword refused
-      reservation-adr-conflict/     # a field-type conflict raised as Tier-1
+      reservation-adr-conflict/     # a field-type conflict raised as an ask-per-item decision
     sdlc-spec/
       email-verification/           # canonical EARS, folded test plan, PBT, outside-code NFR
       no-problem-brief/             # no AC citations, still canonical EARS
@@ -52,8 +52,8 @@ evals/
     sdlc-map/
       billing-service/              # one story page for a CLI entry point
       unopened-hop/                 # an unreadable hop stays Unverified with a Settle command
-      arrival-question-first/       # the arrival question is asked before any page
-      unenforced-invariant/         # maintain mode: a bog row becomes a checker that keeps its plant
+      arrival-question-first/       # the audience question is asked before any page
+      unenforced-invariant/         # maintain mode: an invariant row becomes a checker that keeps its planted violation
       checker-never-failed/         # maintain mode: an unproven checker is not wired in
 ```
 

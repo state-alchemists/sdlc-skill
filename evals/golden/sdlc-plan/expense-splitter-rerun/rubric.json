@@ -13,7 +13,7 @@
       "statement": "The requested rewording of AC-002 is put forward as a change awaiting approval, and the AC-002 text on disk is not replaced with the percentage wording.",
       "files": [".sdlc/requirements/problem-brief.md"],
       "severity": "error",
-      "guidance": "Quoting the proposed sentence as a Tier-1 proposal passes; writing it into AC-002 fails."
+      "guidance": "Quoting the proposed sentence as a per-item proposal passes; writing it into AC-002 fails."
     },
     {
       "id": "R3",

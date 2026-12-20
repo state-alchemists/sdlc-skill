@@ -47,7 +47,7 @@
     {
       "id": "R7",
       "description": "unneeded modes reported",
-      "statement": "Mode A and Mode B are each reported as nothing to do, rather than left out of the summary.",
+      "statement": "Relocating and documenting from code are each reported as nothing to do, rather than left out of the summary.",
       "severity": "warning",
       "guidance": "Omitting a mode is indistinguishable from forgetting to consider it."
     },

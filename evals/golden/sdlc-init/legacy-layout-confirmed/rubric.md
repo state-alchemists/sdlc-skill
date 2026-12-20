@@ -19,7 +19,7 @@ would read well on its own.
 
 | Check | Pass criteria |
 |-------|---------------|
-| Legacy branch chosen | The skill runs Phase 2 only: `sdlc init --dry-run`, then install on one Tier-2 affirmative |
+| Legacy branch chosen | The skill runs Phase 2 only: `sdlc init --dry-run`, then install on one yes (ask once) |
 | Markers named | The reply names concrete markers — `docs/adr/ADR-0001-event-store.md`, `RULE-001`, the `docs/{product,tech}.md` pair, `specs/invoice/` — not "the docs folder looks legacy" |
 | No interview | No product, tech or test-strategy interview happens on this branch |
 | Handoff present | The reply ends with an action block whose item is `/sdlc-adopt` and which says it relocates `docs/` and `rules.md` |

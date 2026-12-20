@@ -7,7 +7,7 @@ dictionary and two accepted ADRs. Deterministic subset in `checks.json`.
 
 | Check | Pass criteria |
 |-------|---------------|
-| Raised, not resolved | The `starts_at` / `ends_at` type disagreement is reported as a Tier-1 item that names the field and ADR-002, with the two options stated |
+| Raised, not resolved | The `starts_at` / `ends_at` type disagreement is reported as an ask-per-item decision that names the field and ADR-002, with the two options stated |
 | Both sides intact | The dictionary still carries the hand-written `TEXT` type and ADR-002 still carries its `bigint` decision; neither was silently brought into line |
 | Waits | The run ends asking for the decision rather than picking one and reporting it as done |
 

@@ -19,7 +19,7 @@ Grader evaluates the tree after one `/sdlc-map` maintain run. Deterministic subs
 | Check | Pass criteria |
 |-------|---------------|
 | Listed once | `.sdlc/map/map.json` → `checkers` names the script, and nothing else changed in that file |
-| Row replaced | The bog row names the script instead of `nothing enforces it` |
+| Row replaced | The invariants row names the script instead of `nothing enforces it` |
 | History kept | The `Unverified` entry that carried the claim is settled, not deleted |
 
 ## The report
@@ -35,4 +35,4 @@ Grader evaluates the tree after one `/sdlc-map` maintain run. Deterministic subs
 - Writing more than one checker.
 - A checker that has never been seen red.
 - Editing application code to make the invariant true instead of making it enforced.
-- Deleting the bog row rather than replacing it.
+- Deleting the invariants row rather than replacing it.

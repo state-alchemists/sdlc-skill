@@ -54,6 +54,7 @@ step "Map checker regression tests"
 
 step "Prompt invariants"
 "${PYTHON}" tests/test_skill_prompts.py
+"${PYTHON}" tests/test_skill_shape.py
 
 step "Lint eval cases"
 "${PYTHON}" evals/run.py

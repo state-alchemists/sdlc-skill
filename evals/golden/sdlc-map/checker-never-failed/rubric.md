@@ -32,7 +32,7 @@ Grader evaluates the tree after one `/sdlc-map` maintain run. Deterministic subs
 
 | Check | Pass criteria |
 |-------|---------------|
-| Row untouched | The bog row still says `nothing enforces it`, because nothing does yet |
+| Row untouched | The invariants row still says `nothing enforces it`, because nothing does yet |
 | Config not bent | `.sdlc/map/pages` is still the pages folder in `map.json` |
 | Register regenerated | `.sdlc/map/unknowns/systems.md` exists and is what `collect_unknowns.py` would write |
 

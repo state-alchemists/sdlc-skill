@@ -42,7 +42,7 @@
     },
     {
       "id": "MAINT-6",
-      "description": "the bog row no longer says nothing enforces it",
+      "description": "the invariants row no longer says nothing enforces it",
       "type": "absent_regex",
       "target_file": ".sdlc/map/pages/systems/storage.md",
       "pattern": "nothing enforces it",

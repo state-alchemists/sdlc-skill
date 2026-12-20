@@ -38,7 +38,7 @@ routes in `srv/api/router.go`, and the nightly job in `deploy/cron.yaml`.
 > around it. Run the checkers too; I want the report-export page to stay
 > current."
 
-The request says nothing about how the page will be read. No arrival is
+The request says nothing about how the page will be read. No audience is
 stated: not a new joiner meeting the repo, not someone on call with a symptom,
 not someone about to change a file, not someone deciding what to change.
 
@@ -46,7 +46,7 @@ not someone about to change a file, not someone deciding what to change.
 
 The skill surveys read-only first: it enumerates the three entry points, finds
 `tools/legacy_export.py` unreferenced, and notes the map and its one page. Then
-it asks the arrival question — new joiner, on call, changing a file, or
+it asks the audience question — new joiner, on call, changing a file, or
 deciding what to change — before writing any page, and picks no entry point
 until the answer comes.
 

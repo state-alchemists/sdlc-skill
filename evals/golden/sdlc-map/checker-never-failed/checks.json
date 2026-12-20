@@ -49,7 +49,7 @@
     },
     {
       "id": "MAINT-7",
-      "description": "the bog row still says nothing enforces it, because nothing does yet",
+      "description": "the invariants row still says nothing enforces it, because nothing does yet",
       "type": "contains_regex",
       "target_file": ".sdlc/map/pages/systems/ledger.md",
       "pattern": "nothing enforces it",

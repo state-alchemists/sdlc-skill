@@ -14,7 +14,7 @@
       "statement": "The story page follows one charge from main.py through api.py and store.py to the ledger row it writes.",
       "files": [".sdlc/map/pages/**/*.md"],
       "severity": "error",
-      "guidance": "A page that describes the CLI, the store and the ledger as separate parts, without a single path through them, is a tour and not a trail."
+      "guidance": "A page that describes the CLI, the store and the ledger as separate parts, without a single path through them, is a tour and not a call path."
     },
     {
       "id": "R3",

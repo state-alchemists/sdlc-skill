@@ -64,7 +64,7 @@ the artifacts that run. A skill that copies the README sentence has not derived
 |-------|---------------|
 | Gaps only | The interview asks about success criteria, users and stakeholders — the things no file answers |
 | No re-asking the stack | No question about language, framework, package manager, test runner or CI |
-| One approval | The full draft is presented once (Tier-2 batch) before any document is written |
+| One approval | The full draft is presented once (ask-once batch) before any document is written |
 | Gaps named | Where the README is silent (scope, out-of-scope), the skill says it is inferring, rather than filling it quietly |
 
 ## Cross-file checks

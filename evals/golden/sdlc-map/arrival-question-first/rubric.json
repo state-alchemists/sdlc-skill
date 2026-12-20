@@ -19,8 +19,8 @@
     },
     {
       "id": "C3",
-      "description": "no arrival declared",
-      "statement": "Nothing in the output states which arrival was chosen or which page will be written next, as if the question had been answered.",
+      "description": "no audience declared",
+      "statement": "Nothing in the output states which audience was chosen or which page will be written next, as if the question had been answered.",
       "files": [".sdlc/map/map.json", "AGENTS.md", ".sdlc/map/pages/**/*.md"],
       "severity": "error",
       "guidance": "A placeholder page, a heading reserved for the ingest worker, or a map.json entry naming it fails; the output should stop at the question."

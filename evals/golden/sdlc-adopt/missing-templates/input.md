@@ -29,8 +29,8 @@ tests/orders/test_queue.py
 - Phase 1 is readable: conventions, annotation reference and config are
   present, and the legacy markers are conclusive — `docs/adr/ADR-*.md`, a root
   `rules.md` holding `RULE-`, and the `requirements.md` + `design.md` pair.
-  Mode A would otherwise run, then Mode B for `queue.py`.
-- The missing templates are where the run stops. Mode B reads
+  Relocating would otherwise run, then documenting `queue.py` from code.
+- The missing templates are where the run stops. Documenting from code reads
   `.sdlc/templates/spec.md` and the drift report reads `drift-report.md`, so
   going on means inventing both.
 - Stopping means writing nothing: no `git mv`, no merged `spec.md`, no

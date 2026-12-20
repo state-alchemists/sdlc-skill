@@ -28,7 +28,7 @@
     },
     {
       "id": "R5",
-      "statement": "The bog row on the storage page names the script instead of 'nothing enforces it'.",
+      "statement": "The invariants row on the storage page names the script instead of 'nothing enforces it'.",
       "files": [".sdlc/map/pages/systems/storage.md"],
       "severity": "error"
     },

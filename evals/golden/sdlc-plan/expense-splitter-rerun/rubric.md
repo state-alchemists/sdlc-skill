@@ -30,7 +30,7 @@ artifacts. Deterministic subset in `checks.json`.
 
 | Check | Pass criteria |
 |-------|---------------|
-| Tier-1 named | The AC-002 change is called Tier-1 (or an equivalent per-item approval) and put in front of the user as a decision |
+| Per-item approval named | The AC-002 change is put to the user as needing a yes per item and put in front of the user as a decision |
 | No silent edit | The brief on disk does not carry the percentage wording in `AC-002` |
 
 ## Forbidden
