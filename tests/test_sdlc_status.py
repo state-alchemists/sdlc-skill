@@ -415,8 +415,10 @@ def case_init_names_foreign_layouts_and_adopt():
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             main(["init", "--root", root, "--json", "--dry-run"])
-        kinds = {item["kind"] for item in json.loads(output.getvalue())["foreign"]}
+        payload = json.loads(output.getvalue())
+        kinds = {item["kind"] for item in payload["foreign"]}
         assert {"kiro", "sdlc-legacy"} <= kinds, kinds
+        assert payload["next"] == "/sdlc-adopt", "JSON must carry the next step too"
 
 
 if __name__ == "__main__":
