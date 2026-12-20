@@ -15,6 +15,7 @@ skills directory. `bin/install.sh` is a wrapper that runs it from a checkout.
 - `REQ-006` (AC-013): WHEN a harness is named more than once, `sdlc install` SHALL install into it once.
 - `REQ-007` (AC-013): IF a skills directory already holds an `sdlc` skill without the `.zrb-sdlc-skill` marker file, THEN `sdlc install` SHALL leave it untouched and name it in its output.
 - `REQ-008` (AC-013): WHEN `sdlc install` copies the `sdlc` skill, it SHALL write the `.zrb-sdlc-skill` marker file into the copy.
+- `REQ-009` (AC-013): WHEN `sdlc install` upgrades a skills directory that holds `sdlc-quickfix` or `sdlc-tend`, it SHALL remove both, install `sdlc-spec` and `sdlc-map`, and leave every skill the package never shipped.
 
 ## Non-Functional Requirements
 
@@ -61,6 +62,7 @@ N/A — the command is tested as a whole, below.
 | IT-006 | REQ-001 | uninstall removes only this package's skills | a user's own `sdlc-deploy` beside the shipped ones | the shipped ones go, the user's stays |
 | IT-007 | REQ-007 | keeps a user's own `sdlc` skill through install and uninstall | an unmarked `sdlc` folder | its file is unchanged, no marker is written, the output names it, uninstall keeps it |
 | IT-008 | REQ-001, REQ-008 | marks the router it installs, then replaces and removes only that copy | `--harness claude` into an empty home | the marker exists; a stale copy is replaced; uninstall removes it |
+| IT-009 | REQ-009 | an upgrade removes the merged quickfix and tend skills | a home holding `sdlc-quickfix`, `sdlc-tend` and a user's `sdlc-deploy` | the first two are removed and named, `sdlc-spec` and `sdlc-map` are installed, `sdlc-deploy` stays |
 
 ### End-to-End Tests
 N/A — a real install is the integration test above.
