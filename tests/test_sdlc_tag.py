@@ -2,7 +2,7 @@
 """Tests for `sdlc tag <file> <ID>...`: placing and merging a traceability header."""
 
 # SPEC: .sdlc/specs/sdlc-tag/spec.md
-# COVERS: TAG:REQ-001..010, TAG:UT-001..010
+# COVERS: TAG:REQ-001..010, TAG:UT-001..011
 
 from __future__ import annotations
 
@@ -225,6 +225,26 @@ def case_running_twice_changes_nothing():
         assert read(root, path) == first, path
     assert "\n" not in read(root, "src/crlf.py").replace("\r\n", ""), "CRLF kept"
     assert read(root, "src/a.py").count("IMPLEMENTS:") == 1
+
+
+def case_an_id_already_in_the_header_leaves_the_file_alone():
+    """UT-011: no new ID means byte-identical, however the old header is laid out."""
+    root = make_project()
+    wide = (
+        "# IMPLEMENTS: DEMO:REQ-001, DEMO:REQ-002, DEMO:REQ-003, DEMO:REQ-004, "
+        "DEMO:REQ-006, DEMO:REQ-008, DEMO:REQ-010, DEMO:REQ-011\n"
+    )
+    assert len(wide) > 88
+    twice = "# IMPLEMENTS: DEMO:REQ-002\n# IMPLEMENTS: DEMO:REQ-001\n"
+    for text in (wide + "x = 1\n", twice + "x = 1\n"):
+        write(root, "src/w.py", text)
+        code, out, err = run_tag(root, "src/w.py", "DEMO:REQ-002", "--json")
+        assert code == 0 and json.loads(out)["changed"] is False, (out, err)
+        assert read(root, "src/w.py") == text, "an unchanged header is not rewrapped"
+    write(root, "src/w.py", wide + "x = 1\n")
+    assert run_tag(root, "src/w.py", "DEMO:REQ-005")[0] == 0
+    assert "DEMO:REQ-001..006" in read(root, "src/w.py"), "a new ID still merges"
+    assert max(len(line) for line in read(root, "src/w.py").splitlines()) <= 88
 
 
 def case_an_undefined_or_ambiguous_id_is_refused():

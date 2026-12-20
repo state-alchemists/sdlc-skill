@@ -13,7 +13,7 @@ A traceability header is the one thing the gate reads in every source and test f
 - `REQ-002` (AC-004): WHEN the CLI places a new header, the CLI SHALL put it after the shebang, the encoding line, the licence block and the Python module docstring, with one blank line after it.
 - `REQ-003` (AC-004): WHEN the file already carries a header of the same kind, the CLI SHALL keep every ID in it, add the new IDs, and write them sorted, with each run of three or more consecutive IDs as one range.
 - `REQ-004` (AC-004): WHEN the IDs do not fit the line limit, the CLI SHALL continue them on the next comment line, splitting only after a comma.
-- `REQ-005` (AC-004): WHEN `sdlc tag` runs a second time with the same arguments, the CLI SHALL leave the file byte-identical.
+- `REQ-005` (AC-004): WHEN every requested ID is already in the file's header of that kind, the CLI SHALL leave the file byte-identical, whatever the layout or width of that header.
 - `REQ-006` (AC-004): IF an ID, or an ID in a range, is defined by no spec, or an unkeyed ID is defined by more than one, THEN the CLI SHALL exit 2 and write nothing, naming each ID.
 - `REQ-007` (AC-004): IF the file cannot carry a header, or its comment syntax is not declared, or the file holds a header line the CLI cannot read as IDs, THEN the CLI SHALL exit 2 and write nothing, naming the reason.
 - `REQ-008` (AC-016): WHEN `--dry-run` is given, the CLI SHALL print the line it would write and the line it would write it at, leaving the file unchanged.
@@ -61,6 +61,7 @@ A traceability header is the one thing the gate reads in every source and test f
 | UT-003 | REQ-003 | `case_merging_keeps_every_id_sorted_with_ranges` | a copy of `src/sdlc/traceability/engine.py` with one ID added → the header line becomes sorted with ranges for runs, every other line and the `SPEC:` line untouched |
 | UT-004 | REQ-004 | `case_a_long_header_wraps_after_a_comma` | a copy of a wrapped test header plus many IDs, width 88 → continuation lines, no ID split, every line within the limit; the validator reads every ID |
 | UT-005 | REQ-005 | `case_running_twice_changes_nothing` | each fixture above, run twice → identical bytes the second time; CRLF kept |
+| UT-011 | REQ-005 | `case_an_id_already_in_the_header_leaves_the_file_alone` | a header wider than 88 columns, or the same kind written twice, and an ID already in it → identical bytes, `changed` false; a new ID still merges |
 | UT-006 | REQ-006 | `case_an_undefined_or_ambiguous_id_is_refused` | an ID no spec defines, a range past the spec end, an invalid range, an unkeyed ID in two specs → exit 2, nothing written, each named |
 | UT-007 | REQ-007 | `case_a_file_that_cannot_carry_a_header_is_refused` | `.json`, `.md`, an unknown extension, `.h` with no declaration, a header line holding prose → exit 2, nothing written |
 | UT-008 | REQ-008 | `case_dry_run_prints_and_writes_nothing` | the output names the line and its position; the file is unchanged |

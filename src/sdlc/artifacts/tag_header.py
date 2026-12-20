@@ -84,7 +84,13 @@ def apply_tag_header(
     texts = dict(comment_lines)
     spans = _find_spans(texts)
     own = [span for span in spans if span.kind == kind]
-    tokens = build_id_tokens(set(_read_ids(lines, own, texts)) | set(ids))
+    present = set(_read_ids(lines, own, texts))
+    if own and set(ids) <= present:
+        # Nothing to add: leave the header as the user laid it out.
+        return HeaderResult(
+            text, own[0].first + 1, lines[own[0].first : own[0].last + 1], False
+        )
+    tokens = build_id_tokens(present | set(ids))
     if own:
         out, first, header = _build_merged_header(
             lines, own, kind, tokens, syntax, width
