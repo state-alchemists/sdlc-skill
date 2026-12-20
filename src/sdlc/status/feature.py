@@ -46,6 +46,7 @@ def _read_unpromoted_delta_numbers(spec_directory: Path) -> List[int]:
         header = PROMOTED_HEADER_PATTERN.search(text)
         if header is None or not header.group(2).strip().lower().startswith("no"):
             continue
-        for line in parse_quickfix_delta(text).added:
+        changes = parse_quickfix_delta(text)
+        for line in changes.added + changes.added_exempt:
             numbers += [int(m) for m in REQUIREMENT_NUMBER_PATTERN.findall(line)[:1]]
     return numbers

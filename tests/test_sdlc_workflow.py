@@ -168,6 +168,7 @@ def case_promote_applies_the_shipped_template_form():
         delta.write_text(TEMPLATE_DELTA, encoding="utf-8")
         ok, message = promote_quickfix_delta(delta, today="2026-12-20")
         assert ok and "UT-001 (modified)" in message, message
+        assert "2 added, 1 modified, 1 removed, 2 test rows" in message, message
         lines = spec_file.read_text(encoding="utf-8").splitlines()
         expected = [
             "- `REQ-001` (AC-001): The system SHALL hash passwords with Argon2id.",

@@ -336,12 +336,18 @@ def case_status_feature_next_free_id():
         delta = "**Promoted**: %s\n\n### ADDED\n- `REQ-%s`: The system SHALL do more.\n"
         write(root, ".sdlc/specs/demo/quickfix-a.md", delta % ("no", "004"))
         write(root, ".sdlc/specs/demo/quickfix-b.md", delta % ("yes — folded", "009"))
+        exempt = "### ADDED\n#### Requirements With No In-Code Verification\n"
+        write(
+            root,
+            ".sdlc/specs/demo/quickfix-c.md",
+            delta.replace("### ADDED\n", exempt) % ("no", "007"),
+        )
         feature = get_status(root, "--feature", "demo")["feature"]
         assert feature == {
             "slug": "demo",
             "applies": "delta",
             "key": "DEMO",
-            "next_req": "REQ-005",
+            "next_req": "REQ-008",
         }, feature
         feature = get_status(root, "--feature", "fresh")["feature"]
         assert feature["applies"] == "spec" and feature["next_req"] == "REQ-001"

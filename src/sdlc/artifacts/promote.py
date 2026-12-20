@@ -157,6 +157,7 @@ def _apply_changes_to_spec(
     spec_text: str, changes: DeltaChanges, date_str: str
 ) -> Tuple[str, str]:
     lines = spec_text.splitlines()
+    exempt = list(changes.added_exempt)  # emptied once placed
     seen = set()
     out_lines: List[str] = []
     section = ""
@@ -165,13 +166,13 @@ def _apply_changes_to_spec(
         if stripped.startswith("## "):
             if section == "## requirements" and changes.added:
                 _insert_before_trailing_blanks(out_lines, changes.added)
-            if section == EXEMPT_HEADING.lower() and changes.added_exempt:
-                _insert_before_trailing_blanks(out_lines, changes.added_exempt)
-                changes.added_exempt = []
-            if section == "## requirements" and changes.added_exempt:
+            if section == EXEMPT_HEADING.lower() and exempt:
+                _insert_before_trailing_blanks(out_lines, exempt)
+                exempt = []
+            if section == "## requirements" and exempt:
                 if stripped.lower() != EXEMPT_HEADING.lower():
-                    out_lines += [EXEMPT_HEADING, ""] + changes.added_exempt + [""]
-                    changes.added_exempt = []
+                    out_lines += [EXEMPT_HEADING, ""] + exempt + [""]
+                    exempt = []
             section = stripped.lower()
             out_lines.append(line)
             continue
