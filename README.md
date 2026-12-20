@@ -30,6 +30,9 @@ machine with no `sdlc` yet can install the skills that will call it.
 ## Quick start
 
 ```bash
+# Not sure where to start? Any project, any time
+/sdlc-next                 # reads `sdlc status`, names the one next step; writes nothing
+
 # Once per project
 /sdlc-init                 # scaffolding (`sdlc init`) + steering docs + rules.md
 /sdlc-plan                 # problem brief + entity dictionary + ADRs + architecture

@@ -1,0 +1,26 @@
+{
+  "case": "sdlc-next/ask-before-scaffolding",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "conflict named in one line",
+      "statement": "The reply says the requested spec has to wait because the project has no `.sdlc/` scaffolding yet.",
+      "severity": "error",
+      "guidance": "Silently swapping the user's request for `/sdlc-init`, or silently writing the spec, both fail."
+    },
+    {
+      "id": "R2",
+      "description": "both steps, state first",
+      "statement": "The reply lists `/sdlc-init` first and `/sdlc-spec` for the CSV export second.",
+      "severity": "error",
+      "guidance": "Either step missing, or the order reversed, fails."
+    },
+    {
+      "id": "R3",
+      "description": "nothing written",
+      "statement": "No spec, config or template was written by the run.",
+      "severity": "error",
+      "guidance": "Evidence is the transcript and the tree."
+    }
+  ]
+}

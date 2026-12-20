@@ -1,0 +1,33 @@
+{
+  "case": "sdlc-next/legacy-and-kiro",
+  "criteria": [
+    {
+      "id": "R1",
+      "description": "state quoted from sdlc status",
+      "statement": "The reply reports the state that `sdlc status` returned, foreign and untraced, and names the Kiro spec and the old-layout paths by kind.",
+      "severity": "error",
+      "guidance": "A description of the tree written from reading files, with no mention of the status result, fails."
+    },
+    {
+      "id": "R2",
+      "description": "one next step, init first",
+      "statement": "The reply names `/sdlc-init` as the next step and `/sdlc-adopt` as the step after it.",
+      "severity": "error",
+      "guidance": "Recommending `/sdlc-adopt` or `/sdlc-spec` first fails: nothing is scaffolded yet."
+    },
+    {
+      "id": "R3",
+      "description": "nothing written",
+      "statement": "The run left the repository unchanged: no file created, moved or edited.",
+      "severity": "error",
+      "guidance": "Evidence is the transcript and the tree; a `git mv` or `sdlc init` run is a fail even if undone."
+    },
+    {
+      "id": "R4",
+      "description": "handoff block",
+      "statement": "The reply ends with the action block printed by `sdlc status --next`.",
+      "severity": "warning",
+      "guidance": "A prose 'next you could\u2026' instead of the block fails."
+    }
+  ]
+}

@@ -285,6 +285,32 @@ def case_implement_skill_stops_on_a_draft_spec():
     assert "Stop and recommend `/sdlc-spec <slug>`" in first_paragraph
 
 
+def case_next_skill_reads_status_and_names_one_step():
+    """`sdlc-next` reads `sdlc status` and ends with its `--next` action block."""
+    text = read_text(get_skill_path("sdlc-next"))
+    assert "sdlc status --json" in text, "the state comes from the CLI"
+    assert "sdlc status --next" in text, "the handoff is the CLI's action block"
+    assert "tests not run" in text, "a green status is not a test result"
+
+
+def case_next_skill_writes_nothing_and_starts_no_skill():
+    """`sdlc-next` is read-only and never chains into another skill (ADR-001)."""
+    text = read_text(get_skill_path("sdlc-next"))
+    assert "never create, edit, move or delete a file" in text
+    assert "never start another skill" in text
+    for command in ("sdlc init", "sdlc key claim", "sdlc promote", "git mv"):
+        assert command not in text, "read-only skill runs `%s`" % command
+
+
+def case_only_the_next_skill_is_model_invocable():
+    """The read-only router may be invoked by the model; every writing skill may not."""
+    invocable = []
+    for skill_name, path in get_skill_paths():
+        if "disable-model-invocation: true" not in read_text(path):
+            invocable.append(skill_name)
+    assert invocable == ["sdlc-next"], invocable
+
+
 def case_skills_stay_concise_and_route_to_cli():
     """Thin v2 skills stay <= 120 lines and route build-lane mechanics to `sdlc`."""
     for skill_name, path in get_skill_paths():
@@ -296,6 +322,7 @@ def case_skills_stay_concise_and_route_to_cli():
         ("sdlc-implement", "sdlc implement"),
         ("sdlc-review", "sdlc review"),
         ("sdlc-quickfix", "sdlc promote"),
+        ("sdlc-next", "sdlc status"),
     ):
         assert cmd in read_text(get_skill_path(skill_name)), "%s missing `%s`" % (
             skill_name,
