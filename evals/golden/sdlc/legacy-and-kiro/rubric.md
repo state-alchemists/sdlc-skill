@@ -1,4 +1,4 @@
-# Rubric: sdlc-next / legacy-and-kiro
+# Rubric: sdlc / legacy-and-kiro
 
 Grader evaluates the chat reply and the tree the run left.
 

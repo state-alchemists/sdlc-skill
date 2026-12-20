@@ -1,4 +1,4 @@
-# Rubric: sdlc-next / ask-before-scaffolding
+# Rubric: sdlc / ask-before-scaffolding
 
 | Check | Pass criteria |
 |-------|---------------|

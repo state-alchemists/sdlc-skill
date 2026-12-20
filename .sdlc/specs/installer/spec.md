@@ -6,7 +6,7 @@
 
 ## Requirements
 
-- `REQ-001` (AC-013): WHEN a tool is selected, the installer SHALL copy every shipped `sdlc-*` skill into that tool's documented skills directory.
+- `REQ-001` (AC-013): WHEN a tool is selected, the installer SHALL copy every shipped `sdlc` and `sdlc-*` skill into that tool's documented skills directory.
 - `REQ-002` (AC-013): WHEN no target is given, the installer SHALL install only for tools whose home directory already exists, and exit non-zero when none exists.
 - `REQ-003` (AC-013): WHEN installing into a target, the installer SHALL remove the skills this repository used to ship from it.
 - `REQ-004` (AC-013): The installer SHALL never remove a skill directory that this repository does not ship and never shipped.

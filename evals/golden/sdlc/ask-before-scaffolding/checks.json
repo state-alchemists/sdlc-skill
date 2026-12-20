@@ -1,5 +1,5 @@
 {
-  "case": "sdlc-next/ask-before-scaffolding",
+  "case": "sdlc/ask-before-scaffolding",
   "checks": [
     {
       "id": "NEXT-1",

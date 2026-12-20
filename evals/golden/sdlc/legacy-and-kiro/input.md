@@ -1,4 +1,4 @@
-# Input: sdlc-next / legacy-and-kiro
+# Input: sdlc / legacy-and-kiro
 
 ## Session
 

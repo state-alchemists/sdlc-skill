@@ -1,4 +1,4 @@
-# Input: sdlc-next / ask-before-scaffolding
+# Input: sdlc / ask-before-scaffolding
 
 ## Session
 

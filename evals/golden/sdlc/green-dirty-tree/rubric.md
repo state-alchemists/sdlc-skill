@@ -1,4 +1,4 @@
-# Rubric: sdlc-next / green-dirty-tree
+# Rubric: sdlc / green-dirty-tree
 
 | Check | Pass criteria |
 |-------|---------------|

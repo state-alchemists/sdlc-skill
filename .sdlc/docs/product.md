@@ -20,7 +20,7 @@ This plugin keeps the developer in the decision loop — architecture, requireme
 
 ## Scope
 ### In Scope
-- Ten chat skills: a read-only `/sdlc-next` that reads the project's state and names the next step, and nine covering setup, planning, mapping, specification, implementation, review, quick fixes, tending and brownfield adoption.
+- Ten chat skills: a read-only `/sdlc` that reads the project's state and names the next step, and nine covering setup, planning, mapping, specification, implementation, review, quick fixes, tending and brownfield adoption.
 - One stdlib `sdlc` package: a traceability, ID-hygiene and EARS engine (`sdlc validate`), code-shape, naming, glossary and declaration-order gates (`sdlc check`), and a weed register that turns each recorded correction into a named gate, installed once and never copied into a project.
 - An installer for the AI coding tools that load `SKILL.md` files, and a rule-based eval runner.
 

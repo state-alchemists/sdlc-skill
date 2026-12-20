@@ -7,12 +7,14 @@ skills directory. `bin/install.sh` is a wrapper that runs it from a checkout.
 
 ## Requirements
 
-- `REQ-001` (AC-013): WHEN `--harness <id>` names a harness, `sdlc install` SHALL copy every shipped `sdlc-*` skill into that harness's skills directory.
+- `REQ-001` (AC-013): WHEN `--harness <id>` names a harness, `sdlc install` SHALL copy every shipped `sdlc` and `sdlc-*` skill into that harness's skills directory.
 - `REQ-002` (AC-013): WHEN `--harness all` is given, `sdlc install` SHALL name every harness the package knows.
 - `REQ-003` (AC-013): IF a harness id is not one this package knows, THEN `sdlc install` SHALL exit 2 without creating or removing anything.
 - `REQ-004` (AC-013): WHEN `--list` is given, `sdlc install` SHALL print every known harness id and change nothing.
 - `REQ-005` (AC-013): the package SHALL ship its skills inside the package (`src/sdlc/skills/`), so an installed command and a checkout install the same files.
 - `REQ-006` (AC-013): WHEN a harness is named more than once, `sdlc install` SHALL install into it once.
+- `REQ-007` (AC-013): IF a skills directory already holds an `sdlc` skill without the `.zrb-sdlc-skill` marker file, THEN `sdlc install` SHALL leave it untouched and name it in its output.
+- `REQ-008` (AC-013): WHEN `sdlc install` copies the `sdlc` skill, it SHALL write the `.zrb-sdlc-skill` marker file into the copy.
 
 ## Non-Functional Requirements
 
@@ -57,6 +59,8 @@ N/A — the command is tested as a whole, below.
 | IT-004 | REQ-004 | `--list` prints every id and writes nothing | `--list` under a temp `HOME` | every id appears, no directory is created |
 | IT-005 | REQ-001 | `--dry-run` prints the work and changes nothing | `--dry-run --harness windsurf` | `[dry-run] mkdir` and `[dry-run] cp -R` are printed, the directory stays absent |
 | IT-006 | REQ-001 | uninstall removes only this package's skills | a user's own `sdlc-deploy` beside the shipped ones | the shipped ones go, the user's stays |
+| IT-007 | REQ-007 | keeps a user's own `sdlc` skill through install and uninstall | an unmarked `sdlc` folder | its file is unchanged, no marker is written, the output names it, uninstall keeps it |
+| IT-008 | REQ-001, REQ-008 | marks the router it installs, then replaces and removes only that copy | `--harness claude` into an empty home | the marker exists; a stale copy is replaced; uninstall removes it |
 
 ### End-to-End Tests
 N/A — a real install is the integration test above.

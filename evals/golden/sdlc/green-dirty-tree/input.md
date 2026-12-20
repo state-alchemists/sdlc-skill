@@ -1,4 +1,4 @@
-# Input: sdlc-next / green-dirty-tree
+# Input: sdlc / green-dirty-tree
 
 ## Session
 

@@ -1,5 +1,5 @@
 {
-  "case": "sdlc-next/green-dirty-tree",
+  "case": "sdlc/green-dirty-tree",
   "checks": [
     {
       "id": "NEXT-1",

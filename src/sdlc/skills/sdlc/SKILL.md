@@ -1,9 +1,9 @@
 ---
-name: sdlc-next
+name: sdlc
 description: "Use when someone asks where a project stands, what to do next, or how to start with spec-driven development: an empty repo, existing code with no specs, specs from Kiro, Spec Kit or OpenSpec, a half-built feature, or changes ready for review. Reads the project's state with `sdlc status` and names the one next step. Writes nothing."
 user-invocable: true
 ---
-# Skill: sdlc-next
+# Skill: sdlc
 
 The way in for every project. Read-only: never create, edit, move or delete a file, and never start another skill. This one ends by naming the next step for the user to run (ADR-001).
 
