@@ -6,8 +6,8 @@
 
 ## Requirements
 
-- `REQ-001` (AC-001): IF an active, non-exempt requirement has no `IMPLEMENTS:` tag in a source file, THEN the validator SHALL report a `trace-code` ERROR.
-- `REQ-002` (AC-001): IF an active, non-exempt requirement has no `COVERS:` tag in a test file, THEN the validator SHALL report a `trace-test` ERROR.
+- `REQ-001` (AC-001): IF an active, non-exempt requirement of a non-draft spec has no `IMPLEMENTS:` tag in a source file, THEN the validator SHALL report a `trace-code` ERROR.
+- `REQ-002` (AC-001): IF an active, non-exempt requirement of a non-draft spec has no `COVERS:` tag in a test file, THEN the validator SHALL report a `trace-test` ERROR.
 - `REQ-003` (AC-001): WHERE a requirement is listed under the exemption heading for its kind, the validator SHALL exempt it from `trace-code` and `trace-test` and report it as `outside-code` INFO.
 - `REQ-004` (AC-001): IF `--feature` names a slug that has no spec, THEN the validator SHALL report an `unknown-feature` ERROR.
 - `REQ-005` (AC-001): The validator SHALL exit with 2 when any ERROR is reported, with 1 when WARNINGs are reported under `--strict`, and with 0 otherwise.
@@ -25,7 +25,7 @@
 - `REQ-017` (AC-007): IF `.sdlc/config.json` is malformed, THEN the validator SHALL report a `config` ERROR naming the key.
 - `REQ-018` (AC-008): WHEN an SDLC artifact sits at a legacy path, detected by exact file name or by content, the validator SHALL report `legacy-layout` INFO.
 - `REQ-019` (AC-009): IF a requirement is not canonical uppercase EARS or contains an unverifiable term, THEN the validator SHALL report an `ears` WARNING.
-- `REQ-020` (AC-001): IF a spec has no test plan, a plan row cites a removed or undefined ID, a planned test id is covered by no test file, or two plan rows carry the same ID, THEN the validator SHALL report the matching `missing-test-plan`, `plan-stale-row`, `plan-unknown-row`, `plan-test-uncovered` or `duplicate-id` finding, the last as an ERROR at the spec file and the line of the second row.
+- `REQ-020` (AC-001): IF a spec has no test plan, a plan row cites a removed or undefined ID, a planned test id of a non-draft spec is covered by no test file, or two plan rows carry the same ID, THEN the validator SHALL report the matching `missing-test-plan`, `plan-stale-row`, `plan-unknown-row`, `plan-test-uncovered` or `duplicate-id` finding, the last as an ERROR at the spec file and the line of the second row.
 - `REQ-021` (AC-001): IF a scanned file is skipped, or a spec or brief has an unclosed code fence, THEN the validator SHALL report `skipped-file` or `unclosed-fence`.
 - `REQ-022` (AC-007): WHERE `.sdlc/config.json` declares `layout.docs_root`, the validator SHALL treat that directory as the canonical home of the steering documents and their ADRs.
 - `REQ-023` (AC-007): IF a declared `layout.docs_root` is absolute, contains `..`, or names no directory, THEN the validator SHALL report a `config` ERROR.
