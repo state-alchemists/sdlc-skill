@@ -35,6 +35,7 @@ The ten `skills/sdlc*/SKILL.md` files, and the conventions and templates they sh
 - `REQ-027` (AC-005): WHEN `/sdlc-spec` starts, the skill SHALL run `sdlc status --json --feature <name>` and take the new-spec or the delta path from its `applies` field.
 - `REQ-028` (AC-004): The `sdlc-map` skill SHALL have a maintain mode, named in its description, that runs `sdlc weed list`, `sdlc map check` and `sdlc ratchet update`.
 - `REQ-029` (AC-013): The package SHALL retire `sdlc-quickfix` and `sdlc-tend`: neither is shipped, and no shipped skill, asset or document names either.
+- `REQ-030` (AC-004): The `sdlc-adopt` skill SHALL import another tool's specs with `sdlc adopt import <kind>`, choose the next subsystem to document with `sdlc adopt survey`, and leave the approval of each imported draft to the user with `sdlc spec approve`.
 
 ## Requirements With No In-Code Verification
 *These requirements are implemented in Markdown, which the validator never scans (ADR-004), so no file can carry their `IMPLEMENTS:` tag — the framework has no way yet to trace a requirement into a prompt. All but REQ-001 are still verified: `tests/test_skill_prompts.py` carries `COVERS:` for them, and the Test Plan below maps each one. REQ-001 depends on the host model following instructions and has no executable check at all.*
@@ -68,6 +69,7 @@ The ten `skills/sdlc*/SKILL.md` files, and the conventions and templates they sh
 - `REQ-027`: spec starts from `sdlc status --feature` — in Markdown; verified by UT-025.
 - `REQ-028`: map has a maintain mode — in Markdown; verified by UT-026.
 - `REQ-029`: the two skills are retired and unnamed — in the package files; verified by UT-027.
+- `REQ-030`: adopt imports and surveys with the verbs — in Markdown; verified by UT-028.
 
 ## API Surface
 
@@ -124,6 +126,7 @@ See `.sdlc/requirements/entity-dictionary.md` — the skills create every entity
 | UT-025 | REQ-027 | `case_spec_skill_starts_from_the_feature_status` | `sdlc-spec` | the first step runs `sdlc status --json --feature` and reads `applies` |
 | UT-026 | REQ-028 | `case_map_skill_has_a_maintain_mode` | `sdlc-map` | a `## Maintain` section runs `sdlc weed list`, `sdlc map check` and `sdlc ratchet update`; the description names it |
 | UT-027 | REQ-029 | `case_no_shipped_text_names_a_retired_skill` | skills, assets, README, AGENTS.md, architecture | neither skill directory exists and neither name appears |
+| UT-028 | REQ-030 | `case_adopt_skill_imports_foreign_specs_and_picks_subsystems_with_the_verbs` | `sdlc-adopt` | Mode B names `sdlc adopt survey`, `sdlc adopt import` with `--dry-run`, and `sdlc spec approve`, and says `Never write` an imported spec by hand |
 
 ### Integration Tests
 N/A — behaviour is graded by the golden evals in `evals/golden/`, not by CI.

@@ -10,7 +10,7 @@
 #   SKILL:REQ-024, SKILL:UT-022,
 #   SKILL:REQ-025, SKILL:REQ-026, SKILL:UT-023, SKILL:UT-024,
 #   SKILL:REQ-027, SKILL:REQ-028, SKILL:REQ-029, SKILL:UT-025, SKILL:UT-026,
-#   SKILL:UT-027
+#   SKILL:REQ-030, SKILL:UT-027, SKILL:UT-028
 
 import json
 import os
@@ -302,6 +302,17 @@ def case_adopt_skill_tags_code_with_the_verb():
     assert "sdlc tag <file> <KEY:ID>" in mode, "Mode C names the verb"
     assert "never by hand" in mode, "and forbids a hand-written header"
     assert "Emit `SPEC:`" not in mode, "no instruction to write the header lines"
+
+
+def case_adopt_skill_imports_foreign_specs_and_picks_subsystems_with_the_verbs():
+    """`sdlc-adopt` Mode B imports with `sdlc adopt import`, picks with `survey`."""
+    text = read_text(get_skill_path("sdlc-adopt"))
+    mode = text[text.index("## Mode B") :].split("\n## ")[0]
+    assert "sdlc adopt survey" in mode, "Mode B picks the subsystem with the survey"
+    assert "sdlc adopt import" in mode, "and imports foreign specs with the verb"
+    assert "--dry-run" in mode, "the Change Plan carries the dry-run counts"
+    assert "sdlc spec approve" in mode, "the user approves each draft"
+    assert "Never write" in mode, "no spec is written by hand for an import"
 
 
 def case_implement_skill_tags_code_with_the_verb():

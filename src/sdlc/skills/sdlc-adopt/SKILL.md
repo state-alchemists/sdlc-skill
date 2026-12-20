@@ -30,7 +30,7 @@ Run the modes the survey found necessary, in the fixed order A → B → C, and 
 
 ## Mode A — Layout Migration
 
-1. `git mv` legacy artifacts to `.sdlc/` / `layout.docs_root` (preserve history; remove empty legacy dirs).
+1. Run `sdlc adopt import legacy` (after `--dry-run` in the plan): it `git mv`s each legacy artifact into `.sdlc/` and refuses, moving nothing, if a target exists.
 2. Fold standalone `test-plan.md` into `spec.md` under `## Test Plan` (unless `CONVENTIONS.md` keeps them separate), keeping every `UT-*`/`IT-*` ID verbatim, then `git rm` the old file.
 3. Repoint every reference (including CI/build files) and re-grep to confirm zero remain.
 4. Re-key unkeyed tags (`@sdlc REQ-NNN` → `@sdlc <KEY>:REQ-NNN`, same for `IMPLEMENTS:`/`COVERS:`).
@@ -40,9 +40,11 @@ Run the modes the survey found necessary, in the fixed order A → B → C, and 
 
 If `.sdlc/rules.md`, `{docs_root}/{product,tech,test-strategy}.md`, or root `AGENTS.md` is missing after relocation, ask separately (do not reuse Phase 2 approval). On approval, run `/sdlc-init`'s **Phase 3b–Phase 5** directly on the relocated tree to fill only missing files — do not restate init's steps here.
 
-## Mode B — Document from Code
+## Mode B — Specs
 
-Work one coherent subsystem at a time (reject "whole project"). Read every source and test file in scope, extract behaviour into uppercase canonical EARS (recording `file:line`, omitting `AC-*` citations when no problem brief exists), infer the Correctness properties listed in `.sdlc/templates/spec.md`, and derive `## Test Plan` from existing tests. Present new specs as Tier-2 (existing specs: drift report + Tier-1 diff). Never invent compliance.
+**Specs in another tool's layout** (Kiro, Spec Kit, OpenSpec — `sdlc status` lists them as foreign): put `sdlc adopt import <kiro|speckit|openspec> --dry-run` in the Change Plan with its requirement and Note counts. On approval run `sdlc adopt import <kind>`; it writes one draft per source and leaves the source alone. Then walk the user through each draft: fix every requirement its `## Imported IDs` table marks with a Note, then the user approves with `sdlc spec approve <slug>`. Never write or reword an imported spec by hand beyond those fixes.
+
+**Specs from code:** run `sdlc adopt survey` and take only the subsystem it names next (reject "whole project"). Read every source and test file in scope, extract behaviour into uppercase canonical EARS (recording `file:line`, omitting `AC-*` citations when no problem brief exists), infer the Correctness properties listed in `.sdlc/templates/spec.md`, and derive `## Test Plan` from existing tests. Present new specs as Tier-2 (existing specs: drift report + Tier-1 diff). Never invent compliance.
 
 ## Mode C — Annotate the Code
 

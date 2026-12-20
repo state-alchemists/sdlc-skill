@@ -87,6 +87,7 @@ Nine thin routers. They keep the interviews, approvals and judgement calls; ever
 | Config | `config/` | Typed `.sdlc/config.json`, defaults, stack/linter discovery |
 | Artifacts | `artifacts/` | Spec layout, Feature Key claims, rules parsing, quickfix promotion, symbol parsing |
 | Workflows | `workflow/` | Deterministic `init`, `implement` and `review` orchestrators |
+| Adopt | `adopt/` | `sdlc adopt survey` and `sdlc adopt import`: the subsystem survey and the Kiro, Spec Kit, OpenSpec and legacy importers |
 | Garden | `garden/` | Weed register, open-debt summary, and the `sdlc weed` store |
 | Map | `map/` | Installing the map bundle under `.sdlc/map/` |
 | Glossary | `checks/glossary.py` | Vocabulary parsing and the dictionary-backed naming gate |

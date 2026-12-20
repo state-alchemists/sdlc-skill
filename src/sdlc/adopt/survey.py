@@ -86,9 +86,15 @@ def _build_next_step(subsystems: List[Dict[str, Any]]) -> Any:
     if not untagged:
         return None
     first = untagged[0]
-    return {
-        "skill": "sdlc-adopt",
-        "args": [first["path"]],
-        "why": "%s is depended on by %d file%s elsewhere; its specs describe what they rely on."
-        % (first["path"], first["inbound"], "" if first["inbound"] == 1 else "s"),
-    }
+    if first["inbound"]:
+        why = (
+            "%s is imported by %d file%s elsewhere, so what it promises is relied on."
+            % (
+                first["path"],
+                first["inbound"],
+                "" if first["inbound"] == 1 else "s",
+            )
+        )
+    else:
+        why = "%s is the smallest subsystem nothing else imports." % first["path"]
+    return {"skill": "sdlc-adopt", "args": [first["path"]], "why": why}
