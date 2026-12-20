@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import os
+import signal
 import sys
 import tempfile
 import time
@@ -52,10 +53,12 @@ def case_an_agent_that_keeps_printing_outlives_its_idle_budget():
         bin_dir.mkdir()
         _install_stub(
             bin_dir,
-            'i=0\nwhile [ $i -lt 10 ]; do echo "line $i"; i=$((i+1)); sleep 0.3; done\n'
+            'i=0\nwhile [ $i -lt 12 ]; do echo "line $i"; i=$((i+1)); sleep 0.5; done\n'
             "echo finished\n",
         )
-        with _apply_agent_environment(bin_dir, idle_seconds=2):
+        # The budget is many times the print gap, so a loaded machine that delays
+        # one line cannot make a talking agent look silent.
+        with _apply_agent_environment(bin_dir, idle_seconds=5):
             started = time.monotonic()
             result = SubprocessAgentRunner("agy").run(
                 AgentRequest(prompt="review this", working_dir=root)
@@ -64,28 +67,46 @@ def case_an_agent_that_keeps_printing_outlives_its_idle_budget():
         assert result.exit_code == 0, result
         assert result.provenance == "fresh-isolated-agy", result.provenance
         assert result.output.endswith("finished"), result.output
-        assert elapsed > 2.2, "the run ended in %.1fs, inside its budget" % elapsed
+        assert elapsed > 5.2, "the run ended in %.1fs, inside its budget" % elapsed
 
 
 def case_a_stopped_agent_takes_its_children_with_it():
-    """The kill reaches the whole process group, so a spawned tool cannot write after it."""
+    """The kill reaches the whole process group, so a spawned tool is gone after it."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         bin_dir = root / "bin"
         bin_dir.mkdir()
+        # The stub records its background child's pid before it reports `started`,
+        # so no timing decides whether the child is known.
         _install_stub(
-            bin_dir,
-            "touch started\nsh -c 'sleep 2; echo leaked > leak.txt' &\nsleep 30\n",
+            bin_dir, "sleep 60 &\necho $! > child.pid\ntouch started\nsleep 60\n"
         )
-        with _apply_agent_environment(bin_dir, idle_seconds=1):
-            SubprocessAgentRunner("agy").run(
-                AgentRequest(prompt="review this", working_dir=root)
-            )
-            time.sleep(3)
-        started = root / "started"
-        assert started.exists(), "the stub never ran, so this case proved nothing"
-        leaked = root / "leak.txt"
-        assert not leaked.exists(), "a grandchild outlived the process-group kill"
+        child = 0
+        try:
+            # The budget leaves the stub time to start on a loaded machine.
+            with _apply_agent_environment(bin_dir, idle_seconds=4):
+                SubprocessAgentRunner("agy").run(
+                    AgentRequest(prompt="review this", working_dir=root)
+                )
+            assert (root / "started").exists(), "the stub never ran: nothing proved"
+            child = int((root / "child.pid").read_text())
+            assert _is_gone(child), "a grandchild outlived the process-group kill"
+        finally:
+            if child and not _is_gone(child, patience=0):
+                os.kill(child, signal.SIGKILL)
+
+
+def _is_gone(pid, patience=3.0):
+    """True once `pid` no longer exists; the kill is asynchronous, so wait for it."""
+    deadline = time.monotonic() + patience
+    while True:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.05)
 
 
 def case_the_idle_budget_is_read_from_the_environment():
