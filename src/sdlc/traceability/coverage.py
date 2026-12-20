@@ -12,8 +12,8 @@ import re
 
 from sdlc.spec_status import STATUS_DRAFT
 from sdlc.traceability.base import LINE_COMMENT_LEADERS_BY_EXTENSION, Report
-from sdlc.traceability.files import get_next_id
 from sdlc.traceability.patterns import REQUIREMENT_ID_PATTERN
+from sdlc.traceability.spec_key import get_plan_row_example
 from sdlc.traceability.tags import get_misplaced_hint, is_misplaced_tag
 
 
@@ -194,8 +194,8 @@ def _report_plan_reference(requirement_id, spec, report, location):
             "plan-coverage",
             "%s not referenced by any row in the test plan." % requirement_id,
             location,
-            "add a row `| %s | %s | <test name> | <scenario> |` under `## Test Plan`"
-            % (get_next_id(spec["test_ids"], "UT"), requirement_id),
+            "add a row `%s` under `## Test Plan`"
+            % get_plan_row_example(spec, requirement_id),
         )
 
 

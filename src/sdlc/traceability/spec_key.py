@@ -146,6 +146,27 @@ def get_spec_paths_by_slug(root):
     return spec_paths_by_slug
 
 
+def get_plan_row_example(spec, requirement_id):
+    """Return a test-plan row for `requirement_id` with as many cells as the table.
+
+    The cell count and the placeholders come from the spec's own table header, so
+    a spec with five columns is not told to write four.
+    """
+    header = next(
+        (
+            line
+            for line in spec["test_plan_text"].splitlines()
+            if line.lstrip().startswith("|")
+        ),
+        "",
+    )
+    names = [cell.strip().lower() for cell in header.strip().strip("|").split("|")]
+    names = [name for name in names if name] or ["id", "req", "test name", "scenario"]
+    cells = [get_next_id(spec["test_ids"], "UT"), requirement_id]
+    cells += ["<%s>" % name for name in names[2:]]
+    return "| %s |" % " | ".join(cells)
+
+
 def _parse_one_spec(slug, spec_path, location, spec_report, config):
     """Read and parse one spec; report read and fence problems. Returns (spec, key)."""
     text = read_file_text(spec_path)
@@ -219,7 +240,7 @@ def _check_spec_ids(spec, slug, location, spec_report):
         spec_report.add_error(
             "dup-id",
             "ID %s defined more than once (active) in %s." % (requirement_id, slug),
-            "%s:%d" % (location, spec["active_ids"][requirement_id]),
+            "%s:%d" % (location, spec["duplicate_ids"][requirement_id]),
             "give the second definition of %s the next free id, %s"
             % (requirement_id, _get_next_free(spec, requirement_id)),
         )

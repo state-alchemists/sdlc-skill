@@ -41,7 +41,7 @@ Today a freshly approved spec fails the gate (exit 2, one `trace-code` and one `
 | `src/sdlc/spec_status.py` | `STATUS_LINE_PATTERN`, `read_spec_status()`, `get_spec_summaries()`: the one reading of the status line | stdlib |
 | `src/sdlc/traceability/spec_parse.py` | `status`, `approved_on` and `status_error` in `parse_spec()` | `spec_status.py` |
 | `src/sdlc/traceability/spec_key.py` | The `spec-status` ERROR | `spec_parse.py` |
-| `src/sdlc/traceability/coverage.py` | `trace-pending` and `draft-with-code` for drafts | `spec_status.py` |
+| `src/sdlc/traceability/coverage.py` | `trace-pending` and `draft-with-code` for drafts | `spec_status.py`, `spec_key.py` |
 | `src/sdlc/traceability/engine.py` | The `specs` list on the `validate` report (`base.py` carries it into the JSON) | `spec_parse.py`, `spec_key.py`, `coverage.py`, `spec_status.py` |
 | `src/sdlc/checks/traceability.py`, `finding.py` | The `specs` list on the `check` report and its JSON | `traceability/` |
 | `src/sdlc/workflow/implement.py` | Refusing a draft spec | `spec_status.py`, `traceability/`, `config/`, `checks/`, `agents/`, `artifacts/` |

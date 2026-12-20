@@ -301,6 +301,30 @@ def case_every_error_and_warning_check_has_a_fix():
     assert scanned > 50
 
 
+def case_plan_row_fix_matches_the_spec_table_columns():
+    """A five-column test plan gets a five-cell row; a four-column one, four."""
+    five = SPEC.replace(
+        "| ID | Req | Test Name |\n|----|-----|-----------|\n| UT-001 | REQ-001 | test_a |",
+        "| ID | Req | Test Name | Input | Expected |\n|--|--|--|--|--|\n"
+        "| UT-001 | REQ-001 | test_a | x | y |",
+    )
+    root = make_project()
+    write(root, ".sdlc/specs/demo/spec.md", five % "")
+    fix = get_fix(get_findings(root), "plan-coverage", "REQ-002")["fix"]
+    assert "`| UT-002 | REQ-002 | <test name> | <input> | <expected> |`" in fix, fix
+    fix = get_fix(get_findings(make_project()), "plan-coverage", "REQ-002")["fix"]
+    assert "`| UT-002 | REQ-002 | <test name> |`" in fix, fix
+
+
+def case_dup_id_is_anchored_at_the_second_definition():
+    root = make_project()
+    duplicate = SPEC.replace("- `REQ-002`: When asked", "- `REQ-001`: When asked")
+    write(root, ".sdlc/specs/demo/spec.md", duplicate % "")
+    found = get_fix(get_findings(root), "dup-id", "REQ-001")
+    assert found["location"] == ".sdlc/specs/demo/spec.md:9", found
+    assert "second definition" in found["fix"], found
+
+
 def case_review_report_rows_show_fix():
     """IT-002: `sdlc review --deterministic-only` shows `tests-missing`'s fix."""
     root = Path(tempfile.mkdtemp())

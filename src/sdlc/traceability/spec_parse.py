@@ -153,7 +153,7 @@ def _collect_spec_definitions(text, headings):
     state = {
         "active_ids": {},
         "headings_by_id": {},
-        "duplicate_ids": [],
+        "duplicate_ids": {},
         "removed_ids": set(),
         "relisted_nfrs": set(),
         "requirement_texts": {},
@@ -194,7 +194,7 @@ def _read_spec_line(line, line_number, headings, state):
         state["outside_code_requirements"].add(requirement_id)
         state["misplaced_exemptions"].discard(requirement_id)
     if requirement_id in state["active_ids"]:
-        _mark_repeated_id(requirement_id, state)
+        _mark_repeated_id(requirement_id, line_number, state)
         return
     state["active_ids"][requirement_id] = line_number
     state["headings_by_id"][requirement_id] = state["current_heading"]
@@ -223,10 +223,10 @@ def _read_heading(heading, headings, state):
         state["nfr_section_level"] = 0
 
 
-def _mark_repeated_id(requirement_id, state):
+def _mark_repeated_id(requirement_id, line_number, state):
     """Classify a repeated definition as a duplicate, a relisted NFR, or benign."""
     if state["headings_by_id"].get(requirement_id) == state["current_heading"]:
-        state["duplicate_ids"].append(requirement_id)
+        state["duplicate_ids"].setdefault(requirement_id, line_number)
     elif (
         requirement_id.startswith("NFR-")
         and requirement_id not in state["outside_code_nfrs"]
