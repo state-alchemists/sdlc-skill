@@ -1,7 +1,7 @@
 """Collecting traceability tags, then checking their targets and their roles."""
 
 # SPEC: .sdlc/specs/validator/spec.md
-# IMPLEMENTS: VAL:REQ-006, VAL:REQ-014
+# IMPLEMENTS: VAL:REQ-006, VAL:REQ-012, VAL:REQ-014
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from sdlc.traceability.base import (
     read_file_text,
 )
 from sdlc.traceability.files import (
-    get_comment_texts,
+    get_comment_lines,
     get_file_role,
     is_matching_any_glob,
 )
@@ -58,7 +58,9 @@ def collect_traceability_tags(root, config, report, excluded_patterns=()):
             file_text = read_file_text(file_path, maximum_bytes, relative_path, report)
             if file_text is None:
                 continue
-            parsed_tags_by_kind = parse_traceability_tags(file_text, extension, config)
+            parsed_tags_by_kind = parse_traceability_tags(
+                file_text, extension, config, report, relative_path
+            )
             for kind, parsed_tags in parsed_tags_by_kind.items():
                 for feature_key, requirement_id in parsed_tags:
                     tags.append(
@@ -69,20 +71,34 @@ def collect_traceability_tags(root, config, report, excluded_patterns=()):
     return tags
 
 
-def parse_traceability_tags(file_text, extension, config):
+def parse_traceability_tags(
+    file_text, extension, config, report=None, relative_path=""
+):
     """Return {kind: [(feature_key_or_None, id), ...]} for one file's tags.
 
-    Only comment text is read, and a tag must OPEN its comment.
+    Only comment text is read, and a tag must OPEN its comment. A tag line that
+    ends in a comma continues on the very next comment line; when that line
+    cannot be read as IDs the gap is a `tag-continuation` ERROR on `report`,
+    never a silent drop.
     """
     tags_by_kind = {"IMPLEMENTS": [], "COVERS": [], "@sdlc": []}
-    for comment_text in get_comment_texts(file_text, extension, config):
+    open_tag = None
+    for line_number, comment_text in get_comment_lines(file_text, extension, config):
         body = COMMENT_CONTINUATION_PATTERN.sub("", comment_text, count=1)
-        for kind, pattern in ANCHORED_TAG_PATTERNS_BY_KIND.items():
-            match = pattern.match(body)
-            if not match:
-                continue
-            for token in TAG_TOKEN_PATTERN.finditer(match.group(1)):
-                tags_by_kind[kind].append((token.group(1), token.group(2)))
+        kind, tag_text = _get_tag_opening(body)
+        if open_tag and not kind and line_number == open_tag[1] + 1:
+            open_tag = _read_continuation(
+                open_tag, line_number, body, tags_by_kind, report, relative_path
+            )
+            continue
+        if open_tag:
+            _report_unread_continuation(open_tag, report, relative_path)
+            open_tag = None
+        if kind:
+            _add_tokens(tags_by_kind[kind], tag_text)
+            open_tag = (kind, line_number) if _has_trailing_comma(tag_text) else None
+    if open_tag:
+        _report_unread_continuation(open_tag, report, relative_path)
     return tags_by_kind
 
 
@@ -176,3 +192,56 @@ def is_misplaced_tag(tag):
     """True when an IMPLEMENTS/COVERS tag sits in the wrong kind of file."""
     expected_role = EXPECTED_ROLE_BY_KIND.get(tag.kind)
     return expected_role is not None and tag.role != expected_role
+
+
+def _read_continuation(open_tag, line_number, body, tags_by_kind, report, path):
+    """Read one continuation line; return the tag still open, or None."""
+    leftover = TAG_TOKEN_PATTERN.sub("", body).strip(" \t,;")
+    if not TAG_TOKEN_PATTERN.search(body) or leftover:
+        _report_unread_continuation(open_tag, report, path, line_number)
+        return None
+    _add_tokens(tags_by_kind[open_tag[0]], body)
+    return (open_tag[0], line_number) if _has_trailing_comma(body) else None
+
+
+def _report_unread_continuation(open_tag, report, path, found_line=None):
+    """tag-continuation — a trailing comma promised IDs the next line lacks."""
+    if report is None:
+        return
+    kind, line_number = open_tag
+    report.add_error(
+        "tag-continuation",
+        "%s tag at line %d ends in a comma, but %s. IDs after the comma "
+        "would be dropped: put every ID on that line, or continue on the next "
+        "comment line holding only IDs and commas."
+        % (
+            kind,
+            line_number,
+            (
+                "line %d is not a list of IDs" % found_line
+                if found_line
+                else "no comment line follows it"
+            ),
+        ),
+        "%s:%d" % (path, found_line or line_number),
+    )
+
+
+def _get_tag_opening(body):
+    """Return `(kind, text)` when a comment body opens a tag, else `(None, "")`."""
+    for kind, pattern in ANCHORED_TAG_PATTERNS_BY_KIND.items():
+        match = pattern.match(body)
+        if match:
+            return kind, match.group(1)
+    return None, ""
+
+
+def _add_tokens(tags, text):
+    """Append the `(key, id)` of every ID token in `text` to `tags`."""
+    for token in TAG_TOKEN_PATTERN.finditer(text):
+        tags.append((token.group(1), token.group(2)))
+
+
+def _has_trailing_comma(text):
+    """True when a tag's text ends in a comma, which promises a next line of IDs."""
+    return text.rstrip().endswith(",")

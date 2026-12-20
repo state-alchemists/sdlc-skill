@@ -111,20 +111,26 @@ def get_declared_heading_match(text, extra_headings):
 
 
 def get_comment_texts(file_text, extension, config):
-    """Return the comment text of every line, one entry per line that has one.
+    """Return the comment text of every line, one entry per line that has one."""
+    return [text for _, text in get_comment_lines(file_text, extension, config)]
+
+
+def get_comment_lines(file_text, extension, config):
+    """Return `(line_number, comment_text)` for every line that holds a comment.
 
     Not a lexer: one left-to-right pass that skips string literals. Block state
     carries across lines. A Python docstring is a string, so a header inside one
-    does not count (ANNOTATION.md puts it after the docstring).
+    does not count (ANNOTATION.md puts it after the docstring). The line number
+    lets a caller tell a continuation (the next line) from a distant comment.
     """
     line_leaders, block_pairs = get_comment_syntax(extension, config)
-    comment_texts = []
+    comment_lines = []
     close_marker = None
-    for line in file_text.splitlines():
+    for line_number, line in enumerate(file_text.splitlines(), 1):
         while line:
             if close_marker:
                 body, found, remainder = line.partition(close_marker)
-                comment_texts.append(body)
+                comment_lines.append((line_number, body))
                 if not found:
                     break
                 close_marker, line = None, remainder
@@ -135,11 +141,11 @@ def get_comment_texts(file_text, extension, config):
             if opener is None:
                 break
             if opener == "line":
-                comment_texts.append(line[offset + marker_length :])
+                comment_lines.append((line_number, line[offset + marker_length :]))
                 break
             close_marker = opener
             line = line[offset + marker_length :]
-    return comment_texts
+    return comment_lines
 
 
 def get_first_comment_opener(line, line_leaders, block_pairs):
